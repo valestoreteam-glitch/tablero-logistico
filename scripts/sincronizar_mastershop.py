@@ -76,7 +76,8 @@ def subir(url, llave, tabla, filas):
 
 def main():
     faltan = [k for k in ("MASTERSHOP_API_KEY", "SUPABASE_URL", "SUPABASE_SERVICE_KEY") if not os.environ.get(k)]
-    if faltan: raise SystemExit("Faltan secretos en GitHub: " + ", ".join(faltan))
+    if faltan:
+        print("Faltan secretos en GitHub: " + ", ".join(faltan) + ". No se copió nada."); return
     desde = (datetime.now(timezone.utc) - timedelta(days=DIAS)).strftime("%Y-%m-%dT00:00:00Z")
     ordenes = pedidos_mastershop(os.environ["MASTERSHOP_API_KEY"], desde)
     print(f"Mastershop: {len(ordenes)} pedidos desde {desde}")
