@@ -1,0 +1,37 @@
+[
+  {
+    "pais": "Colombia",
+    "fecha": "2026-03-01",
+    "pedidos": 60,
+    "guias": 48,
+    "fuente": "Plantilla diaria del equipo (archivo 23); hay inconsistencias de cuadre"
+  },
+  {
+    "pais": "Colombia",
+    "fecha": "2026-03-02",
+    "pedidos": 117,
+    "guias": 85,
+    "fuente": "Plantilla diaria del equipo (archivo 23); hay inconsistencias de cuadre"
+  },
+  {
+    "pais": "Colombia",
+    "fecha": "2026-03-03",
+    "pedidos": 106,
+    "guias": 72,
+    "fuente": "Plantilla diaria del equipo (archivo 23); hay inconsistencias de cuadre"
+  },
+  {
+    "pais": "Colombia",
+    "fecha": "2026-03-04",
+    "pedidos": 134,
+    "guias": 96,
+    "fuente": "Plantilla diaria del equipo (archivo 23); hay inconsistencias de cuadre"
+  },
+  {
+    "pais": "Colombia",
+    "fecha": "2026-03-05",
+    "pedidos": 96,
+    "guias": 70,
+    "fuente": "Plantilla diaria del equipo (archivo 23); hay inconsistencias de cuadre"
+  }
+]

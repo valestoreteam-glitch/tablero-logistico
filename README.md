@@ -1,0 +1,54 @@
+# Tablero logístico en vivo · VALESTORETEAM
+
+Sala de control de la operación contra entrega en Colombia, Guatemala, Honduras, Nicaragua, Costa Rica, Perú, República Dominicana, Ecuador, Venezuela y Chile.
+
+La página principal, después del acceso, es una sala holográfica: globo de puntos que se gira y se acerca, anillos y hexágonos por indicador, camiones del proceso y paneles de vidrio. Cada asesor es el país (VALE Colombia y los demás). VALE Marketing queda aparte, sin cifras inventadas. Toda la pantalla está en español. Si una cifra no existe, dice «Pendiente de datos».
+
+## Cómo verlo en este equipo
+
+```bash
+npm install
+npm run dev
+```
+
+Abre http://127.0.0.1:41731
+
+La pantalla pide la clave del equipo. En Vercel manda `TABLERO_CLAVE_HASH` (huella scrypt). `TABLERO_CLAVE` solo se usa si esa huella no está. En este equipo el respaldo va en `.env.local`, que no se sube al repositorio.
+
+Para la versión compilada:
+
+```bash
+npm run build
+npm start -- -H 0.0.0.0 -p 41731
+```
+
+## Datos
+
+Con la base legible, el indicador dice **En vivo** y los números salen de pedidos, guías, novedades, entregas y recaudo. Si la lectura falla, usa el respaldo del material (historial Effi, semáforo de 1.120 ciudades, planilla del 1 al 5 de marzo de 2026, Unmerco y coberturas) y muestra **Sin conexión**. Un país sin filas queda en «Pendiente de datos». Si entran filas nuevas, los indicadores se recalculan solos.
+
+La clave pública está en el código porque es la clave de publicación del proyecto `vale-logistica`. No abre escritura.
+
+## SQL que debe aplicar el dueño
+
+Archivo: `supabase/politicas-lectura-y-tiempo-real.sql`
+
+Hay que pegarlo en el editor SQL del proyecto **vale-logistica** y ejecutarlo. No modifica filas. No publica la tabla de secretos.
+
+Ese archivo ya está aplicado. La columna de datos personales no se lee desde el tablero.
+
+## Publicar
+
+El proyecto usa Next.js y está listo para Vercel.
+
+La dirección de producción es https://tablero-logistico-valestoreteam-glitch.vercel.app
+
+1. `TABLERO_CLAVE_HASH` abre la pantalla propia del tablero. `TABLERO_CLAVE` queda de respaldo. No es la autenticación de Vercel.
+2. Si quiere cambiar la base, use `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+3. Para entrar desde el celular sin el muro de Vercel: proyecto `tablero-logistico`, Settings, Deployment Protection, Vercel Authentication, Disabled. Los dominios propios no usan ese muro.
+
+## Qué no está
+
+- Las llaves de Effi, Mastershop, Dropi, DroPanas y Drop. Sin ellas las tablas de operación no se llenan solas.
+- Transportadoras de Venezuela y Chile: el dueño las pasará cuando se las entreguen.
+- Moneda de Venezuela.
+- Recaudo, cancelaciones antes del envío y novedades resueltas del historial: no están en el material.

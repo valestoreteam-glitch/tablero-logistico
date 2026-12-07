@@ -1,0 +1,271 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { useEffect, useMemo, useState } from "react";
+import { f1, fechaColombia, horaColombia, miles, textoDinero } from "@/lib/formato";
+import { armarFlujo, type EtapaId } from "@/lib/flujo";
+import { avance, armarKpis, estadoKpi, fmtKpi, type Kpi } from "@/lib/kpis";
+import { medir } from "@/lib/medir";
+import { PAISES, type Est } from "@/lib/paises";
+import { barrasDiarias, desglose, etiquetaDia, novedadesUrgentes, paisTieneCifra } from "@/lib/sala-datos";
+import { useLinea } from "@/lib/use-linea";
+
+const Globo = dynamic(() => import("@/components/sala/Globo"), {
+  ssr: false,
+  loading: () => <p className="h-espera">Cargando el globo…</p>,
+});
+const Camiones = dynamic(() => import("@/components/sala/Camiones"), { ssr: false });
+
+const ANILLOS = ["despacho", "entrega", "devolucion", "novedad"] as const;
+const HEXAGONOS = ["resueltas", "dias", "recaudo", "flete"] as const;
+const ETAPAS: { id: EtapaId; nombre: string }[] = [
+  { id: "montaje", nombre: "Montaje" },
+  { id: "despachado", nombre: "Despacho" },
+  { id: "transito", nombre: "En transportadora" },
+  { id: "novedad", nombre: "Novedad" },
+  { id: "cierre", nombre: "Entregado o devuelto" },
+  { id: "recaudo", nombre: "Recaudo" },
+];
+
+const COLOR: Record<Est, string> = {
+  verde: "#34d399",
+  amarillo: "#fbbf24",
+  rojo: "#fb7185",
+  pendiente: "#64748b",
+};
+
+export function Sala() {
+  const linea = useLinea();
+  const [pais, setPais] = useState<string | null>(null);
+  const [token, setToken] = useState(0);
+  const [kpi, setKpi] = useState<string | null>(null);
+  const [etapa, setEtapa] = useState<EtapaId | null>(null);
+  const [movil, setMovil] = useState(false);
+  const [distancia, setDistancia] = useState(0);
+  const [reloj, setReloj] = useState("");
+
+  useEffect(() => {
+    const aplicar = () => setMovil(window.innerWidth < 800);
+    aplicar();
+    window.addEventListener("resize", aplicar);
+    return () => window.removeEventListener("resize", aplicar);
+  }, []);
+
+  useEffect(() => {
+    const tick = () => setReloj(`${fechaColombia()} · ${horaColombia()}`);
+    tick();
+    const id = window.setInterval(tick, 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const elegir = (siguiente: string) => {
+    setPais(siguiente);
+    setToken((n) => n + 1);
+    setKpi(null);
+    setEtapa(null);
+  };
+
+  const kpis = useMemo(() => (pais ? armarKpis(pais, "Todas", linea.bolsa) : []), [pais, linea.bolsa]);
+  const medida = useMemo(() => (pais && linea.bolsa ? medir(linea.bolsa, pais, "Todas") : null), [pais, linea.bolsa]);
+  const encendidos = useMemo(
+    () => PAISES.filter((p) => paisTieneCifra(armarKpis(p.nombre, "Todas", linea.bolsa), false)).map((p) => p.nombre),
+    [linea.bolsa],
+  );
+  const flujo = useMemo(() => armarFlujo(linea.bolsa, pais ?? "Todos", "Todas"), [linea.bolsa, pais]);
+  const barras = useMemo(() => barrasDiarias(linea.bolsa, pais ?? "Todos"), [linea.bolsa, pais]);
+  const urgentes = useMemo(() => novedadesUrgentes(linea.bolsa, pais ?? "Todos"), [linea.bolsa, pais]);
+  const detalle = useMemo(() => (pais && kpi ? desglose(linea.bolsa, pais, kpi) : null), [linea.bolsa, pais, kpi]);
+  const etapaAbierta = flujo.find((e) => e.id === etapa) ?? null;
+  const info = PAISES.find((p) => p.nombre === pais);
+
+  const vivo = linea.estado === "en_vivo" ? "En vivo" : linea.estado === "conectando" ? "Conectando" : "Sin conexión";
+  const maxBarra = Math.max(1, ...(barras ?? []).map((b) => b.guias));
+
+  return (
+    <main className="sala">
+      <header className="h-cabeza vidrio">
+        <div>
+          <p className="h-ojo">VALESTORETEAM · SALA DE CONTROL</p>
+          <h1>Logística en vivo</h1>
+        </div>
+        <p className={`h-vivo ${linea.estado}`}>{vivo}. {linea.nota}</p>
+        <p className="h-reloj">{reloj}</p>
+      </header>
+
+      <div className="sala-grid">
+        <aside className="vidrio h-lado">
+          <h2>Guías por día</h2>
+          {barras ? (
+            <div className="h-barras" aria-label="Guías creadas por día">
+              {barras.map((b) => (
+                <div key={b.fecha} className="h-barra">
+                  <span style={{ height: `${Math.max(8, (b.guias / maxBarra) * 100)}%` }} />
+                  <small>{etiquetaDia(b.fecha)}</small>
+                  <b>{b.guias}</b>
+                </div>
+              ))}
+            </div>
+          ) : <p>Pendiente de datos.</p>}
+          <h2>Novedades urgentes</h2>
+          {urgentes == null ? <p>Pendiente de datos.</p> : urgentes.length === 0 ? <p>No hay novedades abiertas.</p> : (
+            <ul className="h-lista">
+              {urgentes.map((f) => <li key={f.nombre}><b>{f.nombre}</b><span>{f.texto}</span></li>)}
+            </ul>
+          )}
+          <div className="h-marketing">
+            <h2>VALE Marketing</h2>
+            <p>Asesor comercial, aparte de los asistentes de país. No entra al ranking.</p>
+            <p className="h-pend">Pendiente de datos</p>
+            <p>La meta de referencia es 20 % o más de conversión. No hay una medición cargada.</p>
+          </div>
+        </aside>
+
+        <section className="sala-globo vidrio" data-distancia={distancia.toFixed(2)}>
+          <Globo
+            pais={pais}
+            token={token}
+            encendidos={encendidos}
+            arcos={encendidos.filter((n) => n !== "Colombia")}
+            movil={movil}
+            onPais={elegir}
+            onDistancia={setDistancia}
+          />
+          <p className="h-ayuda">Gire con el dedo o el ratón. Pellizco o rueda para acercar. Toque un país.</p>
+          <div className="h-paises">
+            {PAISES.map((p) => (
+              <button key={p.nombre} className={pais === p.nombre ? "h-pais h-pais-on" : "h-pais"} data-pais={p.nombre} onClick={() => elegir(p.nombre)}>
+                {p.bandera} {encendidos.includes(p.nombre) ? p.nombre : `${p.nombre} apagado`}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <aside className="vidrio h-lado">
+          <h2>{info ? `${info.bandera} VALE ${info.nombre}` : "Asesor del país"}</h2>
+          {!pais && <p>Toque un país del globo para abrir su panel.</p>}
+          {pais && !encendidos.includes(pais) && <p className="h-pend">Pendiente de datos para {pais}.</p>}
+          {pais && (
+            <div className="h-kpis">
+              {ANILLOS.map((id) => {
+                const k = kpis.find((x) => x.id === id);
+                return k ? <Medidor key={id} k={k} forma="anillo" abierto={kpi === id} onClick={() => setKpi(kpi === id ? null : id)} /> : null;
+              })}
+              {HEXAGONOS.map((id) => {
+                if (id === "recaudo" || id === "flete") {
+                  return <Extra key={id} id={id} abierto={kpi === id} onClick={() => setKpi(kpi === id ? null : id)} medida={medida} devolucion={kpis.find((x) => x.id === "devolucion") ?? null} />;
+                }
+                const k = kpis.find((x) => x.id === id);
+                return k ? <Medidor key={id} k={k} forma="hex" abierto={kpi === id} onClick={() => setKpi(kpi === id ? null : id)} /> : null;
+              })}
+            </div>
+          )}
+          {detalle && (
+            <div className="h-detalle">
+              <p>{detalle.nota}</p>
+              {detalle.transportadoras.length === 0 && detalle.ciudades.length === 0 ? <p>Pendiente de datos por transportadora y por ciudad.</p> : (
+                <>
+                  {detalle.transportadoras.map((f) => <p key={f.nombre}><b>{f.nombre}.</b> {f.texto}</p>)}
+                  {detalle.ciudades.map((f) => <p key={`c-${f.nombre}`}><b>{f.nombre}.</b> {f.texto}</p>)}
+                </>
+              )}
+            </div>
+          )}
+        </aside>
+      </div>
+
+      <section className="vidrio h-proceso">
+        <h2>Proceso</h2>
+        <p className="h-nota">El camión que recorre la línea es la animación. El número de cada etapa es el conteo real.</p>
+        {!movil && (
+          <div className="h-camiones">
+            <Camiones indice={Math.max(0, ETAPAS.findIndex((e) => e.id === etapa))} />
+          </div>
+        )}
+        <div className="h-etapas">
+          {ETAPAS.map((def) => {
+            const e = flujo.find((x) => x.id === def.id);
+            const activo = etapa === def.id;
+            return (
+              <button key={def.id} className={activo ? "h-etapa h-etapa-on" : "h-etapa"} onClick={() => setEtapa(activo ? null : def.id)}>
+                {movil && <i className="h-camion-css" />}
+                <b>{e?.ahora == null ? "Pendiente de datos" : miles(e.ahora)}</b>
+                <span>{def.nombre}</span>
+              </button>
+            );
+          })}
+        </div>
+        {etapaAbierta && (
+          <div className="h-detalle">
+            <p>{etapaAbierta.nota}</p>
+            {etapaAbierta.piezas.length === 0 ? <p>Pendiente de datos: no hay pedidos en esta etapa.</p> : (
+              <div className="h-tabla">
+                <div className="h-fila h-fila-cabeza"><span>Número</span><span>Ciudad</span><span>Transportadora</span><span>Días</span><span>Valor</span></div>
+                {etapaAbierta.piezas.slice(0, 40).map((p) => (
+                  <div key={p.clave} className="h-fila">
+                    <span>{p.numero}</span>
+                    <span>{p.ciudad || "sin ciudad"}</span>
+                    <span>{p.transportadora || "sin transportadora"}</span>
+                    <span>{p.dias == null ? "sin días" : f1(p.dias)}</span>
+                    <span>{p.valor == null ? "sin valor" : textoDinero(p.valor, p.moneda)}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </section>
+    </main>
+  );
+}
+
+function Medidor({ k, forma, abierto, onClick }: { k: Kpi; forma: "anillo" | "hex"; abierto: boolean; onClick: () => void }) {
+  const estado = k.valor == null ? "pendiente" : estadoKpi(k);
+  const lleno = k.valor == null ? 0 : avance(k);
+  const texto = k.valor == null ? "Pendiente de datos" : fmtKpi(k, k.valor);
+  return (
+    <button className={`h-medidor h-${forma} ${abierto ? "h-abierto" : ""}`} onClick={onClick} style={{ ["--c" as string]: COLOR[estado] }}>
+      {forma === "anillo" ? <Anillo lleno={lleno} /> : <span className="h-hex-fondo" style={{ opacity: 0.25 + lleno * 0.75 }} />}
+      <b>{texto}</b>
+      <span>{k.nombre}</span>
+      <small>Meta: {k.metaTxt}</small>
+    </button>
+  );
+}
+
+function Extra({
+  id,
+  abierto,
+  onClick,
+  medida,
+  devolucion,
+}: {
+  id: "recaudo" | "flete";
+  abierto: boolean;
+  onClick: () => void;
+  medida: ReturnType<typeof medir> | null;
+  devolucion: Kpi | null;
+}) {
+  const hay = id === "recaudo" ? !!medida && medida.recaudoPendiente > 0 : !!medida && medida.hayFlete;
+  const texto = !hay || !medida
+    ? "Pendiente de datos"
+    : textoDinero(id === "recaudo" ? medida.recaudoPendiente : medida.fletePerdido, medida.moneda);
+  const estado: Est = !hay ? "pendiente" : id === "flete" && devolucion?.valor != null ? estadoKpi(devolucion) : "pendiente";
+  return (
+    <button className={`h-medidor h-hex ${abierto ? "h-abierto" : ""}`} onClick={onClick} style={{ ["--c" as string]: COLOR[estado] }}>
+      <span className="h-hex-fondo" />
+      <b>{texto}</b>
+      <span>{id === "recaudo" ? "Recaudo pendiente" : "Fletes perdidos"}</span>
+      <small>{id === "recaudo" ? "Meta de días: 15 o menos" : "Color según la devolución"}</small>
+    </button>
+  );
+}
+
+function Anillo({ lleno }: { lleno: number }) {
+  const largo = 2 * Math.PI * 28;
+  return (
+    <svg viewBox="0 0 80 80" className="h-aro" aria-hidden="true">
+      <circle cx="40" cy="40" r="28" />
+      <circle cx="40" cy="40" r="28" strokeDasharray={`${largo * lleno} ${largo}`} />
+    </svg>
+  );
+}

@@ -1,0 +1,90 @@
+{
+  "paises": [
+    {
+      "pais": "Guatemala",
+      "periodo": "enero a mayo de 2026",
+      "pedidos": 1093,
+      "venta": 37036,
+      "entrega": 73.3,
+      "devolucion": 24.5
+    },
+    {
+      "pais": "Chile",
+      "periodo": "enero a mayo de 2026",
+      "pedidos": 604,
+      "venta": 25254,
+      "entrega": 73.0,
+      "devolucion": 17.1
+    },
+    {
+      "pais": "Perú",
+      "periodo": "enero a mayo de 2026",
+      "pedidos": 1520,
+      "venta": 15529,
+      "entrega": 62.9,
+      "devolucion": 24.3
+    },
+    {
+      "pais": "República Dominicana",
+      "periodo": "enero a mayo de 2026",
+      "pedidos": 347,
+      "venta": 11624,
+      "entrega": 59.9,
+      "devolucion": 37.8
+    },
+    {
+      "pais": "Costa Rica",
+      "periodo": "enero a mayo de 2026",
+      "pedidos": 116,
+      "venta": 5448,
+      "entrega": 59.5,
+      "devolucion": 36.2
+    },
+    {
+      "pais": "Ecuador",
+      "periodo": "enero a mayo de 2026",
+      "pedidos": 5,
+      "venta": 138,
+      "entrega": 100,
+      "devolucion": 0
+    }
+  ],
+  "bodegas": [
+    {
+      "bodega": "Ecuador",
+      "unidades": 8168
+    },
+    {
+      "bodega": "Perú",
+      "unidades": 6922
+    },
+    {
+      "bodega": "Guatemala Gintracom",
+      "unidades": 1667
+    },
+    {
+      "bodega": "Chile",
+      "unidades": 1365
+    },
+    {
+      "bodega": "República Dominicana",
+      "unidades": 1355
+    },
+    {
+      "bodega": "Costa Rica",
+      "unidades": 1029
+    },
+    {
+      "bodega": "Guatemala Boxfull",
+      "unidades": 758
+    },
+    {
+      "bodega": "Costa Rica Boxfull",
+      "unidades": 500
+    },
+    {
+      "bodega": "Venezuela",
+      "unidades": 487
+    }
+  ]
+}
