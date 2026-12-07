@@ -19,6 +19,8 @@ for x in s:
      'forma_de_pago':PAGO.get(x['accion'],x['accion']),'ruteo_recomendado':x['ruteo'],
      'menor_devolucion':', '.join(f'{t} {v:.1f}%' for t,v in mejor),
      'bodega_unmerco':bo[0] if bo else '','corte_bodega':bo[1] if bo else '',
+     'entrega_producto_unmerco':('1 a 2 dias habiles (24-48 h, sale de bodega Unmerco)' if bo else '3 a 5 dias habiles (fuera de bodega Unmerco)'),
+     'entrega_otro_proveedor':'3 a 5 dias habiles',
      'oficinas_retiro':', '.join(f'{t} {n}' for t,n in ofi[c].most_common()) if ofi.get(c) else ''})
 w=csv.DictWriter(open(__import__('os').path.join(__import__('os').path.dirname(__file__),'..','fichas/colombia/ciudades_colombia.csv'),'w',newline='',encoding='utf-8'),fieldnames=list(rows[0]))
 w.writeheader(); w.writerows(rows)

@@ -1,6 +1,6 @@
 # Ficha de entregas Colombia, para el vendedor
 
-Versión 1 · 7 dic 2026 · Hecha por el proyecto central (Claude). La ejecuta VALE Colombia en Grok Bot.
+Versión 2 · 7 dic 2026 (agrega tiempos de entrega) · Hecha por el proyecto central (Claude). La ejecuta VALE Colombia en Grok Bot.
 
 **Para qué sirve:** VALE Colombia (logística) le pasa esto al vendedor de Colombia. Así el vendedor le dice al cliente cómo paga, qué transportadoras hay, cuándo sale y dónde puede retirar, sin inventar nada.
 
@@ -12,8 +12,9 @@ Versión 1 · 7 dic 2026 · Hecha por el proyecto central (Claude). La ejecuta V
 2. Buscar la ciudad en `ciudades_colombia.csv` (probar sin tildes y con variantes de escritura).
 3. Si la ciudad **no aparece**, decir que hay que validar la cobertura con logística. No prometer envío.
 4. Si aparece, decirle al cliente la **forma de pago** de esa ciudad (columna `forma_de_pago`).
-5. Mostrar **todas** las transportadoras disponibles. El cliente o el dueño elige; el vendedor no asigna.
-6. Si el cliente quiere **retirar en oficina**, ver la columna `oficinas_retiro` y cobrar el anticipo (punto 3).
+5. Decirle el **tiempo de entrega** según el producto (Unmerco u otro proveedor) y la ciudad (punto 6).
+6. Mostrar **todas** las transportadoras disponibles. El cliente o el dueño elige; el vendedor no asigna.
+7. Si el cliente quiere **retirar en oficina**, ver la columna `oficinas_retiro` y cobrar el anticipo (punto 3).
 
 ## 2. Forma de pago según la ciudad
 
@@ -38,10 +39,20 @@ Envía, Servientrega, Coordinadora, 99 Minutos, Domina e Interrapidísimo. La co
 
 Si la ciudad tiene `bodega_unmerco`, el pedido sale de esa bodega con su hora de corte (`corte_bodega`). Un pedido confirmado **después del corte sale al siguiente turno de trabajo**. Por ahora solo Colombia tiene horas de corte.
 
-## 6. Tiempos de entrega
+## 6. Tiempos de entrega (regla del dueño, 7 dic 2026)
 
-- El promedio real de Colombia es de **6,6 días** desde la guía hasta la entrega (base vale-logistica, dic 2026).
-- **No prometer una fecha exacta.** Decir "entre X y Y días hábiles" solo cuando logística confirme el tiempo de la transportadora para esa ciudad.
+Primero se mira **de quién es el producto**. Los productos de Unmerco se etiquetan como Unmerco.
+
+| Producto | Ciudad | Tiempo que se le dice al cliente |
+|---|---|---|
+| Unmerco (pedido subido a Mastershop, sale por Swayp) | Ciudad con bodega Unmerco (columna `bodega_unmerco` con dato) | **1 a 2 días hábiles (24 a 48 horas)** |
+| Unmerco | Ciudad sin bodega Unmerco | **3 a 5 días hábiles** |
+| Otro proveedor | Todo el país | **3 a 5 días hábiles** |
+
+- La columna `entrega_producto_unmerco` ya trae el tiempo correcto para cada ciudad. La columna `entrega_otro_proveedor` siempre dice 3 a 5 días hábiles.
+- Para productos de otro proveedor, el dueño clasifica y da la orden de despacho de cada uno. El vendedor no promete nada distinto a 3 a 5 días hábiles.
+- Unmerco tiene 46 bodegas en el país. La ficha tiene 45 con sus municipios; si una ciudad no aparece con bodega, se usa 3 a 5 días hábiles hasta que logística confirme.
+- Referencia: el promedio real de Colombia en la base es de 6,6 días desde la guía hasta la entrega. Esto sirve para vigilar el cumplimiento; al cliente se le da el tiempo de la tabla.
 
 ## 7. Lo que el vendedor NO hace
 
@@ -55,5 +66,5 @@ Despacho 95 % o más · entrega 95 % o más · devolución menor al 10 % · canc
 
 ## Pendiente de confirmar por el dueño
 
-- Tiempo de entrega por transportadora y ciudad (no está en el material).
+- La bodega Unmerco número 46 (la ficha tiene 45).
 - 115 ciudades en verde piden "prepago obligatorio" en la hoja original. Se respeta la hoja, pero conviene revisarlas.
