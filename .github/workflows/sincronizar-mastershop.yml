@@ -1,0 +1,24 @@
+name: Sincronizar Mastershop
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+    inputs:
+      dias_atras:
+        description: "Días hacia atrás a copiar (para la primera carga usa 120)"
+        default: "5"
+jobs:
+  sincronizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/sincronizar_mastershop.py
+        env:
+          MASTERSHOP_API_KEY: ${{ secrets.MASTERSHOP_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          DIAS_ATRAS: ${{ github.event.inputs.dias_atras || '5' }}
