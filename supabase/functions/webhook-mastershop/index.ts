@@ -4,6 +4,8 @@
 // No publiques esta URL. Si se filtra, cambia RUTA, vuelve a desplegar y vuelve a registrar los webhooks.
 // No guarda datos personales del cliente. La sincronización cada 30 min (sincronizar-mastershop) sigue como respaldo.
 // Desplegar con "Verify JWT" APAGADO: Mastershop no manda JWT.
+import { registrarMovimiento } from "../_shared/movimientos.ts";
+
 const PAIS: Record<string, string> = { COP: "Colombia", PEN: "Perú", USD: "Ecuador", GTQ: "Guatemala", CRC: "Costa Rica",
   HNL: "Honduras", NIO: "Nicaragua", DOP: "República Dominicana", CLP: "Chile", VES: "Venezuela" };
 const num = (v: unknown) => { const n = Number(v); return v == null || v === "" || isNaN(n) ? null : n; };
@@ -43,6 +45,7 @@ Deno.serve(async (req) => {
     const externo = String(b.external_order_id || id);
     const ciudad = dir.city ?? null, depto = dir.state ?? null;
     const hechos: string[] = [];
+    let estadoMov: string = st === 9 ? "cancelado" : st === 1 ? "recibido" : "confirmado";
 
     // Pedido: siempre.
     const ped: Record<string, unknown> = { ...base, moneda, pedido_externo: externo, departamento: depto, ciudad,
@@ -64,6 +67,7 @@ Deno.serve(async (req) => {
       if (st === 8 || st === 10) guia.fecha_estado_final = hoy();
       if (tx.payment_method === "cod" && num(tx.total) != null) guia.valor_recaudo = num(tx.total);
       await upsert("guias", guia); hechos.push("guia");
+      estadoMov = estado;
       if (st === 8 || st === 10) {
         const ent: Record<string, unknown> = { ...base, moneda, numero_guia: String(numero), ciudad, fecha_final: hoy(), resultado: st === 8 ? "entregado" : "devuelto" };
         if (log.carrier_name) ent.transportadora = log.carrier_name;
@@ -78,6 +82,15 @@ Deno.serve(async (req) => {
         motivo: nov.description || nov.noveltyCode || "Novedad de la transportadora", tipo: "Novedad de transportadora", transportadora: log.carrier_name ?? null });
       hechos.push("novedad");
     }
+    // Historial: cada aviso queda como un movimiento con su hora.
+    const original = cs.carrier_status || b.status_name || b.status?.name || (nov ? "Pedido con novedad" : null) || evento || `Estado ${st}`;
+    await registrarMovimiento({ plataforma: "mastershop", pais: base.pais, pedido_id: id, pedido_externo: externo,
+      numero_guia: numero ? String(numero) : null, transportadora: log.carrier_name ?? null, ciudad,
+      estado: nov && estadoMov !== "entregada" && estadoMov !== "devuelta" ? "con_novedad" : estadoMov,
+      estado_original: String(original), evento: evento || null,
+      detalle: nov ? (nov.description || nov.noveltyCode || null) : null,
+      ocurrio: cs.carrier_status_date || cs.date || b.date_updated || null });
+    hechos.push("movimiento");
     return Response.json({ ok: true, evento, id_order: id, id_status: st, hechos });
   } catch (e) {
     return Response.json({ error: String((e as Error).message), evento, id_order: id }, { status: 500 });

@@ -33,7 +33,7 @@ export type Linea = {
 
 let cliente: SupabaseClient | null = null;
 
-function supabase(): SupabaseClient {
+export function supabase(): SupabaseClient {
   if (!cliente) {
     cliente = createClient(URL_BASE, LLAVE, {
       auth: { persistSession: false, autoRefreshToken: false },

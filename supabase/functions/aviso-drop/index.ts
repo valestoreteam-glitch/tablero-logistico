@@ -11,6 +11,8 @@
 // Se publica con "Verify JWT" APAGADO: Drop no manda token de Supabase; la seguridad es la firma X-Drop-Signature.
 // No guarda datos personales del cliente: el aviso de Drop no los trae.
 
+import { registrarMovimiento } from "../_shared/movimientos.ts";
+
 const PAISES: Record<string, { pais: string; moneda: string }> = {
   HN: { pais: "Honduras", moneda: "HNL" },
   GT: { pais: "Guatemala", moneda: "GTQ" },
@@ -109,6 +111,9 @@ Deno.serve(async (req) => {
         if (final) await guardar("entregas_devoluciones", [{ ...fila, numero_guia: String(d.shipmentNumber), fecha_final: final,
           resultado: est === "entregada" ? "entregado" : "devuelto" }]);
       }
+      await registrarMovimiento({ plataforma: "drop", pais: cfg.pais, pedido_id: id, pedido_externo: pedidoExterno,
+        numero_guia: d.shipmentNumber ? String(d.shipmentNumber) : null, transportadora: d.carrier ?? d.carrierName ?? null, ciudad: null,
+        estado: est, estado_original: String(d.statusLabel || d.status || ""), evento: aviso.type, ocurrio: cuando });
     } catch (e) { console.error("aviso-drop", codigo, d.orderNumber, d.status, String((e as Error).message)); }
   })();
   // @ts-ignore EdgeRuntime existe dentro de Supabase

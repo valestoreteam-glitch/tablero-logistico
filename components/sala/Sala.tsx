@@ -10,6 +10,7 @@ import { PAISES, type Est } from "@/lib/paises";
 import { barrasDiarias, desglose, pedidosPorPlataforma, etiquetaDia, novedadesUrgentes, paisTieneCifra } from "@/lib/sala-datos";
 import { useLineaODemo } from "@/lib/demo";
 import { PLATAFORMAS, resumenPlataforma, type Plataforma } from "@/lib/plataformas";
+import { Movimientos } from "@/components/sala/Movimientos";
 
 const Globo = dynamic(() => import("@/components/sala/Globo"), {
   ssr: false,
@@ -97,6 +98,7 @@ export function Sala() {
       </header>
 
       <Plataformas bolsa={linea.bolsa} />
+      <Movimientos bolsa={linea.bolsa} demo={linea.demo} pais={pais} />
 
       <div className="sala-grid">
         <aside className="vidrio h-lado">
