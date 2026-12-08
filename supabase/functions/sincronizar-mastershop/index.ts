@@ -42,7 +42,10 @@ function convertir(o: any) {
 
 Deno.serve(async (req) => {
   const q = new URL(req.url).searchParams;
-  const llaveMS = (Deno.env.get("MASTERSHOP_API_KEY") || "").trim();
+  const sk0 = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+  const esServicio = req.headers.get("Authorization") === `Bearer ${sk0}`;
+  // La llave puede venir del secreto de Supabase o, solo para llamadas con la service key (GitHub Actions), del header x-mastershop-key.
+  const llaveMS = (Deno.env.get("MASTERSHOP_API_KEY") || (esServicio ? req.headers.get("x-mastershop-key") : "") || "").trim();
   try {
     if (q.get("prueba")) {
       const sin = await fetch(`${MS}/api/orders/list?page=1&limit=1`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
