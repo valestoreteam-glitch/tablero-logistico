@@ -57,10 +57,12 @@ function MapaColor({ encendidos }: { encendidos: string[] }) {
   const tex = useMemo(() => {
     const W = textura.ancho, H = textura.alto;
     const lienzo = document.createElement("canvas");
-    lienzo.width = W;
-    lienzo.height = H;
+    const escala = 2;
+    lienzo.width = W * escala;
+    lienzo.height = H * escala;
     const ctx = lienzo.getContext("2d");
     if (!ctx) return null;
+    ctx.scale(escala, escala);
     const mar = ctx.createLinearGradient(0, 0, 0, H);
     mar.addColorStop(0, "#1e1b6b");
     mar.addColorStop(0.5, "#0b3a75");
@@ -94,6 +96,32 @@ function MapaColor({ encendidos }: { encendidos: string[] }) {
       ctx.lineWidth = 2.2;
       ctx.stroke(forma);
     });
+    // Nombre de cada país de la operación, en blanco con borde oscuro.
+    const etiquetas: [string, number, number, number][] = [
+      ["Colombia", 2.6, -73.0, 12],
+      ["Venezuela", 7.4, -66.2, 10],
+      ["Perú", -9.8, -75.2, 12],
+      ["Ecuador", -1.4, -78.6, 6.5],
+      ["Chile", -27, -69.6, 8],
+      ["Guatemala", 17.0, -90.2, 4.5],
+      ["Honduras", 14.8, -86.8, 4.5],
+      ["Nicaragua", 12.8, -85.2, 4.5],
+      ["Costa Rica", 10.0, -84.2, 4],
+      ["Rep. Dominicana", 17.4, -70.4, 4.5],
+    ];
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.lineJoin = "round";
+    for (const [nombre, lat, lon, tam] of etiquetas) {
+      const x = ((lon + 180) / 360) * W;
+      const y = ((90 - lat) / 180) * H;
+      ctx.font = `800 ${tam}px system-ui, Arial, sans-serif`;
+      ctx.lineWidth = Math.max(1.2, tam / 4);
+      ctx.strokeStyle = "rgba(6, 12, 40, 0.9)";
+      ctx.strokeText(nombre, x, y);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(nombre, x, y);
+    }
     const t = new THREE.CanvasTexture(lienzo);
     t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = 4;
