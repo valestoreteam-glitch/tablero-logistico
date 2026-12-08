@@ -52,3 +52,7 @@ La dirección de producción es https://tablero-logistico-valestoreteam-glitch.v
 - Transportadoras de Venezuela y Chile: el dueño las pasará cuando se las entreguen.
 - Moneda de Venezuela.
 - Recaudo, cancelaciones antes del envío y novedades resueltas del historial: no están en el material.
+
+## Publicación
+
+El proyecto de Vercel está conectado a este repositorio: cada push a `main` se publica solo en producción.
