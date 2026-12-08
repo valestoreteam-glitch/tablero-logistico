@@ -1,6 +1,6 @@
 "use client";
 
-import { OrbitControls } from "@react-three/drei";
+import { Html, OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
@@ -19,6 +19,20 @@ export const COORD: Record<string, [number, number]> = {
   Ecuador: [-1.8, -78.2],
   Chile: [-35.7, -71.5],
   "República Dominicana": [18.7, -70.2],
+};
+
+/** Acento sutil por país: solo en su punto y su nombre. */
+const ACENTO: Record<string, string> = {
+  Colombia: "#fde68a",
+  Guatemala: "#7dd3fc",
+  Honduras: "#5eead4",
+  "Costa Rica": "#86efac",
+  Nicaragua: "#c4b5fd",
+  Venezuela: "#fda4af",
+  Perú: "#fca5a5",
+  Ecuador: "#fdba74",
+  Chile: "#f9a8d4",
+  "República Dominicana": "#a5b4fc",
 };
 
 export function vector(lat: number, lon: number, radio = RADIO) {
@@ -69,6 +83,34 @@ function Aros() {
   );
 }
 
+/** Avión pequeño y blanco: nariz hacia adelante, alas abiertas. */
+function Avion() {
+  return (
+    <group scale={0.55}>
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.005, 0.007, 0.06, 8]} />
+        <meshBasicMaterial color="#ffffff" />
+      </mesh>
+      <mesh position={[0, 0, 0.036]} rotation={[Math.PI / 2, 0, 0]}>
+        <coneGeometry args={[0.005, 0.014, 8]} />
+        <meshBasicMaterial color="#ffffff" />
+      </mesh>
+      <mesh position={[0, 0, 0.004]}>
+        <boxGeometry args={[0.064, 0.002, 0.014]} />
+        <meshBasicMaterial color="#ffffff" />
+      </mesh>
+      <mesh position={[0, 0, -0.026]}>
+        <boxGeometry args={[0.026, 0.002, 0.008]} />
+        <meshBasicMaterial color="#ffffff" />
+      </mesh>
+      <mesh position={[0, 0.007, -0.027]}>
+        <boxGeometry args={[0.002, 0.013, 0.008]} />
+        <meshBasicMaterial color="#ffffff" />
+      </mesh>
+    </group>
+  );
+}
+
 function Arco({ desde, hasta }: { desde: string; hasta: string }) {
   const curva = useMemo(() => {
     const a = vector(...COORD[desde]);
@@ -76,11 +118,14 @@ function Arco({ desde, hasta }: { desde: string; hasta: string }) {
     const control = a.clone().add(b).multiplyScalar(0.5).normalize().multiplyScalar(RADIO * 1.38);
     return new THREE.QuadraticBezierCurve3(a, control, b);
   }, [desde, hasta]);
-  const pulso = useRef<THREE.Mesh>(null);
+  const pulso = useRef<THREE.Group>(null);
   useFrame(({ clock }) => {
     if (!pulso.current) return;
     const t = (clock.elapsedTime * 0.18) % 1;
-    pulso.current.position.copy(curva.getPoint(t));
+    const pos = curva.getPoint(t);
+    pulso.current.position.copy(pos);
+    pulso.current.up.copy(pos).normalize();
+    if (t < 0.99) pulso.current.lookAt(curva.getPoint(Math.min(1, t + 0.01)));
   });
   return (
     <group>
@@ -88,10 +133,9 @@ function Arco({ desde, hasta }: { desde: string; hasta: string }) {
         <tubeGeometry args={[curva, 32, 0.004, 5, false]} />
         <meshBasicMaterial color="#bae6fd" transparent opacity={0.75} />
       </mesh>
-      <mesh ref={pulso}>
-        <sphereGeometry args={[0.012, 8, 8]} />
-        <meshBasicMaterial color="#ffffff" />
-      </mesh>
+      <group ref={pulso}>
+        <Avion />
+      </group>
     </group>
   );
 }
@@ -104,11 +148,17 @@ function Marcador({ nombre, encendido, onPais }: { nombre: string; encendido: bo
     const s = 1 + Math.sin(clock.elapsedTime * 3 + posicion.x) * 0.12;
     malla.current.scale.setScalar(s);
   });
+  const acento = ACENTO[nombre] ?? "#e0f2fe";
   return (
-    <mesh ref={malla} position={posicion} onClick={(ev) => { ev.stopPropagation(); onPais(nombre); }}>
-      <sphereGeometry args={[encendido ? 0.02 : 0.012, 16, 16]} />
-      <meshBasicMaterial color={encendido ? "#e0f2fe" : "#1e293b"} />
-    </mesh>
+    <group>
+      <mesh ref={malla} position={posicion} onClick={(ev) => { ev.stopPropagation(); onPais(nombre); }}>
+        <sphereGeometry args={[encendido ? 0.02 : 0.012, 16, 16]} />
+        <meshBasicMaterial color={encendido ? acento : "#334155"} />
+      </mesh>
+      <Html position={posicion} zIndexRange={[5, 0]} style={{ pointerEvents: "none" }}>
+        <span className={`g-nombre ${encendido ? "" : "g-nombre-off"}`} style={{ ["--a" as string]: acento }}>{nombre === "República Dominicana" ? "Rep. Dominicana" : nombre}</span>
+      </Html>
+    </group>
   );
 }
 

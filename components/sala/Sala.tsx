@@ -1,14 +1,15 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { f1, fechaColombia, horaColombia, miles, textoDinero } from "@/lib/formato";
 import { armarFlujo, type EtapaId } from "@/lib/flujo";
 import { avance, armarKpis, estadoKpi, fmtKpi, type Kpi } from "@/lib/kpis";
 import { medir } from "@/lib/medir";
 import { PAISES, type Est } from "@/lib/paises";
-import { barrasDiarias, desglose, etiquetaDia, novedadesUrgentes, paisTieneCifra } from "@/lib/sala-datos";
-import { useLinea } from "@/lib/use-linea";
+import { barrasDiarias, desglose, pedidosPorPlataforma, etiquetaDia, novedadesUrgentes, paisTieneCifra } from "@/lib/sala-datos";
+import { useLineaODemo } from "@/lib/demo";
+import { PLATAFORMAS, resumenPlataforma, type Plataforma } from "@/lib/plataformas";
 
 const Globo = dynamic(() => import("@/components/sala/Globo"), {
   ssr: false,
@@ -16,6 +17,7 @@ const Globo = dynamic(() => import("@/components/sala/Globo"), {
 });
 const Camiones = dynamic(() => import("@/components/sala/Camiones"), { ssr: false });
 
+const TODOS = PAISES.map((p) => p.nombre);
 const ANILLOS = ["despacho", "entrega", "devolucion", "novedad"] as const;
 const HEXAGONOS = ["resueltas", "dias", "recaudo", "flete"] as const;
 const ETAPAS: { id: EtapaId; nombre: string }[] = [
@@ -35,7 +37,7 @@ const COLOR: Record<Est, string> = {
 };
 
 export function Sala() {
-  const linea = useLinea();
+  const linea = useLineaODemo();
   const [pais, setPais] = useState<string | null>(null);
   const [token, setToken] = useState(0);
   const [kpi, setKpi] = useState<string | null>(null);
@@ -43,6 +45,7 @@ export function Sala() {
   const [movil, setMovil] = useState(false);
   const [distancia, setDistancia] = useState(0);
   const [reloj, setReloj] = useState("");
+
 
   useEffect(() => {
     const aplicar = () => setMovil(window.innerWidth < 800);
@@ -73,6 +76,7 @@ export function Sala() {
   );
   const flujo = useMemo(() => armarFlujo(linea.bolsa, pais ?? "Todos", "Todas"), [linea.bolsa, pais]);
   const barras = useMemo(() => barrasDiarias(linea.bolsa, pais ?? "Todos"), [linea.bolsa, pais]);
+  const lineas = useMemo(() => pedidosPorPlataforma(linea.bolsa, pais ?? "Todos"), [linea.bolsa, pais]);
   const urgentes = useMemo(() => novedadesUrgentes(linea.bolsa, pais ?? "Todos"), [linea.bolsa, pais]);
   const detalle = useMemo(() => (pais && kpi ? desglose(linea.bolsa, pais, kpi) : null), [linea.bolsa, pais, kpi]);
   const etapaAbierta = flujo.find((e) => e.id === etapa) ?? null;
@@ -92,8 +96,12 @@ export function Sala() {
         <p className="h-reloj">{reloj}</p>
       </header>
 
+      <Plataformas bolsa={linea.bolsa} />
+
       <div className="sala-grid">
         <aside className="vidrio h-lado">
+          <h2>Pedidos por plataforma</h2>
+          {lineas ? <LineasPlataforma serie={lineas} /> : <p>Pendiente de datos.</p>}
           <h2>Guías por día</h2>
           {barras ? (
             <div className="h-barras" aria-label="Guías creadas por día">
@@ -124,8 +132,8 @@ export function Sala() {
           <Globo
             pais={pais}
             token={token}
-            encendidos={encendidos}
-            arcos={encendidos.filter((n) => n !== "Colombia")}
+            encendidos={TODOS}
+            arcos={TODOS.filter((n) => n !== "Colombia")}
             movil={movil}
             onPais={elegir}
             onDistancia={setDistancia}
@@ -134,7 +142,7 @@ export function Sala() {
           <div className="h-paises">
             {PAISES.map((p) => (
               <button key={p.nombre} className={pais === p.nombre ? "h-pais h-pais-on" : "h-pais"} data-pais={p.nombre} onClick={() => elegir(p.nombre)}>
-                {p.bandera} {encendidos.includes(p.nombre) ? p.nombre : `${p.nombre} apagado`}
+                {p.bandera} {p.nombre}
               </button>
             ))}
           </div>
@@ -224,7 +232,7 @@ function Medidor({ k, forma, abierto, onClick }: { k: Kpi; forma: "anillo" | "he
   const texto = k.valor == null ? "Pendiente de datos" : fmtKpi(k, k.valor);
   return (
     <button className={`h-medidor h-${forma} ${abierto ? "h-abierto" : ""}`} onClick={onClick} style={{ ["--c" as string]: COLOR[estado] }}>
-      {forma === "anillo" ? <Anillo lleno={lleno} /> : <span className="h-hex-fondo" style={{ opacity: 0.25 + lleno * 0.75 }} />}
+      {forma === "anillo" ? <Anillo lleno={lleno} /> : <span className="h-hex-fondo" />}
       <b>{texto}</b>
       <span>{k.nombre}</span>
       <small>Meta: {k.metaTxt}</small>
@@ -267,5 +275,112 @@ function Anillo({ lleno }: { lleno: number }) {
       <circle cx="40" cy="40" r="28" />
       <circle cx="40" cy="40" r="28" strokeDasharray={`${largo * lleno} ${largo}`} />
     </svg>
+  );
+}
+
+function LineasPlataforma({ serie }: { serie: { fecha: string; mastershop: number; effi: number }[] }) {
+  const ancho = 300, alto = 110, m = 6;
+  const max = Math.max(1, ...serie.map((f) => Math.max(f.mastershop, f.effi)));
+  const x = (i: number) => m + (i * (ancho - 2 * m)) / Math.max(1, serie.length - 1);
+  const y = (v: number) => alto - m - (v * (alto - 2 * m)) / max;
+  const camino = (k: "mastershop" | "effi") => serie.map((f, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(f[k]).toFixed(1)}`).join(" ");
+  const total = (k: "mastershop" | "effi") => serie.reduce((a, f) => a + f[k], 0);
+  const hoy = serie[serie.length - 1];
+  return (
+    <div className="h-lineas" aria-label="Pedidos por día de Mastershop y de Effi, últimos 30 días">
+      <svg viewBox={`0 0 ${ancho} ${alto}`} preserveAspectRatio="none">
+        <path d={camino("effi")} className="h-linea-effi" />
+        <path d={camino("mastershop")} className="h-linea-ms" />
+        <circle cx={x(serie.length - 1)} cy={y(hoy.mastershop)} r="3.5" className="h-punto-ms" />
+      </svg>
+      <div className="h-leyenda">
+        <span><i className="h-ms" /> Mastershop: {total("mastershop")} pedidos (hoy {hoy.mastershop})</span>
+        <span><i className="h-effi" /> Effi: {total("effi")} pedidos (hoy {hoy.effi})</span>
+      </div>
+      <small>Últimos 30 días · {serie[0].fecha.slice(5)} a {hoy.fecha.slice(5)}</small>
+    </div>
+  );
+}
+
+function Plataformas({ bolsa }: { bolsa: ReturnType<typeof useLineaODemo>["bolsa"] }) {
+  const [abierta, setAbierta] = useState<string | null>(null);
+  const resumenes = useMemo(() => PLATAFORMAS.map((p) => ({ p, r: resumenPlataforma(bolsa, p) })), [bolsa]);
+  const sel = resumenes.find((x) => x.p.id === abierta) ?? null;
+  return (
+    <section className="vidrio h-plataformas">
+      <h2>Plataformas</h2>
+      <div className="h-plat-fila">
+        {resumenes.map(({ p, r }) => {
+          const hay = !!r && (r.pedidos > 0 || r.guias > 0);
+          return (
+            <button
+              key={p.id}
+              className={`h-plat ${abierta === p.id ? "h-plat-on" : ""} ${hay ? "" : "h-plat-apagada"}`}
+              style={{ ["--c" as string]: p.color }}
+              onClick={() => setAbierta(abierta === p.id ? null : p.id)}
+            >
+              <span className="h-plat-logo" style={{ background: p.fondo }}>
+                <LogoPlataforma p={p} />
+              </span>
+              <b>{!r ? "…" : hay ? `${miles(p.campo === "plataforma" ? r.pedidos : r.guias)} ${p.campo === "plataforma" ? "pedidos" : "guías"}` : "Pendiente de datos"}</b>
+              <small>{p.tipo} · {p.paises}</small>
+              {r && <MiniSerie serie={r.serie} color={p.color} />}
+            </button>
+          );
+        })}
+      </div>
+      {sel && sel.r && <DetallePlataforma p={sel.p} r={sel.r} />}
+    </section>
+  );
+}
+
+function LogoPlataforma({ p }: { p: Plataforma }) {
+  const [falla, setFalla] = useState(false);
+  const ref = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    const img = ref.current;
+    if (img && img.complete && img.naturalWidth === 0) setFalla(true);
+  }, []);
+  if (falla) return <em style={{ color: "#0f172a" }}>{p.nombre}</em>;
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img ref={ref} src={`/api/logo/${p.id}`} alt={`Logo de ${p.nombre}`} onError={() => setFalla(true)} />;
+}
+
+function MiniSerie({ serie, color }: { serie: number[]; color: string }) {
+  const max = Math.max(1, ...serie);
+  const d = serie.map((v, i) => `${i ? "L" : "M"}${((i * 100) / (serie.length - 1)).toFixed(1)},${(28 - (v * 24) / max).toFixed(1)}`).join(" ");
+  return (
+    <svg className="h-plat-serie" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">
+      <path d={d} style={{ stroke: color, filter: `drop-shadow(0 0 3px ${color})` }} />
+    </svg>
+  );
+}
+
+function DetallePlataforma({ p, r }: { p: Plataforma; r: NonNullable<ReturnType<typeof resumenPlataforma>> }) {
+  const datos: [string, number][] = [
+    ["Pedidos", r.pedidos],
+    ["Pedidos de hoy", r.pedidosHoy],
+    ["Guías", r.guias],
+    ["Novedades abiertas", r.novedadesAbiertas],
+    ["Entregadas", r.entregadas],
+    ["Devueltas", r.devueltas],
+  ];
+  return (
+    <div className="h-plat-detalle" style={{ ["--c" as string]: p.color }}>
+      <div className="h-plat-cifras">
+        {datos.map(([n, v]) => (
+          <div key={n}><b>{miles(v)}</b><span>{n}</span></div>
+        ))}
+      </div>
+      <p>
+        {p.nombre}: {r.ultima ? `último movimiento ${r.ultima.slice(0, 16).replace("T", " ")}.` : "todavía no hay movimientos en la base."}
+        {p.campo === "transportadora" ? " Se cuenta por las guías que llevan esta transportadora." : ""}
+      </p>
+      {r.porPais.length > 0 && (
+        <ul className="h-lista">
+          {r.porPais.map((f) => <li key={f.pais}><b>{f.pais}</b><span>{miles(f.pedidos)} pedidos · {miles(f.guias)} guías</span></li>)}
+        </ul>
+      )}
+    </div>
   );
 }
