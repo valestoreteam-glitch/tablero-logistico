@@ -1,12 +1,14 @@
 // Recibe los avisos (webhooks) de Mastershop y actualiza vale-logistica al instante.
 // El tablero escucha Supabase Realtime, así que cada aviso se ve en segundos.
-// Seguridad: Mastershop no firma los avisos. La URL lleva ?t=<WEBHOOK_TOKEN> (secreto de la función) y se rechaza lo demás.
+// Seguridad: Mastershop no firma los avisos. La URL lleva ?t=<RUTA> (valor difícil de adivinar) y se rechaza lo demás.
+// No publiques esta URL. Si se filtra, cambia RUTA, vuelve a desplegar y vuelve a registrar los webhooks.
 // No guarda datos personales del cliente. La sincronización cada 30 min (sincronizar-mastershop) sigue como respaldo.
 // Desplegar con "Verify JWT" APAGADO: Mastershop no manda JWT.
 const PAIS: Record<string, string> = { COP: "Colombia", PEN: "Perú", USD: "Ecuador", GTQ: "Guatemala", CRC: "Costa Rica",
   HNL: "Honduras", NIO: "Nicaragua", DOP: "República Dominicana", CLP: "Chile", VES: "Venezuela" };
 const num = (v: unknown) => { const n = Number(v); return v == null || v === "" || isNaN(n) ? null : n; };
 const dia = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : null);
+const RUTA = "CAMBIAR"; // El valor real está solo en la función desplegada en Supabase (no se guarda en el repositorio).
 const hoy = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Bogota" });
 
 async function upsert(tabla: string, fila: Record<string, unknown>) {
@@ -21,7 +23,7 @@ async function upsert(tabla: string, fila: Record<string, unknown>) {
 
 Deno.serve(async (req) => {
   const q = new URL(req.url).searchParams;
-  const token = Deno.env.get("WEBHOOK_TOKEN") || "";
+  const token = RUTA;
   if (!token || q.get("t") !== token) return new Response("no", { status: 401 });
   if (req.method !== "POST") return Response.json({ ok: true, listo: "webhook-mastershop" });
   let aviso: any;
