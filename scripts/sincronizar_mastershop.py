@@ -14,7 +14,7 @@ PAIS = {"COP": "Colombia", "PEN": "Perú", "USD": "Ecuador", "GTQ": "Guatemala",
 def pedir(url, metodo="GET", cuerpo=None, cab=None, intentos=4):
     datos = json.dumps(cuerpo).encode() if cuerpo is not None else None
     for i in range(intentos):
-        req = urllib.request.Request(url, data=datos, method=metodo, headers={"Content-Type": "application/json", **(cab or {})})
+        req = urllib.request.Request(url, data=datos, method=metodo, headers={"Content-Type": "application/json", "Accept": "application/json", "User-Agent": "Mozilla/5.0 (vale-sync)", **(cab or {})})
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
                 t = r.read().decode() or "null"
@@ -79,12 +79,12 @@ def main():
     if faltan:
         print("Faltan secretos en GitHub: " + ", ".join(faltan) + ". No se copió nada."); return
     desde = (datetime.now(timezone.utc) - timedelta(days=DIAS)).strftime("%Y-%m-%dT00:00:00Z")
-    ordenes = pedidos_mastershop(os.environ["MASTERSHOP_API_KEY"], desde)
+    ordenes = pedidos_mastershop(os.environ["MASTERSHOP_API_KEY"].strip(), desde)
     print(f"Mastershop: {len(ordenes)} pedidos desde {desde}")
     P, G, E = [], [], []
     for o in ordenes:
         p, g, e = convertir(o); P.append(p); G += [g] if g else []; E += [e] if e else []
-    url, llave = os.environ["SUPABASE_URL"].rstrip("/"), os.environ["SUPABASE_SERVICE_KEY"]
+    url, llave = os.environ["SUPABASE_URL"].strip().rstrip("/"), os.environ["SUPABASE_SERVICE_KEY"].strip()
     for tabla, filas in (("pedidos", P), ("guias", G), ("entregas_devoluciones", E)):
         if filas: subir(url, llave, tabla, filas)
 

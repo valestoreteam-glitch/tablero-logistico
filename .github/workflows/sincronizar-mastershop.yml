@@ -1,4 +1,6 @@
 name: Sincronizar Mastershop
+# Mastershop bloquea las IPs de GitHub, así que aquí solo se dispara la función de Supabase,
+# que es la que habla con Mastershop y escribe en la base.
 on:
   schedule:
     - cron: "*/30 * * * *"
@@ -12,13 +14,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: python scripts/sincronizar_mastershop.py
+      - name: Llamar a la función sincronizar-mastershop de Supabase
         env:
-          MASTERSHOP_API_KEY: ${{ secrets.MASTERSHOP_API_KEY }}
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
-          DIAS_ATRAS: ${{ github.event.inputs.dias_atras || '5' }}
+          MS_KEY: ${{ secrets.MASTERSHOP_API_KEY }}
+          SB_URL: ${{ secrets.SUPABASE_URL }}
+          SB_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          DIAS: ${{ github.event.inputs.dias_atras || '5' }}
+        run: |
+          URL="$(echo "$SB_URL" | tr -d '[:space:]' | sed 's#/$##')/functions/v1/sincronizar-mastershop?dias=$DIAS"
+          code=$(curl -s -o resp.json -w "%{http_code}" --max-time 500 -X POST "$URL" \
+            -H "Authorization: Bearer $(echo "$SB_KEY" | tr -d '[:space:]')" \
+            -H "x-mastershop-key: $(echo "$MS_KEY" | tr -d '[:space:]')" \
+            -H "Content-Type: application/json" -d '{}')
+          echo "Respuesta $code:"; head -c 1500 resp.json; echo
+          test "$code" -lt 300
