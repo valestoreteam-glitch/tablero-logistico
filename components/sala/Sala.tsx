@@ -17,6 +17,7 @@ const Globo = dynamic(() => import("@/components/sala/Globo"), {
 });
 const Camiones = dynamic(() => import("@/components/sala/Camiones"), { ssr: false });
 
+const TODOS = PAISES.map((p) => p.nombre);
 const ANILLOS = ["despacho", "entrega", "devolucion", "novedad"] as const;
 const HEXAGONOS = ["resueltas", "dias", "recaudo", "flete"] as const;
 const ETAPAS: { id: EtapaId; nombre: string }[] = [
@@ -131,8 +132,8 @@ export function Sala() {
           <Globo
             pais={pais}
             token={token}
-            encendidos={encendidos}
-            arcos={encendidos.filter((n) => n !== "Colombia")}
+            encendidos={TODOS}
+            arcos={TODOS.filter((n) => n !== "Colombia")}
             movil={movil}
             onPais={elegir}
             onDistancia={setDistancia}
@@ -141,7 +142,7 @@ export function Sala() {
           <div className="h-paises">
             {PAISES.map((p) => (
               <button key={p.nombre} className={pais === p.nombre ? "h-pais h-pais-on" : "h-pais"} data-pais={p.nombre} onClick={() => elegir(p.nombre)}>
-                {p.bandera} {encendidos.includes(p.nombre) ? p.nombre : `${p.nombre} apagado`}
+                {p.bandera} {p.nombre}
               </button>
             ))}
           </div>
