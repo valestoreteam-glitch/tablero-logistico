@@ -5,6 +5,7 @@ const MS = "https://prod.api.mastershop.com";
 const PAIS: Record<string, string> = { COP: "Colombia", PEN: "Perú", USD: "Ecuador", GTQ: "Guatemala", CRC: "Costa Rica",
   HNL: "Honduras", NIO: "Nicaragua", DOP: "República Dominicana", CLP: "Chile", VES: "Venezuela" };
 const num = (v: unknown) => { const n = Number(v); return v == null || v === "" || isNaN(n) ? null : n; };
+const fecha = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v) && !isNaN(Date.parse(v)) ? v : null);
 const dias = (a?: string, b?: string) => { if (!a || !b) return null; const d = (Date.parse(b) - Date.parse(a)) / 864e5; return isNaN(d) ? null : Math.max(0, Math.floor(d)); };
 
 async function pedir(url: string, metodo: string, cuerpo: unknown, cab: Record<string, string>) {
@@ -24,18 +25,18 @@ function convertir(o: any) {
   const cli = o.clientInfo || {};
   const moneda = o.currency || "COP";
   const base = { plataforma: "mastershop", effi_id: Number(o.idOrder), pais: PAIS[moneda] || "Colombia", moneda, origen_dato: "mastershop_api" };
-  const ped = { ...base, pedido_externo: String(o.externalOrderId || o.idOrder), fecha_pedido: o.createdAt ?? null,
+  const ped = { ...base, pedido_externo: String(o.externalOrderId || o.idOrder), fecha_pedido: fecha(o.createdAt),
     departamento: cli.state ?? null, ciudad: cli.city ?? null, valor: num(o.totalOrder),
     estado: st === 9 ? "cancelado" : st === 1 ? "recibido" : "confirmado", motivo: o.cancelReason ?? null };
   let guia: any = null, ent: any = null;
   if (o.carrierTrackingCode) {
     const est = ({ 8: "entregada", 10: "devuelta", 9: "cancelada" } as Record<number, string>)[st] || (o.hasNovelty ? "con_novedad" : st >= 5 ? "en_transito" : "creada");
-    const final = st === 8 || st === 10 ? o.lastCarrierStatusUpdate ?? null : null;
+    const final = st === 8 || st === 10 ? fecha(o.lastCarrierStatusUpdate) : null;
     guia = { ...base, transportadora: o.carrierName ?? null, numero_guia: String(o.carrierTrackingCode), pedido_externo: ped.pedido_externo,
-      departamento: cli.state ?? null, ciudad: cli.city ?? null, fecha_creacion: o.shipmentDate || o.createdAt || null, fecha_estado_final: final,
+      departamento: cli.state ?? null, ciudad: cli.city ?? null, fecha_creacion: fecha(o.shipmentDate) || fecha(o.createdAt), fecha_estado_final: final,
       estado: est, flete: num(o.shippingRate), valor_recaudo: o.paymentMethod === "cod" ? num(o.totalOrder) : null };
     if (st === 8 || st === 10) ent = { ...base, transportadora: o.carrierName ?? null, numero_guia: guia.numero_guia, ciudad: cli.city ?? null,
-      fecha_final: final, resultado: st === 8 ? "entregado" : "devuelto", dias_entrega: dias(guia.fecha_creacion, final), flete_ida: guia.flete };
+      fecha_final: final, resultado: st === 8 ? "entregado" : "devuelto", dias_entrega: dias(guia.fecha_creacion ?? undefined, final ?? undefined), flete_ida: guia.flete };
   }
   return { ped, guia, ent };
 }
