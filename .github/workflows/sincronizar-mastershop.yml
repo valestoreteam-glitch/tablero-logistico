@@ -22,3 +22,13 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           DIAS_ATRAS: ${{ github.event.inputs.dias_atras || '5' }}
+      - name: Diagnóstico Mastershop
+        if: failure()
+        env:
+          K: ${{ secrets.MASTERSHOP_API_KEY }}
+        run: |
+          echo "Largo de la llave: ${#K}"
+          echo "Sin llave:"; curl -s -w " -> %{http_code}\n" -X POST "https://prod.api.mastershop.com/api/orders/list?page=1&limit=1" -H "Content-Type: application/json" -d '{}'
+          echo "Llave falsa:"; curl -s -w " -> %{http_code}\n" -X POST "https://prod.api.mastershop.com/api/orders/list?page=1&limit=1" -H "Content-Type: application/json" -H "ms-api-key: abc123" -d '{}'
+          echo "Llave real (curl):"; curl -s -w " -> %{http_code}\n" -X POST "https://prod.api.mastershop.com/api/orders/list?page=1&limit=1" -H "Content-Type: application/json" -H "ms-api-key: $K" -d '{}' | head -c 200; echo
+          echo "Billetera (llave real):"; curl -s -w " -> %{http_code}\n" -X POST "https://prod.api.mastershop.com/api/wallets/movements/list?page=1&limit=1" -H "Content-Type: application/json" -H "ms-api-key: $K" -d '{}' | head -c 200; echo
