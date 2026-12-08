@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { Navegacion } from "@/components/agentes/comun";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { f1, fechaColombia, horaColombia, miles, textoDinero } from "@/lib/formato";
 import { armarFlujo, type EtapaId } from "@/lib/flujo";
@@ -88,6 +89,7 @@ export function Sala() {
 
   return (
     <main className="sala">
+      <Navegacion />
       <header className="h-cabeza vidrio">
         <div>
           <p className="h-ojo">VALESTORETEAM · SALA DE CONTROL</p>
