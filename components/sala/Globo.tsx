@@ -1,11 +1,10 @@
 "use client";
 
-import { OrbitControls } from "@react-three/drei";
+import { Html, OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import textura from "@/data/globo-textura.json";
-import type { TemaMapa } from "@/lib/temas-mapa";
+import puntos from "@/data/puntos-globo.json";
 
 const RADIO = 1.62;
 
@@ -22,18 +21,18 @@ export const COORD: Record<string, [number, number]> = {
   "República Dominicana": [18.7, -70.2],
 };
 
-/** Un color vivo por país, para marcadores, rutas y aviones. */
-export const COLOR_PAIS: Record<string, string> = {
-  Colombia: "#e9c46a",
-  Guatemala: "#7fb3d5",
-  Honduras: "#76c7c0",
-  "Costa Rica": "#8fcf9f",
-  Nicaragua: "#b7a4e0",
-  Venezuela: "#e8919f",
-  Perú: "#e07a7a",
-  Ecuador: "#f2b880",
-  Chile: "#d9a5c9",
-  "República Dominicana": "#9bb7f0",
+/** Acento sutil por país: solo en su punto y su nombre. */
+const ACENTO: Record<string, string> = {
+  Colombia: "#fde68a",
+  Guatemala: "#7dd3fc",
+  Honduras: "#5eead4",
+  "Costa Rica": "#86efac",
+  Nicaragua: "#c4b5fd",
+  Venezuela: "#fda4af",
+  Perú: "#fca5a5",
+  Ecuador: "#fdba74",
+  Chile: "#f9a8d4",
+  "República Dominicana": "#a5b4fc",
 };
 
 export function vector(lat: number, lon: number, radio = RADIO) {
@@ -46,151 +45,102 @@ export function vector(lat: number, lon: number, radio = RADIO) {
   );
 }
 
-/** ISO numérico de los países donde opera la tienda. */
-const ISO_PAIS: Record<string, string> = {
-  "170": "Colombia", "320": "Guatemala", "340": "Honduras", "558": "Nicaragua", "188": "Costa Rica",
-  "604": "Perú", "214": "República Dominicana", "218": "Ecuador", "862": "Venezuela", "152": "Chile",
-};
-
-/** Mapa político a todo color pintado como textura del globo. */
-function MapaColor({ tema, colores }: { tema: TemaMapa; colores: Record<string, string> }) {
-  const clave = tema.id + JSON.stringify(colores);
-  const tex = useMemo(() => {
-    const W = textura.ancho, H = textura.alto;
-    const lienzo = document.createElement("canvas");
-    const escala = 2;
-    lienzo.width = W * escala;
-    lienzo.height = H * escala;
-    const ctx = lienzo.getContext("2d");
-    if (!ctx) return null;
-    ctx.scale(escala, escala);
-    const mar = ctx.createLinearGradient(0, 0, 0, H);
-    mar.addColorStop(0, tema.mar[0]);
-    mar.addColorStop(0.5, tema.mar[1]);
-    mar.addColorStop(1, tema.mar[0]);
-    ctx.fillStyle = mar;
-    ctx.fillRect(0, 0, W, H);
-    textura.paises.forEach((p) => {
-      const forma = new Path2D(p.d);
-      if (ISO_PAIS[p.id]) return;
-      ctx.fillStyle = tema.tierra;
-      ctx.fill(forma);
-      ctx.strokeStyle = tema.bordeTierra;
-      ctx.lineWidth = 0.6;
-      ctx.stroke(forma);
-    });
-    // Países de la operación encima, más brillantes y con borde blanco.
-    textura.paises.forEach((p) => {
-      const nombre = ISO_PAIS[p.id];
-      if (!nombre) return;
-      const forma = new Path2D(p.d);
-      ctx.fillStyle = colores[nombre] ?? "#64748b";
-      ctx.fill(forma);
-      ctx.strokeStyle = tema.bordePais;
-      ctx.lineWidth = 0.8;
-      ctx.stroke(forma);
-    });
-    // Nombre de cada país de la operación, en blanco con borde oscuro.
-    const etiquetas: [string, number, number, number][] = [
-      ["Colombia", 2.6, -73.0, 12],
-      ["Venezuela", 7.4, -66.2, 10],
-      ["Perú", -9.8, -75.2, 12],
-      ["Ecuador", -1.4, -78.6, 6.5],
-      ["Chile", -27, -69.6, 8],
-      ["Guatemala", 17.0, -90.2, 4.5],
-      ["Honduras", 14.8, -86.8, 4.5],
-      ["Nicaragua", 12.8, -85.2, 4.5],
-      ["Costa Rica", 10.0, -84.2, 4],
-      ["Rep. Dominicana", 17.4, -70.4, 4.5],
-    ];
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.lineJoin = "round";
-    for (const [nombre, lat, lon, tam] of etiquetas) {
-      const x = ((lon + 180) / 360) * W;
-      const y = ((90 - lat) / 180) * H;
-      ctx.font = `800 ${tam}px system-ui, Arial, sans-serif`;
-      ctx.lineWidth = Math.max(1.2, tam / 4);
-      ctx.strokeStyle = tema.textoBorde;
-      ctx.strokeText(nombre, x, y);
-      ctx.fillStyle = tema.texto;
-      ctx.fillText(nombre, x, y);
+function Tierra({ paso }: { paso: number }) {
+  const geometria = useMemo(() => {
+    const lista = puntos as [number, number][];
+    const datos: number[] = [];
+    for (let i = 0; i < lista.length; i += paso) {
+      const v = vector(lista[i][0], lista[i][1], RADIO);
+      datos.push(v.x, v.y, v.z);
     }
-    const t = new THREE.CanvasTexture(lienzo);
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.anisotropy = 4;
-    return t;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [clave]);
-  if (!tex) return null;
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(datos, 3));
+    return g;
+  }, [paso]);
   return (
-    <mesh>
-      <sphereGeometry args={[RADIO, 96, 96]} />
-      <meshBasicMaterial map={tex} />
-    </mesh>
+    <points geometry={geometria}>
+      <pointsMaterial color="#7dd3fc" size={paso > 1 ? 0.02 : 0.014} sizeAttenuation transparent opacity={0.9} />
+    </points>
   );
 }
 
-function Avion({ color, cuerpo }: { color: string; cuerpo: string }) {
-  // Avión pequeño: nariz hacia +Z, alas en X, cola hacia arriba.
+function Aros() {
+  const grupo = useRef<THREE.Group>(null);
+  useFrame((_, dt) => {
+    if (grupo.current) grupo.current.rotation.y += dt * 0.08;
+  });
   return (
-    <group scale={1.05}>
-      <mesh rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[0.006, 0.009, 0.07, 8]} />
-        <meshBasicMaterial color={cuerpo} />
+    <group ref={grupo}>
+      <mesh rotation={[Math.PI / 2.2, 0.2, 0]}>
+        <torusGeometry args={[2.15, 0.007, 8, 90]} />
+        <meshBasicMaterial color="#67e8f9" transparent opacity={0.55} />
       </mesh>
-      <mesh position={[0, 0, 0.042]} rotation={[Math.PI / 2, 0, 0]}>
-        <coneGeometry args={[0.006, 0.016, 8]} />
-        <meshBasicMaterial color={color} />
-      </mesh>
-      <mesh position={[0, 0, 0.004]}>
-        <boxGeometry args={[0.075, 0.003, 0.018]} />
-        <meshBasicMaterial color={cuerpo} />
-      </mesh>
-      <mesh position={[0, 0, -0.03]}>
-        <boxGeometry args={[0.03, 0.002, 0.01]} />
-        <meshBasicMaterial color={color} />
-      </mesh>
-      <mesh position={[0, 0.008, -0.032]}>
-        <boxGeometry args={[0.002, 0.016, 0.01]} />
-        <meshBasicMaterial color={color} />
+      <mesh rotation={[1.1, 0.6, 0.4]}>
+        <torusGeometry args={[2.35, 0.004, 8, 80]} />
+        <meshBasicMaterial color="#38bdf8" transparent opacity={0.28} />
       </mesh>
     </group>
   );
 }
 
-function Arco({ desde, hasta, vivo, desfase, tema }: { desde: string; hasta: string; vivo: boolean; desfase: number; tema: TemaMapa }) {
-  const color = tema.ruta;
+/** Avión pequeño y blanco: nariz hacia adelante, alas abiertas. */
+function Avion() {
+  return (
+    <group scale={0.55}>
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.005, 0.007, 0.06, 8]} />
+        <meshBasicMaterial color="#ffffff" />
+      </mesh>
+      <mesh position={[0, 0, 0.036]} rotation={[Math.PI / 2, 0, 0]}>
+        <coneGeometry args={[0.005, 0.014, 8]} />
+        <meshBasicMaterial color="#ffffff" />
+      </mesh>
+      <mesh position={[0, 0, 0.004]}>
+        <boxGeometry args={[0.064, 0.002, 0.014]} />
+        <meshBasicMaterial color="#ffffff" />
+      </mesh>
+      <mesh position={[0, 0, -0.026]}>
+        <boxGeometry args={[0.026, 0.002, 0.008]} />
+        <meshBasicMaterial color="#ffffff" />
+      </mesh>
+      <mesh position={[0, 0.007, -0.027]}>
+        <boxGeometry args={[0.002, 0.013, 0.008]} />
+        <meshBasicMaterial color="#ffffff" />
+      </mesh>
+    </group>
+  );
+}
+
+function Arco({ desde, hasta }: { desde: string; hasta: string }) {
   const curva = useMemo(() => {
     const a = vector(...COORD[desde]);
     const b = vector(...COORD[hasta]);
     const control = a.clone().add(b).multiplyScalar(0.5).normalize().multiplyScalar(RADIO * 1.38);
     return new THREE.QuadraticBezierCurve3(a, control, b);
   }, [desde, hasta]);
-  const avion = useRef<THREE.Group>(null);
+  const pulso = useRef<THREE.Group>(null);
   useFrame(({ clock }) => {
-    if (!avion.current) return;
-    const t = (clock.elapsedTime * (vivo ? 0.12 : 0.07) + desfase) % 1;
+    if (!pulso.current) return;
+    const t = (clock.elapsedTime * 0.18) % 1;
     const pos = curva.getPoint(t);
-    const sig = curva.getPoint(Math.min(1, t + 0.01));
-    avion.current.position.copy(pos);
-    avion.current.up.copy(pos).normalize();
-    if (t < 0.99) avion.current.lookAt(sig);
+    pulso.current.position.copy(pos);
+    pulso.current.up.copy(pos).normalize();
+    if (t < 0.99) pulso.current.lookAt(curva.getPoint(Math.min(1, t + 0.01)));
   });
   return (
     <group>
       <mesh>
-        <tubeGeometry args={[curva, 40, 0.0025, 6, false]} />
-        <meshBasicMaterial color={color} transparent opacity={vivo ? 0.75 : 0.4} />
+        <tubeGeometry args={[curva, 32, 0.004, 5, false]} />
+        <meshBasicMaterial color="#bae6fd" transparent opacity={0.75} />
       </mesh>
-      <group ref={avion}>
-        <Avion color={tema.avionDetalle} cuerpo={tema.avion} />
+      <group ref={pulso}>
+        <Avion />
       </group>
     </group>
   );
 }
 
-function Marcador({ nombre, encendido, onPais, color }: { nombre: string; encendido: boolean; onPais: (pais: string) => void; color: string }) {
+function Marcador({ nombre, encendido, onPais }: { nombre: string; encendido: boolean; onPais: (pais: string) => void }) {
   const malla = useRef<THREE.Mesh>(null);
   const posicion = useMemo(() => vector(...COORD[nombre], RADIO + 0.02), [nombre]);
   useFrame(({ clock }) => {
@@ -198,11 +148,17 @@ function Marcador({ nombre, encendido, onPais, color }: { nombre: string; encend
     const s = 1 + Math.sin(clock.elapsedTime * 3 + posicion.x) * 0.12;
     malla.current.scale.setScalar(s);
   });
+  const acento = ACENTO[nombre] ?? "#e0f2fe";
   return (
-    <mesh ref={malla} position={posicion} onClick={(ev) => { ev.stopPropagation(); onPais(nombre); }}>
-      <sphereGeometry args={[encendido ? 0.014 : 0.01, 16, 16]} />
-      <meshBasicMaterial color={color} />
-    </mesh>
+    <group>
+      <mesh ref={malla} position={posicion} onClick={(ev) => { ev.stopPropagation(); onPais(nombre); }}>
+        <sphereGeometry args={[encendido ? 0.02 : 0.012, 16, 16]} />
+        <meshBasicMaterial color={encendido ? acento : "#334155"} />
+      </mesh>
+      <Html position={posicion} zIndexRange={[5, 0]} style={{ pointerEvents: "none" }}>
+        <span className={`g-nombre ${encendido ? "" : "g-nombre-off"}`} style={{ ["--a" as string]: acento }}>{nombre === "República Dominicana" ? "Rep. Dominicana" : nombre}</span>
+      </Html>
+    </group>
   );
 }
 
@@ -234,11 +190,7 @@ export default function Globo({
   movil,
   onPais,
   onDistancia,
-  tema,
-  colores,
 }: {
-  tema: TemaMapa;
-  colores: Record<string, string>;
   pais: string | null;
   token: number;
   encendidos: string[];
@@ -247,7 +199,7 @@ export default function Globo({
   onPais: (pais: string) => void;
   onDistancia: (d: number) => void;
 }) {
-  const inicio = vector(2, -76, movil ? 4 : 3.7);
+  const inicio = vector(8, -74, movil ? 3.5 : 3.15);
   return (
     <Canvas
       camera={{ position: [inicio.x, inicio.y, inicio.z], fov: movil ? 42 : 38 }}
@@ -255,21 +207,20 @@ export default function Globo({
       gl={{ antialias: !movil, powerPreference: "high-performance", alpha: true }}
       style={{ width: "100%", height: "100%", touchAction: "none" }}
     >
-      <color attach="background" args={[tema.fondo]} />
-      <MapaColor tema={tema} colores={colores} />
+      <color attach="background" args={["#031018"]} />
+      <mesh>
+        <sphereGeometry args={[RADIO * 0.98, 48, 48]} />
+        <meshBasicMaterial color="#082033" transparent opacity={0.55} />
+      </mesh>
       <mesh>
         <sphereGeometry args={[RADIO * 1.002, 28, 28]} />
-        <meshBasicMaterial color="#ffffff" wireframe transparent opacity={0.05} />
+        <meshBasicMaterial color="#38bdf8" wireframe transparent opacity={0.12} />
       </mesh>
-      <mesh>
-        <sphereGeometry args={[RADIO * 1.12, 48, 48]} />
-        <meshBasicMaterial color={tema.halo} side={THREE.BackSide} transparent opacity={0.12} />
-      </mesh>
-      {arcos.map((destino, i) => (
-        <Arco key={destino} desde="Colombia" hasta={destino} vivo={encendidos.includes(destino)} desfase={(i * 0.37) % 1} tema={tema} />
-      ))}
+      <Tierra paso={movil ? 3 : 1} />
+      <Aros />
+      {arcos.map((destino) => <Arco key={destino} desde="Colombia" hasta={destino} />)}
       {Object.keys(COORD).map((nombre) => (
-        <Marcador key={nombre} nombre={nombre} encendido={encendidos.includes(nombre)} onPais={onPais} color={tema.texto} />
+        <Marcador key={nombre} nombre={nombre} encendido={encendidos.includes(nombre)} onPais={onPais} />
       ))}
       <Vuelo pais={pais} token={token} />
       <OrbitControls

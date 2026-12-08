@@ -9,7 +9,6 @@ import { medir } from "@/lib/medir";
 import { PAISES, type Est } from "@/lib/paises";
 import { barrasDiarias, desglose, pedidosPorPlataforma, etiquetaDia, novedadesUrgentes, paisTieneCifra } from "@/lib/sala-datos";
 import { useLinea } from "@/lib/use-linea";
-import { coloresMapa, TEMAS, type TemaMapa } from "@/lib/temas-mapa";
 import { PLATAFORMAS, resumenPlataforma, type Plataforma } from "@/lib/plataformas";
 
 const Globo = dynamic(() => import("@/components/sala/Globo"), {
@@ -45,12 +44,7 @@ export function Sala() {
   const [movil, setMovil] = useState(false);
   const [distancia, setDistancia] = useState(0);
   const [reloj, setReloj] = useState("");
-  const [temaId, setTemaId] = useState<TemaMapa["id"]>("a");
 
-  useEffect(() => {
-    const v = new URLSearchParams(window.location.search).get("mapa");
-    if (v === "a" || v === "b" || v === "c") setTemaId(v);
-  }, []);
 
   useEffect(() => {
     const aplicar = () => setMovil(window.innerWidth < 800);
@@ -84,8 +78,6 @@ export function Sala() {
   const lineas = useMemo(() => pedidosPorPlataforma(linea.bolsa, pais ?? "Todos"), [linea.bolsa, pais]);
   const urgentes = useMemo(() => novedadesUrgentes(linea.bolsa, pais ?? "Todos"), [linea.bolsa, pais]);
   const detalle = useMemo(() => (pais && kpi ? desglose(linea.bolsa, pais, kpi) : null), [linea.bolsa, pais, kpi]);
-  const tema = TEMAS[temaId];
-  const mapa = useMemo(() => coloresMapa(tema, linea.bolsa), [tema, linea.bolsa]);
   const etapaAbierta = flujo.find((e) => e.id === etapa) ?? null;
   const info = PAISES.find((p) => p.nombre === pais);
 
@@ -140,20 +132,11 @@ export function Sala() {
             pais={pais}
             token={token}
             encendidos={encendidos}
-            arcos={PAISES.map((p) => p.nombre).filter((n) => n !== "Colombia")}
+            arcos={encendidos.filter((n) => n !== "Colombia")}
             movil={movil}
             onPais={elegir}
             onDistancia={setDistancia}
-            tema={tema}
-            colores={mapa.colores}
           />
-          <div className="h-leyenda-mapa">
-            <b>{mapa.leyenda.titulo}</b>
-            {mapa.leyenda.items.map((it) => (
-              <span key={it.texto}><i style={{ background: it.color }} />{it.texto}</span>
-            ))}
-            <span><i className="h-leyenda-avion" style={{ background: tema.avion, borderColor: tema.avionDetalle }} />Avión y línea: ruta de despacho desde Colombia</span>
-          </div>
           <p className="h-ayuda">Gire con el dedo o el ratón. Pellizco o rueda para acercar. Toque un país.</p>
           <div className="h-paises">
             {PAISES.map((p) => (

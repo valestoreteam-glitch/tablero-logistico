@@ -442,3 +442,12 @@ body.modo-tv .anillo-cuenta { width: 92px; height: 92px; }
 .h-leyenda-mapa span { display: flex; align-items: center; gap: 8px; }
 .h-leyenda-mapa i { width: 14px; height: 14px; border-radius: 4px; flex: none; border: 1px solid rgba(255, 255, 255, 0.4); }
 .h-leyenda-mapa .h-leyenda-avion { height: 4px; border-radius: 2px; border-width: 0 0 0 4px; border-style: solid; }
+
+/* Nombre de cada país junto a su punto en el globo */
+.g-nombre {
+  display: inline-block; transform: translate(10px, -50%); white-space: nowrap;
+  font-size: 11px; font-weight: 700; letter-spacing: .02em; color: #e2e8f0;
+  padding: 1px 6px; border-radius: 6px; border-left: 2px solid var(--a);
+  background: rgba(3, 16, 24, 0.7); text-shadow: 0 0 6px #031018;
+}
+.g-nombre-off { opacity: .55; font-weight: 600; }
