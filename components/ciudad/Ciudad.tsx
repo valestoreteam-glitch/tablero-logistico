@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import { armarCiudad, type Deposito } from "@/lib/ciudad-datos";
 import { miles } from "@/lib/formato";
 import { PAISES } from "@/lib/paises";
-import { useLinea } from "@/lib/use-linea";
+import { useLineaODemo } from "@/lib/demo";
 
 /** Marca que se muestra arriba. Cuando haya clientes, saldrá de su configuración. */
 const MARCA = "VALESTORETEAM";
@@ -60,7 +60,7 @@ function Etiqueta({ x, y, titulo, sub, fuerte = false, acento }: { x: number; y:
   );
 }
 
-const SITIOS: P[] = [[11, -5], [12, -1], [11, 3], [8, 7], [3, 9], [-2, 9]];
+const SITIOS: P[] = [[11, -5], [12, -1], [11, 3], [8, 7], [3, 9], [-2, 9], [-7, 6], [-7, 1], [-6, -4], [2, -7]];
 const OTRAS: P = [8, -8];
 const CENTRO: P = [0, -1];
 const DESPACHOS: P = [5, -1];
@@ -99,23 +99,24 @@ function Avion({ d, texto, retraso, novedad }: { d: string; texto: string; retra
 }
 
 export function CiudadLogistica() {
-  const linea = useLinea();
+  const linea = useLineaODemo();
   const [pais, setPais] = useState("Todos");
   const [zoom, setZoom] = useState(1);
   const [mover, setMover] = useState<P>([0, 0]);
   const arrastre = useRef<{ x: number; y: number; m: P } | null>(null);
-  const c = useMemo(() => armarCiudad(linea.bolsa, pais), [linea.bolsa, pais]);
+  const c = useMemo(() => armarCiudad(linea.bolsa, pais, pais === "Todos" ? 10 : 6), [linea.bolsa, pais]);
   const vivo = linea.estado === "en_vivo";
 
   const depositos: { dep: Deposito; sitio: P }[] = c ? c.depositos.map((dep, i) => ({ dep, sitio: SITIOS[i] })) : [];
   if (c && c.otras.pedidos + c.otras.transito > 0) depositos.push({ dep: c.otras, sitio: OTRAS });
+  const esOtras = (n: string) => n === "Otras ciudades" || n === "Otros países";
   const destino = (nombre: string) => depositos.find((x) => x.dep.nombre === nombre)?.sitio ?? OTRAS;
 
   return (
     <main className="ciudad">
       <header className="c-cabeza">
         <div>
-          <p className="c-ojo">{MARCA} · CIUDAD LOGÍSTICA</p>
+          <p className="c-ojo">{MARCA} · CIUDAD LOGÍSTICA {linea.demo && <span className="c-demo">Modo demostración · pedidos ficticios</span>}</p>
           <h1>Pedidos en movimiento</h1>
         </div>
         <div className="c-paises">
@@ -174,7 +175,7 @@ export function CiudadLogistica() {
             <Caja gx={CENTRO[0] - 2} gy={CENTRO[1] - 1.5} w={4} d={3} h={52} />
             <Caja gx={DESPACHOS[0] - 1.5} gy={DESPACHOS[1] - 1} w={3} d={2} h={30} c={GRIS} />
             {depositos.map(({ dep, sitio }) => (
-              <Caja key={dep.nombre} gx={sitio[0] - 0.7} gy={sitio[1] - 0.7} w={1.4} d={1.4} h={dep.nombre === "Otras ciudades" ? 16 : 22} franja={false} />
+              <Caja key={dep.nombre} gx={sitio[0] - 0.7} gy={sitio[1] - 0.7} w={1.4} d={1.4} h={esOtras(dep.nombre) ? 16 : 22} franja={false} />
             ))}
 
             {c?.vuelos.map((v, i) => (
@@ -201,7 +202,7 @@ export function CiudadLogistica() {
         </svg>
         {c && c.depositos.length === 0 && <p className="c-vacio">No hay pedidos con ciudad para {pais} en los últimos 30 días.</p>}
       </section>
-      <p className="c-pie">Datos reales de la base vale-logistica. Los aviones son las guías abiertas más recientes; la etiqueta muestra el pedido y la ciudad de destino.</p>
+      <p className="c-pie">{linea.demo ? "Modo demostración: pedidos ficticios generados en pantalla, no se guardan en la base. Quita ?demo=1 de la dirección para ver los datos reales." : "Datos reales de la base vale-logistica."} Los aviones son las guías abiertas más recientes; la etiqueta muestra el pedido y la ciudad de destino.</p>
     </main>
   );
 }

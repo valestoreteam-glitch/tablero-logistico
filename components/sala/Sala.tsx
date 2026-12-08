@@ -8,7 +8,7 @@ import { avance, armarKpis, estadoKpi, fmtKpi, type Kpi } from "@/lib/kpis";
 import { medir } from "@/lib/medir";
 import { PAISES, type Est } from "@/lib/paises";
 import { barrasDiarias, desglose, pedidosPorPlataforma, etiquetaDia, novedadesUrgentes, paisTieneCifra } from "@/lib/sala-datos";
-import { useLinea } from "@/lib/use-linea";
+import { useLineaODemo } from "@/lib/demo";
 import { PLATAFORMAS, resumenPlataforma, type Plataforma } from "@/lib/plataformas";
 
 const Globo = dynamic(() => import("@/components/sala/Globo"), {
@@ -37,7 +37,7 @@ const COLOR: Record<Est, string> = {
 };
 
 export function Sala() {
-  const linea = useLinea();
+  const linea = useLineaODemo();
   const [pais, setPais] = useState<string | null>(null);
   const [token, setToken] = useState(0);
   const [kpi, setKpi] = useState<string | null>(null);
@@ -302,7 +302,7 @@ function LineasPlataforma({ serie }: { serie: { fecha: string; mastershop: numbe
   );
 }
 
-function Plataformas({ bolsa }: { bolsa: ReturnType<typeof useLinea>["bolsa"] }) {
+function Plataformas({ bolsa }: { bolsa: ReturnType<typeof useLineaODemo>["bolsa"] }) {
   const [abierta, setAbierta] = useState<string | null>(null);
   const resumenes = useMemo(() => PLATAFORMAS.map((p) => ({ p, r: resumenPlataforma(bolsa, p) })), [bolsa]);
   const sel = resumenes.find((x) => x.p.id === abierta) ?? null;

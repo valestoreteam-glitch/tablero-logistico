@@ -6,7 +6,7 @@ import { armarCiudad } from "@/lib/ciudad-datos";
 import { fechaColombia, horaColombia, miles } from "@/lib/formato";
 import { PAISES } from "@/lib/paises";
 import { PLATAFORMAS, resumenPlataforma } from "@/lib/plataformas";
-import { useLinea } from "@/lib/use-linea";
+import { useLineaODemo } from "@/lib/demo";
 
 const Globo = dynamic(() => import("@/components/sala/Globo"), { ssr: false });
 const TODOS = PAISES.map((p) => p.nombre);
@@ -14,7 +14,7 @@ const MARCA = "VALESTORETEAM";
 
 /** Protector de pantalla: el globo girando solo, con aviones y cifras grandes en vivo. */
 export function Pantalla() {
-  const linea = useLinea();
+  const linea = useLineaODemo();
   const [reloj, setReloj] = useState("");
   const [hora, setHora] = useState("");
   const [movil, setMovil] = useState(false);
@@ -62,7 +62,7 @@ export function Pantalla() {
           <p className="p-hora">{hora}</p>
           <p className="p-fecha">{reloj}</p>
         </div>
-        <span className={vivo ? "p-vivo" : "p-vivo off"}>{vivo ? "● En vivo" : "Conectando"}</span>
+        <span className={vivo ? "p-vivo" : "p-vivo off"}>{linea.demo ? "● Demostración" : vivo ? "● En vivo" : "Conectando"}</span>
       </header>
       <section className="p-cifras">
         {cifras.map(([n, v]) => (

@@ -513,3 +513,4 @@ body.modo-tv .anillo-cuenta { width: 92px; height: 92px; }
   .p-cifras { left: 18px; bottom: 18px; gap: 14px 24px; }
   .p-plataforma { display: none; }
 }
+.c-demo { margin-left: 10px; background: #fef3c7; color: #92400e; border-radius: 999px; padding: 2px 10px; letter-spacing: .04em; font-size: 10px; }
