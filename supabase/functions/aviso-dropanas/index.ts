@@ -2,7 +2,7 @@
 // Así el tablero cambia en segundos; sincronizar-dropanas (cada 30 min) queda de respaldo por si se pierde un aviso.
 // Secretos: DROPANAS_API_KEY y DROPANAS_WEBHOOK_SECRET (el "Webhook Secret" que DroPanas muestra una sola vez al crear el webhook).
 // Se publica con "Verify JWT" APAGADO, porque DroPanas no manda token de Supabase: la seguridad es la firma HMAC-SHA256.
-import { DP, convertir, guardar, pedir } from "../_shared/dropanas.ts";
+import { DP, cargarOficinas, convertir, guardar, pedir } from "../_shared/dropanas.ts";
 
 async function firmaValida(cuerpo: string, firma: string, secreto: string) {
   const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(secreto), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
@@ -32,7 +32,7 @@ Deno.serve(async (req) => {
       const r = await pedir(`${DP}/ordenes/${encodeURIComponent(String(id))}`, "GET", null, { Authorization: `Bearer ${llave}` });
       const o = r?.data ?? r;
       if (!o || o.is_sandbox) return;
-      const c = convertir(o);
+      const c = convertir(o, await cargarOficinas(llave, [String(o.tipo_entrega || "")]));
       await guardar("pedidos", [c.ped]);
       if (c.guia) await guardar("guias", [c.guia]);
       if (c.ent) await guardar("entregas_devoluciones", [c.ent]);

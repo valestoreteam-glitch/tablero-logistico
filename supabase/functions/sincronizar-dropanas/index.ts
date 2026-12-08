@@ -2,7 +2,7 @@
 // Secretos: DROPANAS_API_KEY (llave live_sk_… que el usuario pega en Supabase). SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY ya vienen en Supabase.
 // No guarda nombre, teléfono, cédula ni dirección del cliente. Parámetros: ?dias=120 (carga inicial), ?prueba=1 (solo prueba la conexión).
 // Documentación de la API: app.dropanas.com/api/documentacion (base /api/v1, Bearer, 100 peticiones por minuto).
-import { DP, convertir, espera, guardar, pedir } from "../_shared/dropanas.ts";
+import { DP, cargarOficinas, convertir, espera, guardar, pedir } from "../_shared/dropanas.ts";
 
 Deno.serve(async (req) => {
   const q = new URL(req.url).searchParams;
@@ -30,8 +30,9 @@ Deno.serve(async (req) => {
       if (!filas.length || !r?.links?.next) break;
       await espera(700); // queda muy por debajo de 100 peticiones por minuto
     }
+    const oficinas = await cargarOficinas(llave, [...new Set(ordenes.map((o) => String(o.tipo_entrega || "")))]);
     const P: any[] = [], G: any[] = [], E: any[] = [];
-    for (const o of ordenes) { if (o.is_sandbox) continue; const c = convertir(o); P.push(c.ped); if (c.guia) G.push(c.guia); if (c.ent) E.push(c.ent); }
+    for (const o of ordenes) { if (o.is_sandbox) continue; const c = convertir(o, oficinas); P.push(c.ped); if (c.guia) G.push(c.guia); if (c.ent) E.push(c.ent); }
     const res: Record<string, number> = { dropanas: ordenes.length };
     for (const [tabla, filas] of [["pedidos", P], ["guias", G], ["entregas_devoluciones", E]] as const) { await guardar(tabla, filas); res[tabla] = filas.length; }
     return Response.json({ ok: true, desde, ...res });

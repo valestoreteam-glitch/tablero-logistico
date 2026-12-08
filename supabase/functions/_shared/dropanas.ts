@@ -28,11 +28,33 @@ export function estadoGuia(s: string) {
   return "creada"; // pendiente, generada, en revision, en preparacion
 }
 
-export function convertir(o: any) {
+// Oficinas de retiro (Tealca, ZOOM, MRW) → ciudad y estado. La API no trae la dirección del pedido,
+// así que la ciudad sale de la oficina elegida. Los pedidos a domicilio quedan sin ciudad.
+export type Oficinas = Record<string, { ciudad: string | null; estado: string | null }>;
+const CARRIER: Record<string, [string, string]> = { oficina: ["tealca", "oficina_id"], zoom: ["zoom", "oficina_zoom_id"], menssajero: ["mrw", "agencia_menssajero_id"] };
+export async function cargarOficinas(llave: string, tipos = ["oficina", "zoom", "menssajero"]) {
+  const mapa: Oficinas = {};
+  for (const t of tipos) {
+    const [carrier] = CARRIER[t] || [];
+    if (!carrier) continue;
+    try {
+      const r = await pedir(`${DP}/oficinas?carrier=${carrier}&per_page=1000`, "GET", null, { Authorization: `Bearer ${llave}` });
+      for (const of of (Array.isArray(r) ? r : r?.data || [])) {
+        const ciudad = of.ciudad?.nombre ?? of.ciudad ?? of.city ?? null, estado = of.estado?.nombre ?? of.estado ?? of.state ?? null;
+        mapa[`${t}:${of.id}`] = { ciudad: typeof ciudad === "string" ? ciudad : null, estado: typeof estado === "string" ? estado : null };
+      }
+    } catch { /* sin catálogo: el pedido queda sin ciudad */ }
+  }
+  return mapa;
+}
+
+export function convertir(o: any, oficinas: Oficinas = {}) {
   const id = Number(o.id);
   const tr = o.tracking || {};
   const s = limpio(tr.status ?? o.status_actual ?? o.estado);
-  const dir = o.direccion || {};
+  const t = String(o.tipo_entrega || "domicilio");
+  const of = CARRIER[t] ? oficinas[`${t}:${o[CARRIER[t][1]]}`] : undefined;
+  const dir = o.direccion || { ciudad: of?.ciudad ?? null, estado: of?.estado ?? null };
   const prods: any[] = Array.isArray(o.productos) ? o.productos : [];
   const total = prods.length ? prods.reduce((a, p) => a + (num(p.subtotal) ?? (num(p.precio_unitario) ?? 0) * (num(p.cantidad) ?? 1)), 0) : null;
   const valor = total ?? num(o.precio_venta_usd);
@@ -47,7 +69,7 @@ export function convertir(o: any) {
   let guia: any = null, ent: any = null;
   const numero = tr.guia_transportadora || tr.numero_guia;
   if (numero && s !== "pendiente") { // en "Pendiente" la orden aún no sale de bodega
-    const final = est === "entregada" || est === "devuelta" ? fecha(o.fecha_entrega) || fecha(o.updated_at) : null;
+    const final = est === "entregada" || est === "devuelta" ? fecha(tr.fecha_entrega) || fecha(o.fecha_entrega) || fecha(o.updated_at) : null;
     guia = { ...fila, transportadora: transp, numero_guia: String(numero), pedido_externo: ped.pedido_externo,
       departamento: ped.departamento, ciudad: ped.ciudad, fecha_creacion: creado, fecha_estado_final: final, estado: est,
       flete: num(o.flete_usd ?? o.costo_envio_usd ?? o.transportation_price), valor_recaudo: Number(o.collections) === 0 ? valor : null };
