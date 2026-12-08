@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { f1, fechaColombia, horaColombia, miles, textoDinero } from "@/lib/formato";
 import { armarFlujo, type EtapaId } from "@/lib/flujo";
 import { avance, armarKpis, estadoKpi, fmtKpi, type Kpi } from "@/lib/kpis";
@@ -9,6 +9,7 @@ import { medir } from "@/lib/medir";
 import { PAISES, type Est } from "@/lib/paises";
 import { barrasDiarias, desglose, pedidosPorPlataforma, etiquetaDia, novedadesUrgentes, paisTieneCifra } from "@/lib/sala-datos";
 import { useLinea } from "@/lib/use-linea";
+import { PLATAFORMAS, resumenPlataforma, type Plataforma } from "@/lib/plataformas";
 
 const Globo = dynamic(() => import("@/components/sala/Globo"), {
   ssr: false,
@@ -93,6 +94,8 @@ export function Sala() {
         <p className="h-reloj">{reloj}</p>
       </header>
 
+      <Plataformas bolsa={linea.bolsa} />
+
       <div className="sala-grid">
         <aside className="vidrio h-lado">
           <h2>Pedidos por plataforma</h2>
@@ -128,7 +131,7 @@ export function Sala() {
             pais={pais}
             token={token}
             encendidos={encendidos}
-            arcos={encendidos.filter((n) => n !== "Colombia")}
+            arcos={PAISES.map((p) => p.nombre).filter((n) => n !== "Colombia")}
             movil={movil}
             onPais={elegir}
             onDistancia={setDistancia}
@@ -227,7 +230,7 @@ function Medidor({ k, forma, abierto, onClick }: { k: Kpi; forma: "anillo" | "he
   const texto = k.valor == null ? "Pendiente de datos" : fmtKpi(k, k.valor);
   return (
     <button className={`h-medidor h-${forma} ${abierto ? "h-abierto" : ""}`} onClick={onClick} style={{ ["--c" as string]: COLOR[estado] }}>
-      {forma === "anillo" ? <Anillo lleno={lleno} /> : <span className="h-hex-fondo" style={{ opacity: 0.25 + lleno * 0.75 }} />}
+      {forma === "anillo" ? <Anillo lleno={lleno} /> : <span className="h-hex-fondo" />}
       <b>{texto}</b>
       <span>{k.nombre}</span>
       <small>Meta: {k.metaTxt}</small>
@@ -293,6 +296,89 @@ function LineasPlataforma({ serie }: { serie: { fecha: string; mastershop: numbe
         <span><i className="h-effi" /> Effi: {total("effi")} pedidos (hoy {hoy.effi})</span>
       </div>
       <small>Últimos 30 días · {serie[0].fecha.slice(5)} a {hoy.fecha.slice(5)}</small>
+    </div>
+  );
+}
+
+function Plataformas({ bolsa }: { bolsa: ReturnType<typeof useLinea>["bolsa"] }) {
+  const [abierta, setAbierta] = useState<string | null>(null);
+  const resumenes = useMemo(() => PLATAFORMAS.map((p) => ({ p, r: resumenPlataforma(bolsa, p) })), [bolsa]);
+  const sel = resumenes.find((x) => x.p.id === abierta) ?? null;
+  return (
+    <section className="vidrio h-plataformas">
+      <h2>Plataformas</h2>
+      <div className="h-plat-fila">
+        {resumenes.map(({ p, r }) => {
+          const hay = !!r && (r.pedidos > 0 || r.guias > 0);
+          return (
+            <button
+              key={p.id}
+              className={`h-plat ${abierta === p.id ? "h-plat-on" : ""} ${hay ? "" : "h-plat-apagada"}`}
+              style={{ ["--c" as string]: p.color }}
+              onClick={() => setAbierta(abierta === p.id ? null : p.id)}
+            >
+              <span className="h-plat-logo" style={{ background: p.fondo }}>
+                <LogoPlataforma p={p} />
+              </span>
+              <b>{!r ? "…" : hay ? `${miles(p.campo === "plataforma" ? r.pedidos : r.guias)} ${p.campo === "plataforma" ? "pedidos" : "guías"}` : "Pendiente de datos"}</b>
+              <small>{p.tipo} · {p.paises}</small>
+              {r && <MiniSerie serie={r.serie} color={p.color} />}
+            </button>
+          );
+        })}
+      </div>
+      {sel && sel.r && <DetallePlataforma p={sel.p} r={sel.r} />}
+    </section>
+  );
+}
+
+function LogoPlataforma({ p }: { p: Plataforma }) {
+  const [falla, setFalla] = useState(false);
+  const ref = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    const img = ref.current;
+    if (img && img.complete && img.naturalWidth === 0) setFalla(true);
+  }, []);
+  if (falla) return <em style={{ color: "#0f172a" }}>{p.nombre}</em>;
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img ref={ref} src={`/api/logo/${p.id}`} alt={`Logo de ${p.nombre}`} onError={() => setFalla(true)} />;
+}
+
+function MiniSerie({ serie, color }: { serie: number[]; color: string }) {
+  const max = Math.max(1, ...serie);
+  const d = serie.map((v, i) => `${i ? "L" : "M"}${((i * 100) / (serie.length - 1)).toFixed(1)},${(28 - (v * 24) / max).toFixed(1)}`).join(" ");
+  return (
+    <svg className="h-plat-serie" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">
+      <path d={d} style={{ stroke: color, filter: `drop-shadow(0 0 3px ${color})` }} />
+    </svg>
+  );
+}
+
+function DetallePlataforma({ p, r }: { p: Plataforma; r: NonNullable<ReturnType<typeof resumenPlataforma>> }) {
+  const datos: [string, number][] = [
+    ["Pedidos", r.pedidos],
+    ["Pedidos de hoy", r.pedidosHoy],
+    ["Guías", r.guias],
+    ["Novedades abiertas", r.novedadesAbiertas],
+    ["Entregadas", r.entregadas],
+    ["Devueltas", r.devueltas],
+  ];
+  return (
+    <div className="h-plat-detalle" style={{ ["--c" as string]: p.color }}>
+      <div className="h-plat-cifras">
+        {datos.map(([n, v]) => (
+          <div key={n}><b>{miles(v)}</b><span>{n}</span></div>
+        ))}
+      </div>
+      <p>
+        {p.nombre}: {r.ultima ? `último movimiento ${r.ultima.slice(0, 16).replace("T", " ")}.` : "todavía no hay movimientos en la base."}
+        {p.campo === "transportadora" ? " Se cuenta por las guías que llevan esta transportadora." : ""}
+      </p>
+      {r.porPais.length > 0 && (
+        <ul className="h-lista">
+          {r.porPais.map((f) => <li key={f.pais}><b>{f.pais}</b><span>{miles(f.pedidos)} pedidos · {miles(f.guias)} guías</span></li>)}
+        </ul>
+      )}
     </div>
   );
 }

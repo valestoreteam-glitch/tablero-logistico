@@ -21,6 +21,20 @@ export const COORD: Record<string, [number, number]> = {
   "República Dominicana": [18.7, -70.2],
 };
 
+/** Un color vivo por país, para marcadores, rutas y aviones. */
+export const COLOR_PAIS: Record<string, string> = {
+  Colombia: "#facc15",
+  Guatemala: "#38bdf8",
+  Honduras: "#22d3ee",
+  "Costa Rica": "#34d399",
+  Nicaragua: "#a78bfa",
+  Venezuela: "#fb7185",
+  Perú: "#f43f5e",
+  Ecuador: "#fbbf24",
+  Chile: "#f472b6",
+  "República Dominicana": "#60a5fa",
+};
+
 export function vector(lat: number, lon: number, radio = RADIO) {
   const phi = ((90 - lat) * Math.PI) / 180;
   const theta = ((lon + 180) * Math.PI) / 180;
@@ -35,17 +49,24 @@ function Tierra({ paso }: { paso: number }) {
   const geometria = useMemo(() => {
     const lista = puntos as [number, number][];
     const datos: number[] = [];
+    const colores: number[] = [];
+    const c = new THREE.Color();
     for (let i = 0; i < lista.length; i += paso) {
-      const v = vector(lista[i][0], lista[i][1], RADIO);
+      const [lat, lon] = lista[i];
+      const v = vector(lat, lon, RADIO);
       datos.push(v.x, v.y, v.z);
+      // Arcoíris suave: el tono cambia con la longitud y la latitud.
+      c.setHSL((((lon + 180) / 360) * 0.85 + (lat + 90) / 900) % 1, 0.9, 0.62);
+      colores.push(c.r, c.g, c.b);
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(datos, 3));
+    g.setAttribute("color", new THREE.Float32BufferAttribute(colores, 3));
     return g;
   }, [paso]);
   return (
     <points geometry={geometria}>
-      <pointsMaterial color="#7dd3fc" size={paso > 1 ? 0.02 : 0.014} sizeAttenuation transparent opacity={0.9} />
+      <pointsMaterial vertexColors size={paso > 1 ? 0.024 : 0.018} sizeAttenuation transparent opacity={0.95} />
     </points>
   );
 }
@@ -59,39 +80,71 @@ function Aros() {
     <group ref={grupo}>
       <mesh rotation={[Math.PI / 2.2, 0.2, 0]}>
         <torusGeometry args={[2.15, 0.007, 8, 90]} />
-        <meshBasicMaterial color="#67e8f9" transparent opacity={0.55} />
+        <meshBasicMaterial color="#f472b6" transparent opacity={0.3} />
       </mesh>
       <mesh rotation={[1.1, 0.6, 0.4]}>
         <torusGeometry args={[2.35, 0.004, 8, 80]} />
-        <meshBasicMaterial color="#38bdf8" transparent opacity={0.28} />
+        <meshBasicMaterial color="#facc15" transparent opacity={0.18} />
       </mesh>
     </group>
   );
 }
 
-function Arco({ desde, hasta }: { desde: string; hasta: string }) {
+function Avion({ color }: { color: string }) {
+  // Avión pequeño: nariz hacia +Z, alas en X, cola hacia arriba.
+  return (
+    <group scale={0.9}>
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.006, 0.009, 0.07, 8]} />
+        <meshBasicMaterial color="#ffffff" />
+      </mesh>
+      <mesh position={[0, 0, 0.042]} rotation={[Math.PI / 2, 0, 0]}>
+        <coneGeometry args={[0.006, 0.016, 8]} />
+        <meshBasicMaterial color={color} />
+      </mesh>
+      <mesh position={[0, 0, 0.004]}>
+        <boxGeometry args={[0.075, 0.003, 0.018]} />
+        <meshBasicMaterial color={color} />
+      </mesh>
+      <mesh position={[0, 0, -0.03]}>
+        <boxGeometry args={[0.03, 0.002, 0.01]} />
+        <meshBasicMaterial color={color} />
+      </mesh>
+      <mesh position={[0, 0.008, -0.032]}>
+        <boxGeometry args={[0.002, 0.016, 0.01]} />
+        <meshBasicMaterial color={color} />
+      </mesh>
+    </group>
+  );
+}
+
+function Arco({ desde, hasta, vivo, desfase }: { desde: string; hasta: string; vivo: boolean; desfase: number }) {
+  const color = COLOR_PAIS[hasta] ?? "#bae6fd";
   const curva = useMemo(() => {
     const a = vector(...COORD[desde]);
     const b = vector(...COORD[hasta]);
     const control = a.clone().add(b).multiplyScalar(0.5).normalize().multiplyScalar(RADIO * 1.38);
     return new THREE.QuadraticBezierCurve3(a, control, b);
   }, [desde, hasta]);
-  const pulso = useRef<THREE.Mesh>(null);
+  const avion = useRef<THREE.Group>(null);
   useFrame(({ clock }) => {
-    if (!pulso.current) return;
-    const t = (clock.elapsedTime * 0.18) % 1;
-    pulso.current.position.copy(curva.getPoint(t));
+    if (!avion.current) return;
+    const t = (clock.elapsedTime * (vivo ? 0.12 : 0.07) + desfase) % 1;
+    const pos = curva.getPoint(t);
+    const sig = curva.getPoint(Math.min(1, t + 0.01));
+    avion.current.position.copy(pos);
+    avion.current.up.copy(pos).normalize();
+    if (t < 0.99) avion.current.lookAt(sig);
   });
   return (
     <group>
       <mesh>
-        <tubeGeometry args={[curva, 32, 0.004, 5, false]} />
-        <meshBasicMaterial color="#bae6fd" transparent opacity={0.75} />
+        <tubeGeometry args={[curva, 40, vivo ? 0.005 : 0.003, 6, false]} />
+        <meshBasicMaterial color={color} transparent opacity={vivo ? 0.95 : 0.45} />
       </mesh>
-      <mesh ref={pulso}>
-        <sphereGeometry args={[0.012, 8, 8]} />
-        <meshBasicMaterial color="#ffffff" />
-      </mesh>
+      <group ref={avion}>
+        <Avion color={color} />
+      </group>
     </group>
   );
 }
@@ -106,8 +159,8 @@ function Marcador({ nombre, encendido, onPais }: { nombre: string; encendido: bo
   });
   return (
     <mesh ref={malla} position={posicion} onClick={(ev) => { ev.stopPropagation(); onPais(nombre); }}>
-      <sphereGeometry args={[encendido ? 0.02 : 0.012, 16, 16]} />
-      <meshBasicMaterial color={encendido ? "#e0f2fe" : "#1e293b"} />
+      <sphereGeometry args={[encendido ? 0.026 : 0.017, 16, 16]} />
+      <meshBasicMaterial color={COLOR_PAIS[nombre] ?? "#e0f2fe"} transparent opacity={encendido ? 1 : 0.6} />
     </mesh>
   );
 }
@@ -160,15 +213,21 @@ export default function Globo({
       <color attach="background" args={["#031018"]} />
       <mesh>
         <sphereGeometry args={[RADIO * 0.98, 48, 48]} />
-        <meshBasicMaterial color="#082033" transparent opacity={0.55} />
+        <meshBasicMaterial color="#0b1f4d" transparent opacity={0.8} />
       </mesh>
       <mesh>
         <sphereGeometry args={[RADIO * 1.002, 28, 28]} />
-        <meshBasicMaterial color="#38bdf8" wireframe transparent opacity={0.12} />
+        <meshBasicMaterial color="#a78bfa" wireframe transparent opacity={0.1} />
+      </mesh>
+      <mesh>
+        <sphereGeometry args={[RADIO * 1.12, 48, 48]} />
+        <meshBasicMaterial color="#22d3ee" side={THREE.BackSide} transparent opacity={0.12} />
       </mesh>
       <Tierra paso={movil ? 3 : 1} />
       <Aros />
-      {arcos.map((destino) => <Arco key={destino} desde="Colombia" hasta={destino} />)}
+      {arcos.map((destino, i) => (
+        <Arco key={destino} desde="Colombia" hasta={destino} vivo={encendidos.includes(destino)} desfase={(i * 0.37) % 1} />
+      ))}
       {Object.keys(COORD).map((nombre) => (
         <Marcador key={nombre} nombre={nombre} encendido={encendidos.includes(nombre)} onPais={onPais} />
       ))}
