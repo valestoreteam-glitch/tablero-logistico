@@ -109,7 +109,8 @@ Deno.serve(async (req) => {
   const trabajo = (async () => {
     const destino = (Deno.env.get(`DROP_${codigo}_REENVIO`) || "").trim();
     if (destino.startsWith("https://")) await reenviar(destino, cuerpo, req);
-    if (id == null || aviso.type !== "order.status_changed") { await registrar(cfg.pais, aviso, null); return; }
+    // Los "eventos de prueba" de Drop (test: true) solo quedan en el historial, no crean pedidos.
+    if (id == null || aviso.test || aviso.type !== "order.status_changed") { await registrar(cfg.pais, aviso, null); return; }
     let fallo: string | null = null;
     try {
       const est = estadoGuia(d.status, d.statusLabel);
@@ -117,15 +118,16 @@ Deno.serve(async (req) => {
       const fila = { plataforma: "drop", effi_id: id, pais: cfg.pais, moneda: cfg.moneda, origen_dato: "drop_webhook" };
       const pedidoExterno = String(d.orderNumber);
       await guardar("pedidos", [{ ...fila, pedido_externo: pedidoExterno,
-        estado: est === "cancelada" ? "cancelado" : est === "creada" && /pend|confirm/.test(limpio(d.status)) ? "recibido" : "confirmado" }]);
+        estado: est === "cancelada" ? "cancelado" : est === "creada" && /pend|confirm|regist/.test(limpio(d.status)) ? "recibido" : "confirmado" }]);
       if (d.shipmentNumber && est !== "cancelada") {
         const final = est === "entregada" || est === "devuelta" ? cuando : null;
         const guia = String(d.shipmentNumber);
         await guardar("guias", [{ ...fila, numero_guia: guia, pedido_externo: pedidoExterno, estado: est,
-          estado_origen: String(d.statusLabel || d.status || ""), ...(final ? { fecha_estado_final: final.slice(0, 10) } : {}) }]);
+          estado_origen: String(d.statusLabel || d.status || ""),
+          ...(d.shippingCost != null && !isNaN(Number(d.shippingCost)) ? { flete: Number(d.shippingCost) } : {}), ...(final ? { fecha_estado_final: final.slice(0, 10) } : {}) }]);
         // Novedades: se abre al entrar en novedad y se cierra sola cuando la guía se entrega o se devuelve.
         if (est === "con_novedad")
-          await guardar("novedades", [{ ...fila, numero_guia: guia, fecha_novedad: cuando, motivo: String(d.statusLabel || d.status || ""),
+          await guardar("novedades", [{ ...fila, numero_guia: guia, fecha_novedad: cuando, motivo: [d.statusLabel || d.status, ...(Array.isArray(d.reasons) ? d.reasons.map((r: any) => typeof r === "string" ? r : r?.label ?? r?.reason ?? JSON.stringify(r)) : [])].filter(Boolean).join(" · "),
             estado_origen: String(d.status || ""), resultado: "abierta" }]);
         else if (final)
           await rest("PATCH", `novedades?plataforma=eq.drop&effi_id=eq.${id}&resultado=eq.abierta`,
