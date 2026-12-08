@@ -156,7 +156,7 @@ export function CiudadLogistica() {
           <button onClick={() => setZoom((z) => Math.max(0.6, z - 0.2))} aria-label="Alejar">−</button>
           <button onClick={() => { setZoom(1); setMover([0, 0]); }} aria-label="Restablecer">1:1</button>
         </div>
-        <svg viewBox="-560 -300 1120 660" className="c-svg" role="img" aria-label="Ciudad logística con pedidos en movimiento">
+        <svg viewBox="-430 -250 900 540" className="c-svg" role="img" aria-label="Ciudad logística con pedidos en movimiento">
           <defs>
             <pattern id="c-rejilla" width={TW} height={TH} patternUnits="userSpaceOnUse">
               <path d={`M0,${TH / 2} L${TW / 2},0 L${TW},${TH / 2} L${TW / 2},${TH} Z`} fill="none" stroke="#dfe6f0" strokeWidth={1} />
