@@ -1,11 +1,16 @@
 import { NextResponse, type NextRequest } from "next/server";
 import base from "@/data/cobertura-agentes.json";
+import dropi from "@/data/dropi-cobertura.json";
 import { TILES, TRANSPORTADORAS_CR } from "@/lib/cobertura";
 import { sinTilde } from "@/lib/formato";
 
 type Resultado = { titulo: string; sub: string; transportadora: string; datos: [string, string][]; tono: "ok" | "medio" | "no" | "info" };
 
-const CODIGOS: Record<string, string> = { CO: "Colombia", GT: "Guatemala", HN: "Honduras", NI: "Nicaragua", PE: "Perú", CR: "Costa Rica" };
+type BaseDropi = { pais: string; transportadoras: string[]; recaudo: string; fuente: string; ciudades: string[][] };
+const DROPI = dropi.paises as Record<string, BaseDropi>;
+const TRAYECTOS = dropi.leyenda as Record<string, string>;
+const CODIGOS: Record<string, string> = { CO: "Colombia", GT: "Guatemala", HN: "Honduras", NI: "Nicaragua", PE: "Perú", CR: "Costa Rica",
+  ...Object.fromEntries(Object.entries(DROPI).map(([k, v]) => [k, v.pais])) };
 const MAX = 60;
 
 function contiene(txt: string, q: string) {
@@ -45,6 +50,20 @@ export function GET(req: NextRequest) {
           ["Entrega otro proveedor", tOtro || "sin dato"],
           ["Oficinas para retiro", ofi || "sin dato"],
         ],
+      });
+    }
+  } else if (DROPI[codigo]) {
+    // Países que se operan con Dropi: catálogo oficial de ciudades del panel de Dropi.
+    const b = DROPI[codigo];
+    for (const [prov, ciudad, t] of b.ciudades) {
+      if (!contiene(`${ciudad} ${prov}`, q)) continue;
+      res.push({
+        titulo: ciudad,
+        sub: `Provincia de ${prov}`,
+        transportadora: `Dropi · ${b.transportadoras.join(", ")}`,
+        tono: t === "P" || t === "S" ? "ok" : t === "-" ? "info" : "medio",
+        datos: [["Trayecto", TRAYECTOS[t] ?? t], ["Pago", b.recaudo], ["Transportadoras de Dropi en el país", b.transportadoras.join(", ")],
+          ["Tiempo y transportadora exacta", "Los da el cotizador de Dropi al montar la guía"], ["Fuente", b.fuente]],
       });
     }
   } else if (codigo === "CR") {
