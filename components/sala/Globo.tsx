@@ -5,6 +5,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import textura from "@/data/globo-textura.json";
+import type { TemaMapa } from "@/lib/temas-mapa";
 
 const RADIO = 1.62;
 
@@ -52,8 +53,8 @@ const ISO_PAIS: Record<string, string> = {
 };
 
 /** Mapa político a todo color pintado como textura del globo. */
-function MapaColor({ encendidos }: { encendidos: string[] }) {
-  const clave = encendidos.join(",");
+function MapaColor({ tema, colores }: { tema: TemaMapa; colores: Record<string, string> }) {
+  const clave = tema.id + JSON.stringify(colores);
   const tex = useMemo(() => {
     const W = textura.ancho, H = textura.alto;
     const lienzo = document.createElement("canvas");
@@ -64,17 +65,17 @@ function MapaColor({ encendidos }: { encendidos: string[] }) {
     if (!ctx) return null;
     ctx.scale(escala, escala);
     const mar = ctx.createLinearGradient(0, 0, 0, H);
-    mar.addColorStop(0, "#050b1f");
-    mar.addColorStop(0.5, "#0a1834");
-    mar.addColorStop(1, "#050b1f");
+    mar.addColorStop(0, tema.mar[0]);
+    mar.addColorStop(0.5, tema.mar[1]);
+    mar.addColorStop(1, tema.mar[0]);
     ctx.fillStyle = mar;
     ctx.fillRect(0, 0, W, H);
     textura.paises.forEach((p) => {
       const forma = new Path2D(p.d);
       if (ISO_PAIS[p.id]) return;
-      ctx.fillStyle = "#16294a";
+      ctx.fillStyle = tema.tierra;
       ctx.fill(forma);
-      ctx.strokeStyle = "rgba(120, 160, 210, 0.35)";
+      ctx.strokeStyle = tema.bordeTierra;
       ctx.lineWidth = 0.6;
       ctx.stroke(forma);
     });
@@ -83,13 +84,10 @@ function MapaColor({ encendidos }: { encendidos: string[] }) {
       const nombre = ISO_PAIS[p.id];
       if (!nombre) return;
       const forma = new Path2D(p.d);
-      ctx.save();
-      ctx.fillStyle = COLOR_PAIS[nombre];
-      ctx.globalAlpha = encendidos.includes(nombre) ? 0.92 : 0.6;
+      ctx.fillStyle = colores[nombre] ?? "#64748b";
       ctx.fill(forma);
-      ctx.restore();
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.8)";
-      ctx.lineWidth = 0.9;
+      ctx.strokeStyle = tema.bordePais;
+      ctx.lineWidth = 0.8;
       ctx.stroke(forma);
     });
     // Nombre de cada país de la operación, en blanco con borde oscuro.
@@ -113,9 +111,9 @@ function MapaColor({ encendidos }: { encendidos: string[] }) {
       const y = ((90 - lat) / 180) * H;
       ctx.font = `800 ${tam}px system-ui, Arial, sans-serif`;
       ctx.lineWidth = Math.max(1.2, tam / 4);
-      ctx.strokeStyle = "rgba(5, 11, 31, 0.85)";
+      ctx.strokeStyle = tema.textoBorde;
       ctx.strokeText(nombre, x, y);
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = tema.texto;
       ctx.fillText(nombre, x, y);
     }
     const t = new THREE.CanvasTexture(lienzo);
@@ -133,13 +131,13 @@ function MapaColor({ encendidos }: { encendidos: string[] }) {
   );
 }
 
-function Avion({ color }: { color: string }) {
+function Avion({ color, cuerpo }: { color: string; cuerpo: string }) {
   // Avión pequeño: nariz hacia +Z, alas en X, cola hacia arriba.
   return (
     <group scale={1.05}>
       <mesh rotation={[Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[0.006, 0.009, 0.07, 8]} />
-        <meshBasicMaterial color="#ffffff" />
+        <meshBasicMaterial color={cuerpo} />
       </mesh>
       <mesh position={[0, 0, 0.042]} rotation={[Math.PI / 2, 0, 0]}>
         <coneGeometry args={[0.006, 0.016, 8]} />
@@ -147,7 +145,7 @@ function Avion({ color }: { color: string }) {
       </mesh>
       <mesh position={[0, 0, 0.004]}>
         <boxGeometry args={[0.075, 0.003, 0.018]} />
-        <meshBasicMaterial color="#ffffff" />
+        <meshBasicMaterial color={cuerpo} />
       </mesh>
       <mesh position={[0, 0, -0.03]}>
         <boxGeometry args={[0.03, 0.002, 0.01]} />
@@ -161,8 +159,8 @@ function Avion({ color }: { color: string }) {
   );
 }
 
-function Arco({ desde, hasta, vivo, desfase }: { desde: string; hasta: string; vivo: boolean; desfase: number }) {
-  const color = COLOR_PAIS[hasta] ?? "#bae6fd";
+function Arco({ desde, hasta, vivo, desfase, tema }: { desde: string; hasta: string; vivo: boolean; desfase: number; tema: TemaMapa }) {
+  const color = tema.ruta;
   const curva = useMemo(() => {
     const a = vector(...COORD[desde]);
     const b = vector(...COORD[hasta]);
@@ -183,16 +181,16 @@ function Arco({ desde, hasta, vivo, desfase }: { desde: string; hasta: string; v
     <group>
       <mesh>
         <tubeGeometry args={[curva, 40, 0.0025, 6, false]} />
-        <meshBasicMaterial color={color} transparent opacity={vivo ? 0.7 : 0.3} />
+        <meshBasicMaterial color={color} transparent opacity={vivo ? 0.75 : 0.4} />
       </mesh>
       <group ref={avion}>
-        <Avion color={color} />
+        <Avion color={tema.avionDetalle} cuerpo={tema.avion} />
       </group>
     </group>
   );
 }
 
-function Marcador({ nombre, encendido, onPais }: { nombre: string; encendido: boolean; onPais: (pais: string) => void }) {
+function Marcador({ nombre, encendido, onPais, color }: { nombre: string; encendido: boolean; onPais: (pais: string) => void; color: string }) {
   const malla = useRef<THREE.Mesh>(null);
   const posicion = useMemo(() => vector(...COORD[nombre], RADIO + 0.02), [nombre]);
   useFrame(({ clock }) => {
@@ -202,8 +200,8 @@ function Marcador({ nombre, encendido, onPais }: { nombre: string; encendido: bo
   });
   return (
     <mesh ref={malla} position={posicion} onClick={(ev) => { ev.stopPropagation(); onPais(nombre); }}>
-      <sphereGeometry args={[encendido ? 0.026 : 0.017, 16, 16]} />
-      <meshBasicMaterial color={COLOR_PAIS[nombre] ?? "#e0f2fe"} transparent opacity={encendido ? 1 : 0.6} />
+      <sphereGeometry args={[encendido ? 0.014 : 0.01, 16, 16]} />
+      <meshBasicMaterial color={color} />
     </mesh>
   );
 }
@@ -236,7 +234,11 @@ export default function Globo({
   movil,
   onPais,
   onDistancia,
+  tema,
+  colores,
 }: {
+  tema: TemaMapa;
+  colores: Record<string, string>;
   pais: string | null;
   token: number;
   encendidos: string[];
@@ -245,7 +247,7 @@ export default function Globo({
   onPais: (pais: string) => void;
   onDistancia: (d: number) => void;
 }) {
-  const inicio = vector(8, -74, movil ? 3.5 : 3.15);
+  const inicio = vector(2, -76, movil ? 4 : 3.7);
   return (
     <Canvas
       camera={{ position: [inicio.x, inicio.y, inicio.z], fov: movil ? 42 : 38 }}
@@ -253,21 +255,21 @@ export default function Globo({
       gl={{ antialias: !movil, powerPreference: "high-performance", alpha: true }}
       style={{ width: "100%", height: "100%", touchAction: "none" }}
     >
-      <color attach="background" args={["#031018"]} />
-      <MapaColor encendidos={encendidos} />
+      <color attach="background" args={[tema.fondo]} />
+      <MapaColor tema={tema} colores={colores} />
       <mesh>
         <sphereGeometry args={[RADIO * 1.002, 28, 28]} />
         <meshBasicMaterial color="#ffffff" wireframe transparent opacity={0.05} />
       </mesh>
       <mesh>
         <sphereGeometry args={[RADIO * 1.12, 48, 48]} />
-        <meshBasicMaterial color="#22d3ee" side={THREE.BackSide} transparent opacity={0.12} />
+        <meshBasicMaterial color={tema.halo} side={THREE.BackSide} transparent opacity={0.12} />
       </mesh>
       {arcos.map((destino, i) => (
-        <Arco key={destino} desde="Colombia" hasta={destino} vivo={encendidos.includes(destino)} desfase={(i * 0.37) % 1} />
+        <Arco key={destino} desde="Colombia" hasta={destino} vivo={encendidos.includes(destino)} desfase={(i * 0.37) % 1} tema={tema} />
       ))}
       {Object.keys(COORD).map((nombre) => (
-        <Marcador key={nombre} nombre={nombre} encendido={encendidos.includes(nombre)} onPais={onPais} />
+        <Marcador key={nombre} nombre={nombre} encendido={encendidos.includes(nombre)} onPais={onPais} color={tema.texto} />
       ))}
       <Vuelo pais={pais} token={token} />
       <OrbitControls

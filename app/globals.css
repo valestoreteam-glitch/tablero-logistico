@@ -431,3 +431,14 @@ body.modo-tv .anillo-cuenta { width: 92px; height: 92px; }
 .h-hex > b, .h-hex > span:not(.h-hex-fondo), .h-hex > small { position: relative; z-index: 1; color: #ffffff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7); }
 .h-hex > b { font-size: 16px; white-space: normal; text-align: center; padding: 0 14px; }
 .h-hex > small { color: #e0f2fe; }
+
+/* Leyenda del mapa */
+.h-leyenda-mapa {
+  position: absolute; top: 12px; left: 12px; z-index: 2; display: flex; flex-direction: column; gap: 4px;
+  padding: 10px 12px; border-radius: 12px; background: rgba(3, 12, 30, 0.82); border: 1px solid rgba(148, 180, 220, 0.3);
+  font-size: 12px; color: #e2e8f0; max-width: 260px; pointer-events: none;
+}
+.h-leyenda-mapa b { font-size: 13px; margin-bottom: 2px; }
+.h-leyenda-mapa span { display: flex; align-items: center; gap: 8px; }
+.h-leyenda-mapa i { width: 14px; height: 14px; border-radius: 4px; flex: none; border: 1px solid rgba(255, 255, 255, 0.4); }
+.h-leyenda-mapa .h-leyenda-avion { height: 4px; border-radius: 2px; border-width: 0 0 0 4px; border-style: solid; }
