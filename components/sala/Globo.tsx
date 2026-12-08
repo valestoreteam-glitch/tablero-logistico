@@ -23,16 +23,16 @@ export const COORD: Record<string, [number, number]> = {
 
 /** Un color vivo por país, para marcadores, rutas y aviones. */
 export const COLOR_PAIS: Record<string, string> = {
-  Colombia: "#facc15",
-  Guatemala: "#38bdf8",
-  Honduras: "#22d3ee",
-  "Costa Rica": "#34d399",
-  Nicaragua: "#a78bfa",
-  Venezuela: "#fb7185",
-  Perú: "#f43f5e",
-  Ecuador: "#fbbf24",
-  Chile: "#f472b6",
-  "República Dominicana": "#60a5fa",
+  Colombia: "#e9c46a",
+  Guatemala: "#7fb3d5",
+  Honduras: "#76c7c0",
+  "Costa Rica": "#8fcf9f",
+  Nicaragua: "#b7a4e0",
+  Venezuela: "#e8919f",
+  Perú: "#e07a7a",
+  Ecuador: "#f2b880",
+  Chile: "#d9a5c9",
+  "República Dominicana": "#9bb7f0",
 };
 
 export function vector(lat: number, lon: number, radio = RADIO) {
@@ -64,20 +64,18 @@ function MapaColor({ encendidos }: { encendidos: string[] }) {
     if (!ctx) return null;
     ctx.scale(escala, escala);
     const mar = ctx.createLinearGradient(0, 0, 0, H);
-    mar.addColorStop(0, "#1e1b6b");
-    mar.addColorStop(0.5, "#0b3a75");
-    mar.addColorStop(1, "#1e1b6b");
+    mar.addColorStop(0, "#050b1f");
+    mar.addColorStop(0.5, "#0a1834");
+    mar.addColorStop(1, "#050b1f");
     ctx.fillStyle = mar;
     ctx.fillRect(0, 0, W, H);
-    textura.paises.forEach((p, i) => {
+    textura.paises.forEach((p) => {
       const forma = new Path2D(p.d);
-      const nombre = ISO_PAIS[p.id];
-      if (nombre) return;
-      const tono = (i * 137.508) % 360;
-      ctx.fillStyle = `hsl(${tono} 70% 52% / 0.78)`;
+      if (ISO_PAIS[p.id]) return;
+      ctx.fillStyle = "#16294a";
       ctx.fill(forma);
-      ctx.strokeStyle = "rgba(255,255,255,0.55)";
-      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = "rgba(120, 160, 210, 0.35)";
+      ctx.lineWidth = 0.6;
       ctx.stroke(forma);
     });
     // Países de la operación encima, más brillantes y con borde blanco.
@@ -86,14 +84,12 @@ function MapaColor({ encendidos }: { encendidos: string[] }) {
       if (!nombre) return;
       const forma = new Path2D(p.d);
       ctx.save();
-      ctx.shadowColor = COLOR_PAIS[nombre];
-      ctx.shadowBlur = 18;
       ctx.fillStyle = COLOR_PAIS[nombre];
-      ctx.globalAlpha = encendidos.includes(nombre) ? 1 : 0.7;
+      ctx.globalAlpha = encendidos.includes(nombre) ? 0.92 : 0.6;
       ctx.fill(forma);
       ctx.restore();
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.8)";
+      ctx.lineWidth = 0.9;
       ctx.stroke(forma);
     });
     // Nombre de cada país de la operación, en blanco con borde oscuro.
@@ -117,7 +113,7 @@ function MapaColor({ encendidos }: { encendidos: string[] }) {
       const y = ((90 - lat) / 180) * H;
       ctx.font = `800 ${tam}px system-ui, Arial, sans-serif`;
       ctx.lineWidth = Math.max(1.2, tam / 4);
-      ctx.strokeStyle = "rgba(6, 12, 40, 0.9)";
+      ctx.strokeStyle = "rgba(5, 11, 31, 0.85)";
       ctx.strokeText(nombre, x, y);
       ctx.fillStyle = "#ffffff";
       ctx.fillText(nombre, x, y);
@@ -137,29 +133,10 @@ function MapaColor({ encendidos }: { encendidos: string[] }) {
   );
 }
 
-function Aros() {
-  const grupo = useRef<THREE.Group>(null);
-  useFrame((_, dt) => {
-    if (grupo.current) grupo.current.rotation.y += dt * 0.08;
-  });
-  return (
-    <group ref={grupo}>
-      <mesh rotation={[Math.PI / 2.2, 0.2, 0]}>
-        <torusGeometry args={[2.15, 0.007, 8, 90]} />
-        <meshBasicMaterial color="#f472b6" transparent opacity={0.3} />
-      </mesh>
-      <mesh rotation={[1.1, 0.6, 0.4]}>
-        <torusGeometry args={[2.35, 0.004, 8, 80]} />
-        <meshBasicMaterial color="#facc15" transparent opacity={0.18} />
-      </mesh>
-    </group>
-  );
-}
-
 function Avion({ color }: { color: string }) {
   // Avión pequeño: nariz hacia +Z, alas en X, cola hacia arriba.
   return (
-    <group scale={0.9}>
+    <group scale={1.05}>
       <mesh rotation={[Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[0.006, 0.009, 0.07, 8]} />
         <meshBasicMaterial color="#ffffff" />
@@ -170,7 +147,7 @@ function Avion({ color }: { color: string }) {
       </mesh>
       <mesh position={[0, 0, 0.004]}>
         <boxGeometry args={[0.075, 0.003, 0.018]} />
-        <meshBasicMaterial color={color} />
+        <meshBasicMaterial color="#ffffff" />
       </mesh>
       <mesh position={[0, 0, -0.03]}>
         <boxGeometry args={[0.03, 0.002, 0.01]} />
@@ -205,8 +182,8 @@ function Arco({ desde, hasta, vivo, desfase }: { desde: string; hasta: string; v
   return (
     <group>
       <mesh>
-        <tubeGeometry args={[curva, 40, vivo ? 0.005 : 0.003, 6, false]} />
-        <meshBasicMaterial color={color} transparent opacity={vivo ? 0.95 : 0.45} />
+        <tubeGeometry args={[curva, 40, 0.0025, 6, false]} />
+        <meshBasicMaterial color={color} transparent opacity={vivo ? 0.7 : 0.3} />
       </mesh>
       <group ref={avion}>
         <Avion color={color} />
@@ -286,7 +263,6 @@ export default function Globo({
         <sphereGeometry args={[RADIO * 1.12, 48, 48]} />
         <meshBasicMaterial color="#22d3ee" side={THREE.BackSide} transparent opacity={0.12} />
       </mesh>
-      <Aros />
       {arcos.map((destino, i) => (
         <Arco key={destino} desde="Colombia" hasta={destino} vivo={encendidos.includes(destino)} desfase={(i * 0.37) % 1} />
       ))}
