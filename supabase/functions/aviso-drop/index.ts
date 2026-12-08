@@ -76,7 +76,13 @@ Deno.serve(async (req) => {
   if (!cfg) return Response.json({ error: "Falta ?pais=HN o ?pais=GT en la URL" }, { status: 400 });
   const secreto = (Deno.env.get(`DROP_${codigo}_WEBHOOK_SECRET`) || "").trim();
   const cuerpo = await req.text();
-  if (!secreto || !(await firmaValida(cuerpo, req.headers.get("X-Drop-Signature") || "", secreto)))
+  // Mientras el secreto no esté guardado, solo se reenvía a la URL anterior para que no deje de recibir avisos.
+  if (!secreto) {
+    const destino = (Deno.env.get(`DROP_${codigo}_REENVIO`) || "").trim();
+    if (destino.startsWith("https://")) await reenviar(destino, cuerpo, req);
+    return Response.json({ ok: true, aviso: "Falta el secreto del webhook en Supabase; solo se reenvió" });
+  }
+  if ( !(await firmaValida(cuerpo, req.headers.get("X-Drop-Signature") || "", secreto)))
     return Response.json({ error: "Firma no válida" }, { status: 401 });
 
   let aviso: any;
