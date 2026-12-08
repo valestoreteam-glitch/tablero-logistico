@@ -42,8 +42,10 @@ function convertir(o: any) {
 
 Deno.serve(async (req) => {
   const q = new URL(req.url).searchParams;
-  const sk0 = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
-  const esServicio = req.headers.get("Authorization") === `Bearer ${sk0}`;
+  // La pasarela ya verificó la firma del JWT (Verify JWT activo); aquí solo se mira que sea de rol service_role.
+  let esServicio = false;
+  try { const jwt = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").split(".")[1] || "";
+    esServicio = JSON.parse(atob(jwt.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((jwt.length + 3) % 4))).role === "service_role"; } catch { /* no es JWT */ }
   // La llave puede venir del secreto de Supabase o, solo para llamadas con la service key (GitHub Actions), del header x-mastershop-key.
   const llaveMS = (Deno.env.get("MASTERSHOP_API_KEY") || (esServicio ? req.headers.get("x-mastershop-key") : "") || "").trim();
   try {
