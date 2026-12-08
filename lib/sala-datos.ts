@@ -228,3 +228,29 @@ function contar(nombres: string[]): FilaSala[] {
 export function etiquetaDia(iso: string): string {
   return fechaCorta(iso).replace(/ \d{4}$/, "");
 }
+
+export type SeriePlataforma = { fecha: string; mastershop: number; effi: number };
+
+/** Pedidos recibidos por día, separados por plataforma (Mastershop y Effi), en los últimos `dias` días. */
+export function pedidosPorPlataforma(bolsa: Bolsa | null, pais: string, dias = 30): SeriePlataforma[] | null {
+  if (!bolsa) return null;
+  const hoy = new Date();
+  const serie: SeriePlataforma[] = [];
+  const indice = new Map<string, SeriePlataforma>();
+  for (let i = dias - 1; i >= 0; i--) {
+    const d = new Date(hoy.getTime() - i * 864e5);
+    const fecha = d.toLocaleDateString("en-CA", { timeZone: "America/Bogota" });
+    const fila = { fecha, mastershop: 0, effi: 0 };
+    serie.push(fila);
+    indice.set(fecha, fila);
+  }
+  for (const p of bolsa.pedidos) {
+    if ((pais !== "Todos" && p.pais !== pais) || !p.fecha_pedido) continue;
+    const fila = indice.get(p.fecha_pedido.slice(0, 10));
+    if (!fila) continue;
+    const plat = (p.plataforma || "").toLowerCase();
+    if (plat === "mastershop") fila.mastershop += 1;
+    else if (plat === "effi") fila.effi += 1;
+  }
+  return serie;
+}

@@ -7,7 +7,7 @@ import { armarFlujo, type EtapaId } from "@/lib/flujo";
 import { avance, armarKpis, estadoKpi, fmtKpi, type Kpi } from "@/lib/kpis";
 import { medir } from "@/lib/medir";
 import { PAISES, type Est } from "@/lib/paises";
-import { barrasDiarias, desglose, etiquetaDia, novedadesUrgentes, paisTieneCifra } from "@/lib/sala-datos";
+import { barrasDiarias, desglose, pedidosPorPlataforma, etiquetaDia, novedadesUrgentes, paisTieneCifra } from "@/lib/sala-datos";
 import { useLinea } from "@/lib/use-linea";
 
 const Globo = dynamic(() => import("@/components/sala/Globo"), {
@@ -73,6 +73,7 @@ export function Sala() {
   );
   const flujo = useMemo(() => armarFlujo(linea.bolsa, pais ?? "Todos", "Todas"), [linea.bolsa, pais]);
   const barras = useMemo(() => barrasDiarias(linea.bolsa, pais ?? "Todos"), [linea.bolsa, pais]);
+  const lineas = useMemo(() => pedidosPorPlataforma(linea.bolsa, pais ?? "Todos"), [linea.bolsa, pais]);
   const urgentes = useMemo(() => novedadesUrgentes(linea.bolsa, pais ?? "Todos"), [linea.bolsa, pais]);
   const detalle = useMemo(() => (pais && kpi ? desglose(linea.bolsa, pais, kpi) : null), [linea.bolsa, pais, kpi]);
   const etapaAbierta = flujo.find((e) => e.id === etapa) ?? null;
@@ -94,6 +95,8 @@ export function Sala() {
 
       <div className="sala-grid">
         <aside className="vidrio h-lado">
+          <h2>Pedidos por plataforma</h2>
+          {lineas ? <LineasPlataforma serie={lineas} /> : <p>Pendiente de datos.</p>}
           <h2>Guías por día</h2>
           {barras ? (
             <div className="h-barras" aria-label="Guías creadas por día">
@@ -267,5 +270,29 @@ function Anillo({ lleno }: { lleno: number }) {
       <circle cx="40" cy="40" r="28" />
       <circle cx="40" cy="40" r="28" strokeDasharray={`${largo * lleno} ${largo}`} />
     </svg>
+  );
+}
+
+function LineasPlataforma({ serie }: { serie: { fecha: string; mastershop: number; effi: number }[] }) {
+  const ancho = 300, alto = 110, m = 6;
+  const max = Math.max(1, ...serie.map((f) => Math.max(f.mastershop, f.effi)));
+  const x = (i: number) => m + (i * (ancho - 2 * m)) / Math.max(1, serie.length - 1);
+  const y = (v: number) => alto - m - (v * (alto - 2 * m)) / max;
+  const camino = (k: "mastershop" | "effi") => serie.map((f, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(f[k]).toFixed(1)}`).join(" ");
+  const total = (k: "mastershop" | "effi") => serie.reduce((a, f) => a + f[k], 0);
+  const hoy = serie[serie.length - 1];
+  return (
+    <div className="h-lineas" aria-label="Pedidos por día de Mastershop y de Effi, últimos 30 días">
+      <svg viewBox={`0 0 ${ancho} ${alto}`} preserveAspectRatio="none">
+        <path d={camino("effi")} className="h-linea-effi" />
+        <path d={camino("mastershop")} className="h-linea-ms" />
+        <circle cx={x(serie.length - 1)} cy={y(hoy.mastershop)} r="3.5" className="h-punto-ms" />
+      </svg>
+      <div className="h-leyenda">
+        <span><i className="h-ms" /> Mastershop: {total("mastershop")} pedidos (hoy {hoy.mastershop})</span>
+        <span><i className="h-effi" /> Effi: {total("effi")} pedidos (hoy {hoy.effi})</span>
+      </div>
+      <small>Últimos 30 días · {serie[0].fecha.slice(5)} a {hoy.fecha.slice(5)}</small>
+    </div>
   );
 }

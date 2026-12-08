@@ -377,3 +377,17 @@ body.modo-tv .anillo-cuenta { width: 92px; height: 92px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Pedidos por plataforma (Mastershop y Effi) */
+.h-lineas { margin-bottom: 14px; }
+.h-lineas svg { width: 100%; height: 110px; display: block; }
+.h-lineas path { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.h-linea-ms { stroke: #38bdf8; filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.8)); }
+.h-linea-effi { stroke: #f472b6; filter: drop-shadow(0 0 4px rgba(244, 114, 182, 0.7)); }
+.h-punto-ms { fill: #e0f2fe; animation: h-latido 1.6s ease-in-out infinite; }
+@keyframes h-latido { 50% { opacity: .35; } }
+.h-leyenda { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: #cfe3f7; margin-top: 4px; }
+.h-leyenda i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 4px; }
+.h-ms { background: #38bdf8; }
+.h-effi { background: #f472b6; }
+.h-lineas small { color: #9eb4ce; font-size: 11px; }
