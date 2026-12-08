@@ -1,19 +1,18 @@
-# Sincronización DroPanas (Venezuela)
+# DroPanas (Venezuela) en tiempo real
 
-Función de Supabase que cada 30 minutos copia los pedidos de DroPanas a las tablas `pedidos`, `guias` y `entregas_devoluciones` de vale-logistica, con `plataforma = 'dropanas'` y `pais = 'Venezuela'`. Montos en dólares.
+Dos funciones de Supabase escriben los pedidos de DroPanas en `pedidos`, `guias` y `entregas_devoluciones` de vale-logistica (`plataforma = 'dropanas'`, `pais = 'Venezuela'`, montos en dólares). El tablero ya escucha esas tablas en tiempo real, así que cambia solo.
+
+- `aviso-dropanas`: recibe al instante cada aviso de DroPanas (pedido creado, cambio de estado, guía generada, entregado, novedad), comprueba la firma y actualiza ese pedido en segundos.
+- `sincronizar-dropanas`: cada 30 minutos repasa los últimos 7 días, por si algún aviso se perdió. `?dias=120` hace la carga inicial y `?prueba=1` prueba la conexión.
 
 ## Pasos (una sola vez)
 
-1. En DroPanas: Mis Integraciones › API REST › Gestionar llaves. Copiar la llave de producción (empieza por `live_sk_`).
-2. En Supabase (proyecto vale-logistica): Edge Functions › Secrets › Add new secret. Nombre `DROPANAS_API_KEY`, valor la llave. Guardar.
-3. Probar: llamar la función con `?prueba=1`. Debe responder `con_llave: 200` y `modo: live`.
-4. Carga inicial: llamar con `?dias=120`.
-5. Programar cada 30 minutos con pg_cron (igual que Mastershop).
+1. Publicar las dos funciones. `aviso-dropanas` va con "Verify JWT" apagado (DroPanas no manda token de Supabase; la seguridad es la firma).
+2. En DroPanas › Mis Integraciones › API REST › Gestionar llaves: copiar la llave de producción (`live_sk_…`). En Supabase › Edge Functions › Secrets: guardarla como `DROPANAS_API_KEY`.
+3. En DroPanas › Mis Integraciones › Webhooks › Crear webhook: nombre "Tablero", URL `https://<proyecto>.supabase.co/functions/v1/aviso-dropanas`, marcar los eventos `order.*` e `incident.created`. Copiar el Webhook Secret (solo se muestra una vez) y guardarlo en Supabase como `DROPANAS_WEBHOOK_SECRET`.
+4. Llamar `sincronizar-dropanas?prueba=1` (debe dar `con_llave: 200`, `modo: live`) y luego `?dias=120`.
+5. Programar `sincronizar-dropanas` cada 30 minutos con pg_cron.
 
 ## Qué no guarda
 
 Nombre, teléfono, cédula ni dirección del cliente. Solo estado, ciudad, montos, transportadora y número de guía.
-
-## Más adelante
-
-DroPanas también manda avisos al instante (webhooks `order.status_changed`, `order.delivered`, `incident.created`, firmados con HMAC-SHA256). Se pueden sumar para que el tablero cambie en segundos.
