@@ -4,7 +4,7 @@ import { OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import puntos from "@/data/puntos-globo.json";
+import textura from "@/data/globo-textura.json";
 
 const RADIO = 1.62;
 
@@ -45,29 +45,67 @@ export function vector(lat: number, lon: number, radio = RADIO) {
   );
 }
 
-function Tierra({ paso }: { paso: number }) {
-  const geometria = useMemo(() => {
-    const lista = puntos as [number, number][];
-    const datos: number[] = [];
-    const colores: number[] = [];
-    const c = new THREE.Color();
-    for (let i = 0; i < lista.length; i += paso) {
-      const [lat, lon] = lista[i];
-      const v = vector(lat, lon, RADIO);
-      datos.push(v.x, v.y, v.z);
-      // Arcoíris suave: el tono cambia con la longitud y la latitud.
-      c.setHSL((((lon + 180) / 360) * 0.85 + (lat + 90) / 900) % 1, 0.9, 0.62);
-      colores.push(c.r, c.g, c.b);
-    }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.Float32BufferAttribute(datos, 3));
-    g.setAttribute("color", new THREE.Float32BufferAttribute(colores, 3));
-    return g;
-  }, [paso]);
+/** ISO numérico de los países donde opera la tienda. */
+const ISO_PAIS: Record<string, string> = {
+  "170": "Colombia", "320": "Guatemala", "340": "Honduras", "558": "Nicaragua", "188": "Costa Rica",
+  "604": "Perú", "214": "República Dominicana", "218": "Ecuador", "862": "Venezuela", "152": "Chile",
+};
+
+/** Mapa político a todo color pintado como textura del globo. */
+function MapaColor({ encendidos }: { encendidos: string[] }) {
+  const clave = encendidos.join(",");
+  const tex = useMemo(() => {
+    const W = textura.ancho, H = textura.alto;
+    const lienzo = document.createElement("canvas");
+    lienzo.width = W;
+    lienzo.height = H;
+    const ctx = lienzo.getContext("2d");
+    if (!ctx) return null;
+    const mar = ctx.createLinearGradient(0, 0, 0, H);
+    mar.addColorStop(0, "#1e1b6b");
+    mar.addColorStop(0.5, "#0b3a75");
+    mar.addColorStop(1, "#1e1b6b");
+    ctx.fillStyle = mar;
+    ctx.fillRect(0, 0, W, H);
+    textura.paises.forEach((p, i) => {
+      const forma = new Path2D(p.d);
+      const nombre = ISO_PAIS[p.id];
+      if (nombre) return;
+      const tono = (i * 137.508) % 360;
+      ctx.fillStyle = `hsl(${tono} 70% 52% / 0.78)`;
+      ctx.fill(forma);
+      ctx.strokeStyle = "rgba(255,255,255,0.55)";
+      ctx.lineWidth = 1.2;
+      ctx.stroke(forma);
+    });
+    // Países de la operación encima, más brillantes y con borde blanco.
+    textura.paises.forEach((p) => {
+      const nombre = ISO_PAIS[p.id];
+      if (!nombre) return;
+      const forma = new Path2D(p.d);
+      ctx.save();
+      ctx.shadowColor = COLOR_PAIS[nombre];
+      ctx.shadowBlur = 18;
+      ctx.fillStyle = COLOR_PAIS[nombre];
+      ctx.globalAlpha = encendidos.includes(nombre) ? 1 : 0.7;
+      ctx.fill(forma);
+      ctx.restore();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2.2;
+      ctx.stroke(forma);
+    });
+    const t = new THREE.CanvasTexture(lienzo);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 4;
+    return t;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clave]);
+  if (!tex) return null;
   return (
-    <points geometry={geometria}>
-      <pointsMaterial vertexColors size={paso > 1 ? 0.024 : 0.018} sizeAttenuation transparent opacity={0.95} />
-    </points>
+    <mesh>
+      <sphereGeometry args={[RADIO, 96, 96]} />
+      <meshBasicMaterial map={tex} />
+    </mesh>
   );
 }
 
@@ -211,19 +249,15 @@ export default function Globo({
       style={{ width: "100%", height: "100%", touchAction: "none" }}
     >
       <color attach="background" args={["#031018"]} />
-      <mesh>
-        <sphereGeometry args={[RADIO * 0.98, 48, 48]} />
-        <meshBasicMaterial color="#0b1f4d" transparent opacity={0.8} />
-      </mesh>
+      <MapaColor encendidos={encendidos} />
       <mesh>
         <sphereGeometry args={[RADIO * 1.002, 28, 28]} />
-        <meshBasicMaterial color="#a78bfa" wireframe transparent opacity={0.1} />
+        <meshBasicMaterial color="#ffffff" wireframe transparent opacity={0.05} />
       </mesh>
       <mesh>
         <sphereGeometry args={[RADIO * 1.12, 48, 48]} />
         <meshBasicMaterial color="#22d3ee" side={THREE.BackSide} transparent opacity={0.12} />
       </mesh>
-      <Tierra paso={movil ? 3 : 1} />
       <Aros />
       {arcos.map((destino, i) => (
         <Arco key={destino} desde="Colombia" hasta={destino} vivo={encendidos.includes(destino)} desfase={(i * 0.37) % 1} />
