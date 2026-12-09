@@ -5,6 +5,7 @@ import { armarCiudad, type Deposito } from "@/lib/ciudad-datos";
 import { miles } from "@/lib/formato";
 import { PAISES } from "@/lib/paises";
 import { useLineaODemo } from "@/lib/demo";
+import { Navegacion } from "@/components/agentes/comun";
 
 /** Marca que se muestra arriba. Cuando haya clientes, saldrá de su configuración. */
 const MARCA = "VALESTORETEAM";
@@ -114,6 +115,7 @@ export function CiudadLogistica() {
 
   return (
     <main className="ciudad">
+      <Navegacion />
       <header className="c-cabeza">
         <div>
           <p className="c-ojo">{MARCA} · CIUDAD LOGÍSTICA {linea.demo && <span className="c-demo">Modo demostración · pedidos ficticios</span>}</p>

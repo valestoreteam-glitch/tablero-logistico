@@ -1,0 +1,86 @@
+import { NextResponse, type NextRequest } from "next/server";
+import base from "@/data/cobertura-agentes.json";
+import { TILES, TRANSPORTADORAS_CR } from "@/lib/cobertura";
+import { sinTilde } from "@/lib/formato";
+
+type Resultado = { titulo: string; sub: string; transportadora: string; datos: [string, string][]; tono: "ok" | "medio" | "no" | "info" };
+
+const CODIGOS: Record<string, string> = { CO: "Colombia", GT: "Guatemala", HN: "Honduras", NI: "Nicaragua", PE: "Perú", CR: "Costa Rica" };
+const MAX = 60;
+
+function contiene(txt: string, q: string) {
+  return sinTilde(txt).includes(q);
+}
+
+function tonoCobertura(c: string): Resultado["tono"] {
+  const s = sinTilde(c);
+  if (s.includes("sin cobertura") || s === "no") return "no";
+  if (s.includes("punto") || s.includes("prueba") || s.includes("especial")) return "medio";
+  return "ok";
+}
+
+export function GET(req: NextRequest) {
+  const codigo = (req.nextUrl.searchParams.get("pais") ?? "").toUpperCase();
+  const q = sinTilde((req.nextUrl.searchParams.get("q") ?? "").trim());
+  if (!CODIGOS[codigo]) return NextResponse.json({ pais: null, total: 0, resultados: [], nota: "Este país todavía no tiene base de cobertura cargada: todo destino queda en VALIDACIÓN PENDIENTE." });
+  if (q.length < 2) return NextResponse.json({ pais: CODIGOS[codigo], total: 0, resultados: [], nota: "Escriba al menos 2 letras del municipio, poblado o ciudad." });
+
+  const res: Resultado[] = [];
+  if (codigo === "CO") {
+    for (const f of base.colombia) {
+      const [ciudad, sem, dev, pago, ruteo, menor, bodega, corte, tUnm, tOtro, ofi] = f as string[];
+      if (!contiene(ciudad, q)) continue;
+      res.push({
+        titulo: ciudad,
+        sub: `Semáforo ${sem || "sin dato"}${dev ? ` · ${dev.replace(".", ",")} % de devolución` : ""}`,
+        transportadora: ruteo || "Sin ruteo",
+        tono: sem === "verde" ? "ok" : sem === "amarillo" ? "medio" : sem === "rojo" ? "no" : "info",
+        datos: [
+          ["Forma de pago", pago || "sin dato"],
+          ["Ruteo recomendado", ruteo || "sin dato"],
+          ["Menor devolución", menor || "sin dato"],
+          ["Bodega Unmerco", bodega || "no tiene"],
+          ["Corte de la bodega", corte || "sin corte"],
+          ["Entrega producto Unmerco", tUnm || "sin dato"],
+          ["Entrega otro proveedor", tOtro || "sin dato"],
+          ["Oficinas para retiro", ofi || "sin dato"],
+        ],
+      });
+    }
+  } else if (codigo === "CR") {
+    for (const t of TILES["Costa Rica"]) {
+      if (!contiene(`${t.nombre} ${t.dep}`, q)) continue;
+      const tiempos: [string, string][] = TRANSPORTADORAS_CR.map((n, j) => {
+        const x = t.tiempos?.[j];
+        return [n, x ? `${x[0].toFixed(1).replace(".", ",")} días promedio (${x[1].toLocaleString("es-CO")} entregas)` : "sin entregas en el período"];
+      });
+      res.push({ titulo: `${t.nombre} (cantón)`, sub: `Provincia de ${t.dep}`, transportadora: "Moovin y WYN cubren todos los distritos válidos", tono: "ok", datos: [...t.lineas, ...tiempos] });
+    }
+  } else {
+    const filas = (base.filas as Record<string, string[][]>)[codigo] ?? [];
+    for (const f of filas) {
+      const [dep, mun, loc, tr, cob, eta, dias, hub, notas] = f;
+      if (!contiene(`${mun} ${loc} ${dep}`, q)) continue;
+      const datos: [string, string][] = [["Cobertura", cob || "sin dato"]];
+      if (eta) datos.push(["Tiempo (ETA)", eta]);
+      if (dias) datos.push(["Días de visita", dias]);
+      if (hub) datos.push(["Hub", hub]);
+      if (notas) datos.push(["Condiciones", notas]);
+      res.push({ titulo: loc || mun, sub: `${mun}${dep ? `, ${dep}` : ""}`, transportadora: tr, tono: tonoCobertura(cob), datos });
+      if (res.length >= MAX * 4) break;
+    }
+    const ag = (base.agencias as Record<string, string[][]>)[codigo] ?? [];
+    for (const f of ag) {
+      const [dep, prov, dist, tr, agencia, dir, hor] = f;
+      if (!contiene(`${dep} ${prov} ${dist} ${agencia}`, q)) continue;
+      res.push({ titulo: agencia, sub: [dist, prov, dep].filter(Boolean).join(", "), transportadora: `${tr} · agencia para retiro`, tono: "info", datos: [["Dirección", dir || "sin dato"], ["Horario", hor || "sin dato"]] });
+    }
+  }
+  const total = res.length;
+  return NextResponse.json({
+    pais: CODIGOS[codigo],
+    total,
+    resultados: res.slice(0, MAX),
+    nota: total === 0 ? "Sin resultados. Pruebe sin tildes o con otra forma de escribirlo. Si sigue sin aparecer: DESTINO SIN COBERTURA." : total > MAX ? `Se muestran ${MAX} de ${total}. Escriba más letras para afinar.` : "",
+  });
+}
