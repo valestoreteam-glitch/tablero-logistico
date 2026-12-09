@@ -1,0 +1,394 @@
+{
+"bogota": {
+"b": "BOGOTÁ",
+"c": "Corte: 7:00 A.M. | Impresión: 7:00 A.M. | Trabajo: lunes a sábado de 7:00 A.M. a 12:00 P.M."
+},
+"medellin": {
+"b": "MEDELLÍN (SEDE PRINCIPAL)",
+"c": "Swayp (Mastershop): único corte 8:00 A.M.; lo que ingrese antes sale el mismo día. Transportadora (envíos normales): primer corte 9:00 A.M., segundo 2:00 P.M.; pedidos del día anterior o que entren antes de cada corte salen ese mismo día; después de las 2:00 P.M. quedan para el día siguiente. Mercado Libre: 8:00 A.M., 1:00 P.M. y 2:00 P.M. En el PDF aparece como Medellín (Sabaneta sede principal)."
+},
+"cali": {
+"b": "CALI",
+"c": "Corte: 6:00 A.M. | Impresión: 6:00 A.M. | Trabajo: lunes a sábado Yumbo; Jamundí entregas martes, jueves y sábado."
+},
+"barranquilla": {
+"b": "BARRANQUILLA",
+"c": "Corte: 2 impresiones diarias | Impresión: 9:00 P.M. y 6:30 A.M. | Trabajo: lunes a sábado Soledad-Barranquilla; sábados Juan Mina-Galapa."
+},
+"cartagena": {
+"b": "CARTAGENA",
+"c": "Corte: 5:00 P.M. | Impresión: 5:30 P.M. | Trabajo: lunes a sábado en Cartagena y Bolívar; Turbaco, Arjona y Pasacaballos: martes y viernes."
+},
+"cucuta": {
+"b": "CÚCUTA",
+"c": "Corte: 10:00 P.M. | Impresión: 10:00 P.M. | Trabajo: SIN DEFINIR."
+},
+"villavicencio": {
+"b": "VILLAVICENCIO",
+"c": "Corte: 7:00 P.M. | Impresión: 9:00 A.M. a 10:00 A.M. | Trabajo: lunes a sábado de 9:00 A.M. a 7:00 P.M."
+},
+"santa marta": {
+"b": "SANTA MARTA",
+"c": "Corte: 10:00 P.M. | Impresión: 9:00 P.M. | Trabajo: lunes a viernes de 10:00 A.M. a 6:00 P.M. y sábado de 10:00 A.M. a 1:00 P.M."
+},
+"bucaramanga": {
+"b": "BUCARAMANGA",
+"c": "Corte: 7:00 A.M. | Impresión: 6:00 P.M. | Trabajo: lunes a sábado."
+},
+"neiva": {
+"b": "NEIVA",
+"c": "Corte: 2:00 P.M. | Impresión: 1:00 P.M. | Trabajo: lunes a sábado de 2:00 P.M. a 6:00 P.M."
+},
+"soacha": {
+"b": "BOGOTÁ",
+"c": "Corte: 7:00 A.M. | Impresión: 7:00 A.M. | Trabajo: lunes a sábado de 7:00 A.M. a 12:00 P.M."
+},
+"valledupar": {
+"b": "VALLEDUPAR",
+"c": "Corte: 9:00 P.M. | Impresión: 7:30 A.M. a 8:00 A.M. | Trabajo: lunes a viernes 8:30 A.M. a 6:00 P.M."
+},
+"ibague": {
+"b": "IBAGUÉ",
+"c": "Corte: 6:00 A.M. | Impresión: 7:00 A.M. | Trabajo: lunes a viernes de 9:00 A.M. a 2:00 P.M."
+},
+"pereira": {
+"b": "PEREIRA",
+"c": "Corte: 8:00 A.M. | Entrega: solo martes, jueves y sábados. Fuente: dueño (reemplaza «sin definir» del PDF, 4 dic 2025)."
+},
+"pasto": {
+"b": "PASTO",
+"c": "Corte: se imprimen guías hasta las 12:00 de la noche | Impresión: 8:00 A.M. a 9:00 A.M. | Trabajo: lunes a sábado."
+},
+"soledad": {
+"b": "BARRANQUILLA",
+"c": "Corte: 2 impresiones diarias | Impresión: 9:00 P.M. y 6:30 A.M. | Trabajo: lunes a sábado Soledad-Barranquilla; sábados Juan Mina-Galapa."
+},
+"bello": {
+"b": "MEDELLÍN (SEDE PRINCIPAL)",
+"c": "Swayp (Mastershop): único corte 8:00 A.M.; lo que ingrese antes sale el mismo día. Transportadora (envíos normales): primer corte 9:00 A.M., segundo 2:00 P.M.; pedidos del día anterior o que entren antes de cada corte salen ese mismo día; después de las 2:00 P.M. quedan para el día siguiente. Mercado Libre: 8:00 A.M., 1:00 P.M. y 2:00 P.M. En el PDF aparece como Medellín (Sabaneta sede principal)."
+},
+"monteria": {
+"b": "MONTERÍA",
+"c": "Corte: 7:45 A.M. | Impresión: 6:30 A.M. a 7:45 A.M. | Trabajo: lunes a viernes 9:30 A.M. a 6:00 P.M.; sábado hasta la 1:00 P.M.; Cereté los jueves."
+},
+"manizales": {
+"b": "MANIZALES",
+"c": "Corte: 10:00 A.M. | Impresión: 10:00 A.M. | Trabajo: lunes a sábado de 10:00 A.M. a 3:00 P.M."
+},
+"popayan": {
+"b": "POPAYÁN",
+"c": "Corte: 7:00 P.M. | Impresión: 6:00 P.M. | Trabajo: lunes a sábado 9:00 A.M. a 1:00 P.M.; en horas de la tarde no se realizan entregas."
+},
+"barrancabermeja": {
+"b": "BARRANCABERMEJA",
+"c": "Corte: 8:00 A.M. | Impresión: 8:00 A.M. | Trabajo: lunes a viernes 8:00 A.M. a 12:00 P.M. (entrega según necesidad, disponible todo el día)."
+},
+"itagui": {
+"b": "MEDELLÍN (SEDE PRINCIPAL)",
+"c": "Swayp (Mastershop): único corte 8:00 A.M.; lo que ingrese antes sale el mismo día. Transportadora (envíos normales): primer corte 9:00 A.M., segundo 2:00 P.M.; pedidos del día anterior o que entren antes de cada corte salen ese mismo día; después de las 2:00 P.M. quedan para el día siguiente. Mercado Libre: 8:00 A.M., 1:00 P.M. y 2:00 P.M. En el PDF aparece como Medellín (Sabaneta sede principal)."
+},
+"yopal": {
+"b": "YOPAL",
+"c": "Corte: 6:30 A.M. | Impresión: no informada | Trabajo: no informado. Fuente: dueño (reemplaza «sin definir» del PDF, 4 dic 2025)."
+},
+"palmira": {
+"b": "CALI",
+"c": "Corte: 6:00 A.M. | Impresión: 6:00 A.M. | Trabajo: lunes a sábado Yumbo; Jamundí entregas martes, jueves y sábado."
+},
+"zipaquira": {
+"b": "ZIPAQUIRÁ",
+"c": "Corte: 9:00 A.M. | Impresión: 9:00 A.M. | Trabajo: lunes, miércoles y viernes."
+},
+"buenaventura": {
+"b": "BUENAVENTURA",
+"c": "Corte: 10:00 A.M. | Impresión: 7:00 A.M. a 10:00 P.M. | Trabajo: lunes a sábado de 12:30 a.m. a 5:00 p.m. (así en el PDF)."
+},
+"tunja": {
+"b": "TUNJA",
+"c": "Corte: 8:00 A.M. | Impresión: 8:00 A.M. a 10:00 A.M. | Trabajo: lunes a sábado; si hay pocas guías, se despachan al día siguiente."
+},
+"riohacha": {
+"b": "RIOHACHA",
+"c": "Corte: 7:00 A.M. | Impresión: 7:00 A.M. | Trabajo: lunes a sábado."
+},
+"sincelejo": {
+"b": "SINCELEJO",
+"c": "Corte: 7:00 P.M. | Impresión: 7:00 P.M. | Trabajo: lunes a sábado; ruta de Corozal sale del 12 al 16 de cada mes y se retoma del 23 al 30."
+},
+"turbo": {
+"b": "NECOCLÍ",
+"c": "Corte: 10:00 A.M. | Impresión: 10:00 A.M. | Trabajo: lunes a sábado de 10:00 A.M. a 5:00 P.M.; Turbo sábado de 1:00 P.M. a 4:00 P.M."
+},
+"envigado": {
+"b": "MEDELLÍN (SEDE PRINCIPAL)",
+"c": "Swayp (Mastershop): único corte 8:00 A.M.; lo que ingrese antes sale el mismo día. Transportadora (envíos normales): primer corte 9:00 A.M., segundo 2:00 P.M.; pedidos del día anterior o que entren antes de cada corte salen ese mismo día; después de las 2:00 P.M. quedan para el día siguiente. Mercado Libre: 8:00 A.M., 1:00 P.M. y 2:00 P.M. En el PDF aparece como Medellín (Sabaneta sede principal)."
+},
+"apartado": {
+"b": "APARTADÓ",
+"c": "Corte: 10:00 A.M. | Impresión: 11:00 A.M. | Trabajo: lunes a sábado de 2 a 5 p.m."
+},
+"florencia": {
+"b": "FLORENCIA",
+"c": "Corte: 7:00 P.M. | Impresión: no informada | Trabajo: no informado. Fuente: dueño (reemplaza «sin definir» del PDF, 4 dic 2025)."
+},
+"jamundi": {
+"b": "CALI",
+"c": "Corte: 6:00 A.M. | Impresión: 6:00 A.M. | Trabajo: lunes a sábado Yumbo; Jamundí entregas martes, jueves y sábado."
+},
+"chia": {
+"b": "CHÍA",
+"c": "Corte: 7:00 P.M. | Impresión: no informada | Trabajo: no informado. Fuente: dueño (reemplaza «sin definir» del PDF, 4 dic 2025)."
+},
+"fusagasuga": {
+"b": "FUSAGASUGÁ",
+"c": "Corte: 6:00 P.M. del día anterior | Impresión: 8:00 A.M. a 9:00 A.M. | Trabajo: solo en las mañanas."
+},
+"dosquebradas": {
+"b": "PEREIRA",
+"c": "Corte: 8:00 A.M. | Entrega: solo martes, jueves y sábados. Fuente: dueño (reemplaza «sin definir» del PDF, 4 dic 2025)."
+},
+"duitama": {
+"b": "DUITAMA",
+"c": "Corte: 7:00 P.M. | Impresión: 7:00 P.M. | Trabajo: jueves y viernes."
+},
+"piedecuesta": {
+"b": "BUCARAMANGA",
+"c": "Corte: 7:00 A.M. | Impresión: 6:00 P.M. | Trabajo: lunes a sábado."
+},
+"floridablanca": {
+"b": "BUCARAMANGA",
+"c": "Corte: 7:00 A.M. | Impresión: 6:00 P.M. | Trabajo: lunes a sábado."
+},
+"facatativa": {
+"b": "FACATATIVÁ",
+"c": "Corte: 8:00 A.M. | Impresión: 8:00 A.M. a 9:00 A.M. | Trabajo: lunes a sábado."
+},
+"sogamoso": {
+"b": "DUITAMA",
+"c": "Corte: 7:00 P.M. | Impresión: 7:00 P.M. | Trabajo: jueves y viernes."
+},
+"cienaga": {
+"b": "CIÉNAGA",
+"c": "Corte: 9:00 P.M. | Impresión: 7:30 A.M. a 8:00 A.M. | Trabajo: lunes a viernes 8:30 A.M. a 6:00 P.M."
+},
+"tulua": {
+"b": "TULUÁ",
+"c": "Corte: 10:00 A.M. | Impresión: 10:00 A.M. | Trabajo: lunes a sábado."
+},
+"pitalito": {
+"b": "PITALITO",
+"c": "Corte: 8:00 A.M. | Impresión: 7:00 A.M. | Trabajo: lunes a sábado."
+},
+"caucasia": {
+"b": "CAUCASIA",
+"c": "Corte: 6:00 P.M. del día anterior | Impresión: 9:00 A.M. | Trabajo: una ruta en la mañana; si hay más pedidos en la tarde, se realiza otra entrega."
+},
+"giron": {
+"b": "BUCARAMANGA",
+"c": "Corte: 7:00 A.M. | Impresión: 6:00 P.M. | Trabajo: lunes a sábado."
+},
+"maicao": {
+"b": "MAICAO",
+"c": "Corte: 10:00 P.M. del día anterior | Impresión: todo el día | Trabajo: lunes a viernes."
+},
+"cartago": {
+"b": "CARTAGO",
+"c": "Corte: 10:30 A.M. | Impresión: no informada | Trabajo: no informado. Fuente: dueño (reemplaza «sin definir» del PDF, 4 dic 2025)."
+},
+"sabaneta": {
+"b": "MEDELLÍN (SEDE PRINCIPAL)",
+"c": "Swayp (Mastershop): único corte 8:00 A.M.; lo que ingrese antes sale el mismo día. Transportadora (envíos normales): primer corte 9:00 A.M., segundo 2:00 P.M.; pedidos del día anterior o que entren antes de cada corte salen ese mismo día; después de las 2:00 P.M. quedan para el día siguiente. Mercado Libre: 8:00 A.M., 1:00 P.M. y 2:00 P.M. En el PDF aparece como Medellín (Sabaneta sede principal)."
+},
+"carepa": {
+"b": "APARTADÓ",
+"c": "Corte: 10:00 A.M. | Impresión: 11:00 A.M. | Trabajo: lunes a sábado de 2 a 5 p.m."
+},
+"buga": {
+"b": "BUGA",
+"c": "Corte: 9:00 A.M. | Impresión: 9:00 A.M. a 10:00 A.M. | Trabajo: lunes a viernes 8:00 A.M. a 2:00 P.M. y sábado de 8:00 A.M. a 11:00 A.M."
+},
+"malambo": {
+"b": "MALAMBO",
+"c": "Corte: 2:00 P.M. | Impresión: 2:00 P.M. | Trabajo: domingos a viernes; de lunes a sábado Malambo y Sabanagrande (así en el PDF)."
+},
+"san gil": {
+"b": "SAN GIL",
+"c": "Corte: 8:00 P.M. | Impresión: 7:00 P.M. | Trabajo: lunes a sábado de 8:00 A.M. a 6:00 P.M."
+},
+"cerete": {
+"b": "MONTERÍA",
+"c": "Corte: 7:45 A.M. | Impresión: 6:30 A.M. a 7:45 A.M. | Trabajo: lunes a viernes 9:30 A.M. a 6:00 P.M.; sábado hasta la 1:00 P.M.; Cereté los jueves."
+},
+"candelaria": {
+"b": "CALI",
+"c": "Corte: 6:00 A.M. | Impresión: 6:00 A.M. | Trabajo: lunes a sábado Yumbo; Jamundí entregas martes, jueves y sábado."
+},
+"caldas": {
+"b": "MEDELLÍN (SEDE PRINCIPAL)",
+"c": "Swayp (Mastershop): único corte 8:00 A.M.; lo que ingrese antes sale el mismo día. Transportadora (envíos normales): primer corte 9:00 A.M., segundo 2:00 P.M.; pedidos del día anterior o que entren antes de cada corte salen ese mismo día; después de las 2:00 P.M. quedan para el día siguiente. Mercado Libre: 8:00 A.M., 1:00 P.M. y 2:00 P.M. En el PDF aparece como Medellín (Sabaneta sede principal)."
+},
+"yumbo": {
+"b": "CALI",
+"c": "Corte: 6:00 A.M. | Impresión: 6:00 A.M. | Trabajo: lunes a sábado Yumbo; Jamundí entregas martes, jueves y sábado."
+},
+"ocana": {
+"b": "OCAÑA",
+"c": "Corte: 7:00 P.M. a 8:00 P.M. del día anterior | Impresión: 11:00 A.M. | Trabajo: lunes a sábado; jueves por pico y placa se hacen entregas en la noche."
+},
+"la ceja": {
+"b": "ORIENTE ANTIOQUEÑO",
+"c": "Corte: 8:00 A.M. | Impresión: 9:00 A.M. | Trabajo: lunes a sábado; si hay pocas guías se deja para el día siguiente."
+},
+"copacabana": {
+"b": "MEDELLÍN (SEDE PRINCIPAL)",
+"c": "Swayp (Mastershop): único corte 8:00 A.M.; lo que ingrese antes sale el mismo día. Transportadora (envíos normales): primer corte 9:00 A.M., segundo 2:00 P.M.; pedidos del día anterior o que entren antes de cada corte salen ese mismo día; después de las 2:00 P.M. quedan para el día siguiente. Mercado Libre: 8:00 A.M., 1:00 P.M. y 2:00 P.M. En el PDF aparece como Medellín (Sabaneta sede principal)."
+},
+"marinilla": {
+"b": "ORIENTE ANTIOQUEÑO",
+"c": "Corte: 8:00 A.M. | Impresión: 9:00 A.M. | Trabajo: lunes a sábado; si hay pocas guías se deja para el día siguiente."
+},
+"mocoa": {
+"b": "MOCOA",
+"c": "Corte: SIN DEFINIR | Impresión: SIN DEFINIR | Trabajo: martes y jueves 8:00 A.M. a 8:00 P.M."
+},
+"chigorodo": {
+"b": "APARTADÓ",
+"c": "Corte: 10:00 A.M. | Impresión: 11:00 A.M. | Trabajo: lunes a sábado de 2 a 5 p.m."
+},
+"santa rosa de cabal": {
+"b": "PEREIRA",
+"c": "Corte: 8:00 A.M. | Entrega: solo martes, jueves y sábados. Fuente: dueño (reemplaza «sin definir» del PDF, 4 dic 2025)."
+},
+"los patios": {
+"b": "CÚCUTA",
+"c": "Corte: 10:00 P.M. | Impresión: 10:00 P.M. | Trabajo: SIN DEFINIR."
+},
+"la estrella": {
+"b": "MEDELLÍN (SEDE PRINCIPAL)",
+"c": "Swayp (Mastershop): único corte 8:00 A.M.; lo que ingrese antes sale el mismo día. Transportadora (envíos normales): primer corte 9:00 A.M., segundo 2:00 P.M.; pedidos del día anterior o que entren antes de cada corte salen ese mismo día; después de las 2:00 P.M. quedan para el día siguiente. Mercado Libre: 8:00 A.M., 1:00 P.M. y 2:00 P.M. En el PDF aparece como Medellín (Sabaneta sede principal)."
+},
+"villa del rosario": {
+"b": "CÚCUTA",
+"c": "Corte: 10:00 P.M. | Impresión: 10:00 P.M. | Trabajo: SIN DEFINIR."
+},
+"calarca": {
+"b": "ARMENIA",
+"c": "Corte: 7:00 P.M. | Impresión: 8:00 A.M. a 10:00 A.M. | Trabajo: lunes a sábado; municipios lunes, miércoles y viernes."
+},
+"galapa": {
+"b": "BARRANQUILLA",
+"c": "Corte: 2 impresiones diarias | Impresión: 9:00 P.M. y 6:30 A.M. | Trabajo: lunes a sábado Soledad-Barranquilla; sábados Juan Mina-Galapa."
+},
+"villagarzon": {
+"b": "MOCOA",
+"c": "Corte: SIN DEFINIR | Impresión: SIN DEFINIR | Trabajo: martes y jueves 8:00 A.M. a 8:00 P.M."
+},
+"barcelona": {
+"b": "ARMENIA",
+"c": "Corte: 7:00 P.M. | Impresión: 8:00 A.M. a 10:00 A.M. | Trabajo: lunes a sábado; municipios lunes, miércoles y viernes."
+},
+"cienaga de oro": {
+"b": "MONTERÍA",
+"c": "Corte: 7:45 A.M. | Impresión: 6:30 A.M. a 7:45 A.M. | Trabajo: lunes a viernes 9:30 A.M. a 6:00 P.M.; sábado hasta la 1:00 P.M.; Cereté los jueves."
+},
+"la paz": {
+"b": "SANTA MARTA",
+"c": "Corte: 10:00 P.M. | Impresión: 9:00 P.M. | Trabajo: lunes a viernes de 10:00 A.M. a 6:00 P.M. y sábado de 10:00 A.M. a 1:00 P.M."
+},
+"villamaria": {
+"b": "MANIZALES",
+"c": "Corte: 10:00 A.M. | Impresión: 10:00 A.M. | Trabajo: lunes a sábado de 10:00 A.M. a 3:00 P.M."
+},
+"sabanagrande": {
+"b": "MALAMBO",
+"c": "Corte: 2:00 P.M. | Impresión: 2:00 P.M. | Trabajo: domingos a viernes; de lunes a sábado Malambo y Sabanagrande (así en el PDF)."
+},
+"san antonio de prado": {
+"b": "MEDELLÍN (SEDE PRINCIPAL)",
+"c": "Swayp (Mastershop): único corte 8:00 A.M.; lo que ingrese antes sale el mismo día. Transportadora (envíos normales): primer corte 9:00 A.M., segundo 2:00 P.M.; pedidos del día anterior o que entren antes de cada corte salen ese mismo día; después de las 2:00 P.M. quedan para el día siguiente. Mercado Libre: 8:00 A.M., 1:00 P.M. y 2:00 P.M. En el PDF aparece como Medellín (Sabaneta sede principal)."
+},
+"circasia": {
+"b": "ARMENIA",
+"c": "Corte: 7:00 P.M. | Impresión: 8:00 A.M. a 10:00 A.M. | Trabajo: lunes a sábado; municipios lunes, miércoles y viernes."
+},
+"cogua": {
+"b": "ZIPAQUIRÁ",
+"c": "Corte: 9:00 A.M. | Impresión: 9:00 A.M. | Trabajo: lunes, miércoles y viernes."
+},
+"gaira": {
+"b": "SANTA MARTA",
+"c": "Corte: 10:00 P.M. | Impresión: 9:00 P.M. | Trabajo: lunes a viernes de 10:00 A.M. a 6:00 P.M. y sábado de 10:00 A.M. a 1:00 P.M."
+},
+"montenegro": {
+"b": "ARMENIA",
+"c": "Corte: 7:00 P.M. | Impresión: 8:00 A.M. a 10:00 A.M. | Trabajo: lunes a sábado; municipios lunes, miércoles y viernes."
+},
+"rionegro": {
+"b": "ORIENTE ANTIOQUEÑO",
+"c": "Corte: 8:00 A.M. | Impresión: 9:00 A.M. | Trabajo: lunes a sábado; si hay pocas guías se deja para el día siguiente."
+},
+"tibasosa": {
+"b": "DUITAMA",
+"c": "Corte: 7:00 P.M. | Impresión: 7:00 P.M. | Trabajo: jueves y viernes."
+},
+"caguan": {
+"b": "NEIVA",
+"c": "Corte: 2:00 P.M. | Impresión: 1:00 P.M. | Trabajo: lunes a sábado de 2:00 P.M. a 6:00 P.M."
+},
+"la tebaida": {
+"b": "ARMENIA",
+"c": "Corte: 7:00 P.M. | Impresión: 8:00 A.M. a 10:00 A.M. | Trabajo: lunes a sábado; municipios lunes, miércoles y viernes."
+},
+"villa gorgona": {
+"b": "CALI",
+"c": "Corte: 6:00 A.M. | Impresión: 6:00 A.M. | Trabajo: lunes a sábado Yumbo; Jamundí entregas martes, jueves y sábado."
+},
+"san bernardo del viento": {
+"b": "MONTERÍA",
+"c": "Corte: 7:45 A.M. | Impresión: 6:30 A.M. a 7:45 A.M. | Trabajo: lunes a viernes 9:30 A.M. a 6:00 P.M.; sábado hasta la 1:00 P.M.; Cereté los jueves."
+},
+"san sebastian": {
+"b": "NECOCLÍ",
+"c": "Corte: 10:00 A.M. | Impresión: 10:00 A.M. | Trabajo: lunes a sábado de 10:00 A.M. a 5:00 P.M.; Turbo sábado de 1:00 P.M. a 4:00 P.M."
+},
+"taganga": {
+"b": "SANTA MARTA",
+"c": "Corte: 10:00 P.M. | Impresión: 9:00 P.M. | Trabajo: lunes a viernes de 10:00 A.M. a 6:00 P.M. y sábado de 10:00 A.M. a 1:00 P.M."
+},
+"armenia": {
+"b": "ARMENIA",
+"c": "Corte: 7:00 P.M. | Impresión: 8:00 A.M. a 10:00 A.M. | Trabajo: lunes a sábado; municipios lunes, miércoles y viernes."
+},
+"chinauta": {
+"b": "FUSAGASUGÁ",
+"c": "Corte: 6:00 P.M. del día anterior | Impresión: 8:00 A.M. a 9:00 A.M. | Trabajo: solo en las mañanas."
+},
+"fortalecillas": {
+"b": "NEIVA",
+"c": "Corte: 2:00 P.M. | Impresión: 1:00 P.M. | Trabajo: lunes a sábado de 2:00 P.M. a 6:00 P.M."
+},
+"juan mina": {
+"b": "BARRANQUILLA",
+"c": "Corte: 2 impresiones diarias | Impresión: 9:00 P.M. y 6:30 A.M. | Trabajo: lunes a sábado Soledad-Barranquilla; sábados Juan Mina-Galapa."
+},
+"montebello": {
+"b": "CALI",
+"c": "Corte: 6:00 A.M. | Impresión: 6:00 A.M. | Trabajo: lunes a sábado Yumbo; Jamundí entregas martes, jueves y sábado."
+},
+"necocli": {
+"b": "NECOCLÍ",
+"c": "Corte: 10:00 A.M. | Impresión: 10:00 A.M. | Trabajo: lunes a sábado de 10:00 A.M. a 5:00 P.M.; Turbo sábado de 1:00 P.M. a 4:00 P.M."
+},
+"oicata": {
+"b": "TUNJA",
+"c": "Corte: 8:00 A.M. | Impresión: 8:00 A.M. a 10:00 A.M. | Trabajo: lunes a sábado; si hay pocas guías, se despachan al día siguiente."
+},
+"pasacaballos": {
+"b": "CARTAGENA",
+"c": "Corte: 5:00 P.M. | Impresión: 5:30 P.M. | Trabajo: lunes a sábado en Cartagena y Bolívar; Turbaco, Arjona y Pasacaballos: martes y viernes."
+},
+"santa rosa de viterbo": {
+"b": "DUITAMA",
+"c": "Corte: 7:00 P.M. | Impresión: 7:00 P.M. | Trabajo: jueves y viernes."
+}
+}
