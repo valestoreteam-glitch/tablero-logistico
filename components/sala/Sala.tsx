@@ -79,7 +79,7 @@ export function Sala() {
   const barras = useMemo(() => barrasDiarias(linea.bolsa, pais ?? "Todos"), [linea.bolsa, pais]);
   const lineas = useMemo(() => pedidosPorPlataforma(linea.bolsa, pais ?? "Todos"), [linea.bolsa, pais]);
   const urgentes = useMemo(() => novedadesUrgentes(linea.bolsa, pais ?? "Todos"), [linea.bolsa, pais]);
-  const quietas = useMemo(() => guiasQuietas(linea.bolsa, pais ?? "Todos"), [linea.bolsa, pais]);
+  const quietas = useMemo(() => guiasQuietas(linea.bolsa, "Todos"), [linea.bolsa]);
   const detalle = useMemo(() => (pais && kpi ? desglose(linea.bolsa, pais, kpi) : null), [linea.bolsa, pais, kpi]);
   const etapaAbierta = flujo.find((e) => e.id === etapa) ?? null;
   const info = PAISES.find((p) => p.nombre === pais);
@@ -97,6 +97,17 @@ export function Sala() {
         <p className={`h-vivo ${linea.estado}`}>{vivo}. {linea.nota}</p>
         <p className="h-reloj">{reloj}</p>
       </header>
+
+      <section className="vidrio h-alertas-caja">
+        <h2>Alertas: guías quietas{quietas && quietas.length > 0 ? ` (${quietas.length})` : ""}</h2>
+        <p className="h-nota">Todos los países. Guías con novedad y guías sin entregar después de 5 días en Colombia o 7 en los demás países.</p>
+        {quietas == null ? <p className="h-nota">Pendiente de datos.</p> : quietas.length === 0 ? <p className="h-nota">No hay guías quietas.</p> : (
+          <ul className="h-lista h-alertas">
+            {quietas.slice(0, 15).map((f, i) => <li key={`${f.nombre}-${i}`} className={f.novedad ? "h-alerta-novedad" : undefined}><b>{f.nombre}</b><span>{f.texto}</span></li>)}
+            {quietas.length > 15 && <li><span>Y {quietas.length - 15} más.</span></li>}
+          </ul>
+        )}
+      </section>
 
       <Plataformas bolsa={linea.bolsa} />
       <Movimientos bolsa={linea.bolsa} demo={linea.demo} pais={pais} />
@@ -117,14 +128,6 @@ export function Sala() {
               ))}
             </div>
           ) : <p>Pendiente de datos.</p>}
-          <h2>Alertas: guías quietas{quietas && quietas.length > 0 ? ` (${quietas.length})` : ""}</h2>
-          <p className="h-nota">Guías con novedad y guías sin entregar después de 5 días en Colombia o 7 en los demás países.</p>
-          {quietas == null ? <p>Pendiente de datos.</p> : quietas.length === 0 ? <p>No hay guías quietas.</p> : (
-            <ul className="h-lista h-alertas">
-              {quietas.slice(0, 15).map((f, i) => <li key={`${f.nombre}-${i}`} className={f.novedad ? "h-alerta-novedad" : undefined}><b>{f.nombre}</b><span>{f.texto}</span></li>)}
-              {quietas.length > 15 && <li><span>Y {quietas.length - 15} más.</span></li>}
-            </ul>
-          )}
           <h2>Novedades urgentes</h2>
           {urgentes == null ? <p>Pendiente de datos.</p> : urgentes.length === 0 ? <p>No hay novedades abiertas.</p> : (
             <ul className="h-lista">
