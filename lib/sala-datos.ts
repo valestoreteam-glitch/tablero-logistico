@@ -37,6 +37,39 @@ export function novedadesUrgentes(bolsa: Bolsa | null, pais: string): FilaSala[]
   });
 }
 
+/** Días sin cerrar a partir de los cuales una guía abierta cuenta como quieta. Colombia: la ficha de entregas da 1 a 5 días. */
+const UMBRAL_QUIETA: Record<string, number> = { Colombia: 5 };
+const UMBRAL_QUIETA_OTROS = 7;
+const ABIERTA = new Set(["creada", "en_transito", "con_novedad"]);
+
+export type GuiaQuieta = FilaSala & { dias: number; novedad: boolean; pais: string; transportadora: string; ciudad: string };
+
+/** Guías abiertas que ya pasaron el tiempo normal de entrega, y toda guía con novedad. Las más viejas primero. */
+export function guiasQuietas(bolsa: Bolsa | null, pais: string, ahora = new Date()): GuiaQuieta[] | null {
+  if (!bolsa) return null;
+  const hoy = ahora.toISOString();
+  const filas: GuiaQuieta[] = [];
+  for (const g of bolsa.guias) {
+    if ((pais !== "Todos" && g.pais !== pais) || !ABIERTA.has(g.estado)) continue;
+    const dias = diasEntre(g.fecha_creacion, hoy);
+    if (dias == null) continue;
+    const novedad = g.estado === "con_novedad";
+    const umbral = UMBRAL_QUIETA[g.pais] ?? UMBRAL_QUIETA_OTROS;
+    if (!novedad && dias < umbral) continue;
+    const transportadora = g.transportadora ? nombreTransportadora(g.transportadora, g.pais) : "sin transportadora";
+    const ciudad = g.ciudad || "ciudad sin dato";
+    const partes = [
+      g.pais,
+      transportadora,
+      ciudad,
+      novedad ? "con novedad" : "sin entregar",
+      `${Math.floor(dias)} días desde la guía`,
+    ];
+    filas.push({ nombre: g.numero_guia || g.pedido_externo || `guía ${g.id}`, texto: partes.join(" · "), dias, novedad, pais: g.pais, transportadora, ciudad });
+  }
+  return filas.sort((a, b) => Number(b.novedad) - Number(a.novedad) || b.dias - a.dias);
+}
+
 export function desglose(bolsa: Bolsa | null, pais: string, id: string): { nota: string; transportadoras: FilaSala[]; ciudades: FilaSala[] } {
   const vacio = { nota: `Pendiente de datos para ${pais === "Todos" ? "la sala" : pais}.`, transportadoras: [], ciudades: [] };
   if (!bolsa) return vacio;
