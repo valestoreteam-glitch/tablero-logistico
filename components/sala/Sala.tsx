@@ -7,7 +7,7 @@ import { armarFlujo, type EtapaId } from "@/lib/flujo";
 import { avance, armarKpis, estadoKpi, fmtKpi, type Kpi } from "@/lib/kpis";
 import { medir } from "@/lib/medir";
 import { PAISES, type Est } from "@/lib/paises";
-import { barrasDiarias, desglose, guiasQuietas, pedidosPorPlataforma, etiquetaDia, novedadesUrgentes, paisTieneCifra } from "@/lib/sala-datos";
+import { type GuiaQuieta, barrasDiarias, desglose, guiasQuietas, pedidosPorPlataforma, etiquetaDia, novedadesUrgentes, paisTieneCifra } from "@/lib/sala-datos";
 import { useLineaODemo } from "@/lib/demo";
 import { PLATAFORMAS, resumenPlataforma, type Plataforma } from "@/lib/plataformas";
 import { Movimientos } from "@/components/sala/Movimientos";
@@ -98,34 +98,7 @@ export function Sala() {
         <p className="h-reloj">{reloj}</p>
       </header>
 
-      <section className="vidrio h-alertas-caja">
-        <div className="h-alertas-cabeza">
-          <h2>Alertas de guías</h2>
-          {quietas && quietas.length > 0 && (
-            <div className="h-alertas-cuentas">
-              <span className="h-cuenta-novedad"><b>{quietas.filter((q) => q.novedad).length}</b> con novedad</span>
-              <span className="h-cuenta-quieta"><b>{quietas.filter((q) => !q.novedad).length}</b> sin entregar</span>
-            </div>
-          )}
-        </div>
-        <p className="h-nota">Todos los países. Guías con novedad y guías sin entregar después de 5 días en Colombia o 7 en los demás países.</p>
-        {quietas == null ? <p className="h-nota">Pendiente de datos.</p> : quietas.length === 0 ? <p className="h-alertas-vacio">No hay guías quietas.</p> : (
-          <ul className="h-alertas">
-            {quietas.slice(0, 24).map((f, i) => (
-              <li key={`${f.nombre}-${i}`} className={f.novedad ? "h-alerta-novedad" : undefined}>
-                <div className="h-alerta-arriba">
-                  <span className="h-alerta-dias"><b>{Math.floor(f.dias)}</b> días</span>
-                  <span className="h-alerta-estado">{f.novedad ? "Con novedad" : "Sin entregar"}</span>
-                </div>
-                <b className="h-alerta-guia">{f.nombre}</b>
-                <span className="h-alerta-donde">{f.pais} · {f.transportadora}</span>
-                <span className="h-alerta-donde">{f.ciudad}</span>
-              </li>
-            ))}
-            {quietas.length > 24 && <li className="h-alerta-mas">Y {quietas.length - 24} más.</li>}
-          </ul>
-        )}
-      </section>
+      <Alarmas quietas={quietas} />
 
       <Plataformas bolsa={linea.bolsa} />
       <Movimientos bolsa={linea.bolsa} demo={linea.demo} pais={pais} />
@@ -414,5 +387,71 @@ function DetallePlataforma({ p, r }: { p: Plataforma; r: NonNullable<ReturnType<
         </ul>
       )}
     </div>
+  );
+}
+
+type GrupoAlarma = { clave: string; pais: string; transportadora: string; guias: GuiaQuieta[]; novedad: number; quietas: number; maxDias: number };
+
+function Alarmas({ quietas }: { quietas: GuiaQuieta[] | null }) {
+  const [abierta, setAbierta] = useState<string | null>(null);
+  const grupos = useMemo(() => {
+    const mapa = new Map<string, GrupoAlarma>();
+    for (const q of quietas ?? []) {
+      const clave = `${q.pais}|${q.transportadora}`;
+      const g = mapa.get(clave) ?? { clave, pais: q.pais, transportadora: q.transportadora, guias: [], novedad: 0, quietas: 0, maxDias: 0 };
+      g.guias.push(q);
+      if (q.novedad) g.novedad += 1; else g.quietas += 1;
+      g.maxDias = Math.max(g.maxDias, Math.floor(q.dias));
+      mapa.set(clave, g);
+    }
+    return [...mapa.values()].sort((x, y) => y.novedad - x.novedad || y.guias.length - x.guias.length);
+  }, [quietas]);
+  const grupo = grupos.find((g) => g.clave === abierta) ?? null;
+  const total = quietas?.length ?? 0;
+  const novedades = (quietas ?? []).filter((q) => q.novedad).length;
+
+  return (
+    <section className={`vidrio h-alarma-caja ${total > 0 ? "h-alarma-on" : ""}`}>
+      <div className="h-alarma-cabeza">
+        <span className="h-sirena" aria-hidden="true" />
+        <div>
+          <h2>{quietas == null ? "Alarma de guías: pendiente de datos" : total === 0 ? "Sin alarmas: ninguna guía quieta" : `Alarma: ${total} guías quietas`}</h2>
+          <p className="h-nota">Todos los países. Cuenta las guías con novedad y las que siguen sin entregar después de 5 días en Colombia o 7 en los demás. Toque una tarjeta para ver sus guías.</p>
+        </div>
+        {total > 0 && (
+          <div className="h-alarma-totales">
+            <span className="h-cuenta-novedad"><b>{novedades}</b> con novedad</span>
+            <span className="h-cuenta-quieta"><b>{total - novedades}</b> sin entregar</span>
+          </div>
+        )}
+      </div>
+      {grupos.length > 0 && (
+        <div className="h-alarma-grupos">
+          {grupos.map((g) => (
+            <button key={g.clave} className={`h-alarma ${g.novedad > 0 ? "h-alarma-novedad" : ""} ${abierta === g.clave ? "h-alarma-abierta" : ""}`} onClick={() => setAbierta(abierta === g.clave ? null : g.clave)}>
+              <span className="h-alarma-luz" aria-hidden="true" />
+              <span className="h-alarma-numero">{g.guias.length}</span>
+              <span className="h-alarma-titulo">{g.pais} · {g.transportadora}</span>
+              <span className="h-alarma-detalle">{g.novedad} con novedad · {g.quietas} sin entregar</span>
+              <span className="h-alarma-detalle">La más vieja lleva {g.maxDias} días</span>
+            </button>
+          ))}
+        </div>
+      )}
+      {grupo && (
+        <ul className="h-alertas">
+          {grupo.guias.map((f, i) => (
+            <li key={`${f.nombre}-${i}`} className={f.novedad ? "h-alerta-novedad" : undefined}>
+              <div className="h-alerta-arriba">
+                <span className="h-alerta-dias"><b>{Math.floor(f.dias)}</b> días</span>
+                <span className="h-alerta-estado">{f.novedad ? "Con novedad" : "Sin entregar"}</span>
+              </div>
+              <b className="h-alerta-guia">{f.nombre}</b>
+              <span className="h-alerta-donde">{f.ciudad}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
