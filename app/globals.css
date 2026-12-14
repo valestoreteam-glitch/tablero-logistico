@@ -355,6 +355,8 @@ body.modo-tv .anillo-cuenta { width: 92px; height: 92px; }
 .h-lista li { display: flex; flex-direction: column; font-size: 12px; }
 .h-marketing { margin-top: 12px; padding-top: 8px; border-top: 1px solid rgba(125, 211, 252, 0.25); }
 .h-pend { color: #94a3b8; font-weight: 700; }
+.h-alertas li { border-left: 3px solid #fb7185; padding-left: 8px; }
+.h-alertas li.h-alerta-novedad { border-left-color: #fbbf24; }
 .h-camiones { height: 150px; }
 .h-etapas { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 .h-etapa { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 74px; border-radius: 14px; transition: transform .4s ease; }

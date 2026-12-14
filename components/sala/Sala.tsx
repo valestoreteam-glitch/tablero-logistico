@@ -7,7 +7,7 @@ import { armarFlujo, type EtapaId } from "@/lib/flujo";
 import { avance, armarKpis, estadoKpi, fmtKpi, type Kpi } from "@/lib/kpis";
 import { medir } from "@/lib/medir";
 import { PAISES, type Est } from "@/lib/paises";
-import { barrasDiarias, desglose, pedidosPorPlataforma, etiquetaDia, novedadesUrgentes, paisTieneCifra } from "@/lib/sala-datos";
+import { barrasDiarias, desglose, guiasQuietas, pedidosPorPlataforma, etiquetaDia, novedadesUrgentes, paisTieneCifra } from "@/lib/sala-datos";
 import { useLineaODemo } from "@/lib/demo";
 import { PLATAFORMAS, resumenPlataforma, type Plataforma } from "@/lib/plataformas";
 import { Movimientos } from "@/components/sala/Movimientos";
@@ -79,6 +79,7 @@ export function Sala() {
   const barras = useMemo(() => barrasDiarias(linea.bolsa, pais ?? "Todos"), [linea.bolsa, pais]);
   const lineas = useMemo(() => pedidosPorPlataforma(linea.bolsa, pais ?? "Todos"), [linea.bolsa, pais]);
   const urgentes = useMemo(() => novedadesUrgentes(linea.bolsa, pais ?? "Todos"), [linea.bolsa, pais]);
+  const quietas = useMemo(() => guiasQuietas(linea.bolsa, pais ?? "Todos"), [linea.bolsa, pais]);
   const detalle = useMemo(() => (pais && kpi ? desglose(linea.bolsa, pais, kpi) : null), [linea.bolsa, pais, kpi]);
   const etapaAbierta = flujo.find((e) => e.id === etapa) ?? null;
   const info = PAISES.find((p) => p.nombre === pais);
@@ -116,6 +117,14 @@ export function Sala() {
               ))}
             </div>
           ) : <p>Pendiente de datos.</p>}
+          <h2>Alertas: guías quietas{quietas && quietas.length > 0 ? ` (${quietas.length})` : ""}</h2>
+          <p className="h-nota">Guías con novedad y guías sin entregar después de 5 días en Colombia o 7 en los demás países.</p>
+          {quietas == null ? <p>Pendiente de datos.</p> : quietas.length === 0 ? <p>No hay guías quietas.</p> : (
+            <ul className="h-lista h-alertas">
+              {quietas.slice(0, 15).map((f, i) => <li key={`${f.nombre}-${i}`} className={f.novedad ? "h-alerta-novedad" : undefined}><b>{f.nombre}</b><span>{f.texto}</span></li>)}
+              {quietas.length > 15 && <li><span>Y {quietas.length - 15} más.</span></li>}
+            </ul>
+          )}
           <h2>Novedades urgentes</h2>
           {urgentes == null ? <p>Pendiente de datos.</p> : urgentes.length === 0 ? <p>No hay novedades abiertas.</p> : (
             <ul className="h-lista">
