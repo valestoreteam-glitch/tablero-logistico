@@ -99,12 +99,30 @@ export function Sala() {
       </header>
 
       <section className="vidrio h-alertas-caja">
-        <h2>Alertas: guías quietas{quietas && quietas.length > 0 ? ` (${quietas.length})` : ""}</h2>
+        <div className="h-alertas-cabeza">
+          <h2>Alertas de guías</h2>
+          {quietas && quietas.length > 0 && (
+            <div className="h-alertas-cuentas">
+              <span className="h-cuenta-novedad"><b>{quietas.filter((q) => q.novedad).length}</b> con novedad</span>
+              <span className="h-cuenta-quieta"><b>{quietas.filter((q) => !q.novedad).length}</b> sin entregar</span>
+            </div>
+          )}
+        </div>
         <p className="h-nota">Todos los países. Guías con novedad y guías sin entregar después de 5 días en Colombia o 7 en los demás países.</p>
-        {quietas == null ? <p className="h-nota">Pendiente de datos.</p> : quietas.length === 0 ? <p className="h-nota">No hay guías quietas.</p> : (
-          <ul className="h-lista h-alertas">
-            {quietas.slice(0, 15).map((f, i) => <li key={`${f.nombre}-${i}`} className={f.novedad ? "h-alerta-novedad" : undefined}><b>{f.nombre}</b><span>{f.texto}</span></li>)}
-            {quietas.length > 15 && <li><span>Y {quietas.length - 15} más.</span></li>}
+        {quietas == null ? <p className="h-nota">Pendiente de datos.</p> : quietas.length === 0 ? <p className="h-alertas-vacio">No hay guías quietas.</p> : (
+          <ul className="h-alertas">
+            {quietas.slice(0, 24).map((f, i) => (
+              <li key={`${f.nombre}-${i}`} className={f.novedad ? "h-alerta-novedad" : undefined}>
+                <div className="h-alerta-arriba">
+                  <span className="h-alerta-dias"><b>{Math.floor(f.dias)}</b> días</span>
+                  <span className="h-alerta-estado">{f.novedad ? "Con novedad" : "Sin entregar"}</span>
+                </div>
+                <b className="h-alerta-guia">{f.nombre}</b>
+                <span className="h-alerta-donde">{f.pais} · {f.transportadora}</span>
+                <span className="h-alerta-donde">{f.ciudad}</span>
+              </li>
+            ))}
+            {quietas.length > 24 && <li className="h-alerta-mas">Y {quietas.length - 24} más.</li>}
           </ul>
         )}
       </section>

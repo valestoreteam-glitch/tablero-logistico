@@ -42,7 +42,7 @@ const UMBRAL_QUIETA: Record<string, number> = { Colombia: 5 };
 const UMBRAL_QUIETA_OTROS = 7;
 const ABIERTA = new Set(["creada", "en_transito", "con_novedad"]);
 
-export type GuiaQuieta = FilaSala & { dias: number; novedad: boolean };
+export type GuiaQuieta = FilaSala & { dias: number; novedad: boolean; pais: string; transportadora: string; ciudad: string };
 
 /** Guías abiertas que ya pasaron el tiempo normal de entrega, y toda guía con novedad. Las más viejas primero. */
 export function guiasQuietas(bolsa: Bolsa | null, pais: string, ahora = new Date()): GuiaQuieta[] | null {
@@ -56,14 +56,16 @@ export function guiasQuietas(bolsa: Bolsa | null, pais: string, ahora = new Date
     const novedad = g.estado === "con_novedad";
     const umbral = UMBRAL_QUIETA[g.pais] ?? UMBRAL_QUIETA_OTROS;
     if (!novedad && dias < umbral) continue;
+    const transportadora = g.transportadora ? nombreTransportadora(g.transportadora, g.pais) : "sin transportadora";
+    const ciudad = g.ciudad || "ciudad sin dato";
     const partes = [
       g.pais,
-      g.transportadora ? nombreTransportadora(g.transportadora, g.pais) : "sin transportadora",
-      g.ciudad || "ciudad sin dato",
+      transportadora,
+      ciudad,
       novedad ? "con novedad" : "sin entregar",
       `${Math.floor(dias)} días desde la guía`,
     ];
-    filas.push({ nombre: g.numero_guia || g.pedido_externo || `guía ${g.id}`, texto: partes.join(" · "), dias, novedad });
+    filas.push({ nombre: g.numero_guia || g.pedido_externo || `guía ${g.id}`, texto: partes.join(" · "), dias, novedad, pais: g.pais, transportadora, ciudad });
   }
   return filas.sort((a, b) => Number(b.novedad) - Number(a.novedad) || b.dias - a.dias);
 }
