@@ -422,6 +422,11 @@ textarea{font:inherit;font-family:var(--mono);font-size:12.5px;color:var(--ink);
         <div class="f"><label for="retiro">% Retiro de la plata<small>Binance u otro, sobre lo que llega a la wallet</small></label><input id="retiro" type="text" inputmode="decimal" data-num="1" min="0" step="any"></div>
         <div class="f"><label for="retFijo">Cobro fijo por cada retiro<small>Lo que cobra el banco o Binance cada vez que saca la plata (no por pedido)</small></label><input id="retFijo" type="text" inputmode="decimal" data-num="1" min="0" step="any"></div>
         <div class="f"><label for="retMes">Retiros al mes<small>Cuántas veces saca la plata en el mes</small></label><input id="retMes" type="text" inputmode="decimal" data-num="1" min="0" step="any"></div>
+        <div class="veq" id="clBox" style="display:none">
+          <b>¿Por dónde saca la plata de Dropi Chile?</b>
+          <div class="veg"><div class="btns"><button type="button" class="b" data-ret="3">Binance (USDT) 3%</button><button type="button" class="b" data-ret="4">Payoneer a banco colombiano 4%</button></div></div>
+          <span class="hint">Binance 3%: supuesto, el mismo que usa la calculadora en Nicaragua. Payoneer 4%: lo más alto que publica Payoneer por pasar dólares a la moneda de su banco (va de 1,2% a 4%). Banco colombiano directo desde la billetera: Dropi Chile todavía no ha dado el valor; cuando lo tenga, escríbalo en "% Retiro" o en "Cobro fijo por cada retiro". Tampoco ha dicho cuánto cobra por enviar la plata a cada medio.</span>
+        </div>
         <div class="f"><label for="otros">Otros costos por pedido<small>Empaque, obsequio, confirmación</small></label><input id="otros" type="text" inputmode="decimal" data-num="1" min="0" step="any"></div>
         <div class="f"><label for="fmon">Moneda de los costos fijos<small>Base de ejemplo: 500.000 pesos al mes, convertidos a la moneda del país</small></label><select id="fmon"></select></div>
         <div class="f"><label for="fijos">Costos fijos del mes <span class="fTag"></span><small>Lo que cuesta mantener la operación aunque no venda: apps (tienda, formulario, confirmación), nómina, herramientas, internet</small></label><input id="fijos" type="text" inputmode="decimal" data-num="1" min="0" step="any"></div>
@@ -719,12 +724,14 @@ var REF={
   GT:{v:"18 sep 2026",flete:35.5,dev:25,comPct:4,retiro:0,retFijo:8,t:"Cargo Expreso fuera de la capital Q 35,50 (tarifa con 10% de descuento, el que Effi da desde la primera guía), recaudo 4% y Q 8 por retiro. Devolución 25%, según historial real de enero a mayo de 2026"},
   CR:{v:"13 sep 2026",flete:3600,dev:38,comPct:4,retiro:0,retFijo:600,t:"Moovin fuera del GAM ₡ 3.600 hasta 5 kg, recaudo 4% y ₡ 600 por retiro. Devolución 38%, según historial real de enero a mayo de 2026"},
   EC:{v:"5 dic 2026",flete:5.51,dev:30,comPct:4.6,retiro:0,retFijo:1,t:"Servientrega nacional US$ 5,51 hasta 2 kg, recaudo 4,6% (4% más IVA de 15%, mínimo US$ 1,73) y US$ 1 por retiro. Devolución 30%: es un supuesto, todavía no hay historial de Ecuador"},
-  RD:{v:"12 jun 2026",flete:358,dev:39,comPct:3,retiro:0.18,retFijo:62,t:"Gintracom nacional RD$ 358 hasta 5 kg, recaudo 3% (mínimo RD$ 60) y retiro de RD$ 62 más 0,18%. Devolución 39%, según historial real de enero a mayo de 2026"}
+  RD:{v:"12 jun 2026",flete:358,dev:39,comPct:3,retiro:0.18,retFijo:62,t:"Gintracom nacional RD$ 358 hasta 5 kg, recaudo 3% (mínimo RD$ 60) y retiro de RD$ 62 más 0,18%. Devolución 39%, según historial real de enero a mayo de 2026"},
+  CL:{v:"28 dic 2026",flete:7500,dev:31,comPct:0,retiro:3,retFijo:0,t:"Dropi Chile, flete promedio con recaudo entre $ 7.000 y $ 8.000 CLP (se usa $ 7.500; Arica y Magallanes cuestan más)",
+    f:". Un pedido paga un solo flete: si se devuelve, cobran el de sin recaudo, que es más barato; como falta ese valor, aquí se usa el mismo de $ 7.500 para no quedarse corto. Devolución 31%: es lo no entregado en el promedio de las comunas del semáforo público de Dropi de julio de 2026. Retiro 3% por Binance: es un supuesto, Dropi Chile todavía no ha dado ese valor; en Otros costos lo puede cambiar por Payoneer o banco. También faltan el flete sin recaudo y si hay comisión de recaudo aparte (está en 0). Se suponen 4 retiros al mes y 5% de cancelación. Tope de recaudo por guía: $ 150.000 CLP ($ 100.000 con Veloces) y hasta 3 kg (Wiilog, 10 kg). Fuente: Dropi Chile, 28 dic 2026."}
 };
-var DEVREF={PE:28,CL:19};
+var DEVREF={PE:28};
 function refDe(p){var x=REF[p],t=(PAISES[p]||{}).tasa;return x&&t?{flete:x.flete/t,fleteDev:x.flete/t,fx:0,xDev:0,cancel:5,dev:x.dev,comPct:x.comPct,plat:0,retiro:x.retiro,retFijo:x.retFijo/t,retMes:4}:null;}
 function esRef(p){return !!REF[p]&&!(state.presets&&state.presets[p]);}
-function refTxt(p){return REF[p].t+". En los devueltos se paga el flete de ida. Se suponen 4 retiros al mes y 5% de cancelación. No incluye bodega ni seguro. Fuente: tarifa pública de Effi, versión del "+REF[p].v+".";}
+function refTxt(p){return REF[p].f?REF[p].t+REF[p].f:REF[p].t+". En los devueltos se paga el flete de ida. Se suponen 4 retiros al mes y 5% de cancelación. No incluye bodega ni seguro. Fuente: tarifa pública de Effi, versión del "+REF[p].v+".";}
 function presetDe(p){return (state.presets&&state.presets[p])||PRESET0[p]||refDe(p);}
 function presetTxt(p){var x=presetDe(p);if(!x)return "";if(esRef(p))return "Costos de referencia, no los suyos: "+refTxt(p);if(p==="VE"&&!(state.presets&&state.presets.VE))return "Carga: flete US$6,50 (US$6 de flete + US$0,50 por guía montada), lo mismo en el devuelto, devolución 40%, cancelación 5%, recaudo 3%, plataforma 0% y Binance o banco 5%, con cada dólar costeado a $ 2.600, convertido a la moneda en que escribe.";if(p==="CO"&&!(state.presets&&state.presets.CO))return "Carga: flete $20.000, sin flete de devolución, devolución 20%, cancelación 5%, recaudo 4%, plataforma 0%, retiro 0,4% (4x1000) y $4.500 de cobro del banco por cada retiro, con 4 retiros al mes (cámbielo según cuántos haga), convertido a la moneda en que escribe.";return "Carga: flete US$"+x.flete.toLocaleString("es-CO",{maximumFractionDigits:2})+", flete del devuelto US$"+x.fleteDev.toLocaleString("es-CO",{maximumFractionDigits:2})+", devolución "+x.dev+"%, cancelación "+x.cancel+"%, recaudo "+x.comPct+"%, plataforma "+x.plat+"% y retiro "+x.retiro+"% (convertido a la moneda en que escribe)."+(state.presets&&state.presets[p]?" Son los costos que usted guardó.":"");}
 var NIHINT="Carga: flete US$4,56 (convertido a la moneda en que escribe), el devuelto paga el flete, devolución 40%, recaudo 4%, plataforma 1% y retiro Binance 3% sobre lo que llega a la wallet.";
@@ -741,7 +748,7 @@ function tasaDia(p){
   if(p==="EC")$("tdia").innerHTML="<span>Moneda de Ecuador</span><b>Dólar (US$)</b><span>no necesita cambio</span>";
   $("ddia").innerHTML="<span>"+(ve?"Dólar para costear":"Dólar"+dia(TASAS.vivo))+"</span><b>US$ 1 = $ "+(ve?"2.600":n(TRM0))+"</b><span>"+(ve?"TRM"+(TASAS.vivo?" hoy":" 28 dic 2026")+": $ "+n(TRM0):"TRM, pesos COP")+"</span>";
 }
-function niVis(p){tasaDia(p);var z=PAISES[p];if($("presetPais")){$("presetPais").value=p in PAISES||p==="CO"?p:"CO";presetUI();}["niBox","niCard"].forEach(function(id){$(id).classList.toggle("on",!!z);});$("veBox").style.display=p==="VE"?"":"none";if(!z)return;
+function niVis(p){tasaDia(p);var z=PAISES[p];if($("presetPais")){$("presetPais").value=p in PAISES||p==="CO"?p:"CO";presetUI();}["niBox","niCard"].forEach(function(id){$(id).classList.toggle("on",!!z);});$("veBox").style.display=p==="VE"?"":"none";$("clBox").style.display=p==="CL"?"":"none";if(!z)return;
   $("niLeg").textContent=z.nom;$("niCostoL").textContent="Costo en "+z.mon.toLowerCase();$("niTasaL").textContent=z.banco;$("niTasaS").textContent=z.mon+" por dólar";$("niTitle").textContent=z.nom+(z.cod==="USD"?" en dólares y pesos":" en 3 monedas");$("tasaNio").closest(".f").style.display=z.cod==="USD"?"none":"";
   $("niTasaL").textContent=z.banco+" ("+z.bn+")";$("niTasaS").textContent="Cuántos "+z.mon.toLowerCase()+" vale 1 dólar"+(Math.abs(val("tasaNio")-z.tasa)<0.0002?(p==="VE"||TASAS.vivo?". "+TASAS.txt:""):". Hoy está en "+z.tasa.toLocaleString("es-CO",{maximumFractionDigits:4}));$("trmS").textContent="Pesos colombianos por dólar. "+(Math.abs(val("trm")-TRM0)<0.01||!(val("trm")>0)?TASAS.txt:"Hoy está en "+TRM0.toLocaleString("es-CO",{minimumFractionDigits:2,maximumFractionDigits:2}));
 }
@@ -881,6 +888,7 @@ function render(){
 
   $("cpaHint").textContent=r.ticket>0?"El CPA equivale al "+pct(i.cpa*r.g/r.ticket)+" del ticket promedio ("+money(r.ticket)+").":"";
   var avisos=[];i.ofertas.forEach(function(o){if(o.mix>0&&!(o.precio>0))avisos.push("La oferta de "+o.unid+(o.unid===1?" unidad":" unidades")+" tiene % de pedidos pero no tiene precio.");});
+  if(i.pais==="CL")i.ofertas.forEach(function(o){if(!(o.precio>0))return;var c=CONV.cap==="CLP"?o.precio:aUSD(o.precio)*PAISES.CL.tasa,n="La oferta de "+o.unid+(o.unid===1?" unidad":" unidades");if(c>150000)avisos.push(n+" pasa de $ 150.000 CLP: ninguna transportadora de Dropi Chile recauda más que eso por guía.");else if(c>100000)avisos.push(n+" pasa de $ 100.000 CLP: Veloces no la recauda; use Blue Express, Starken o Wiilog.");});
   $("mixHint").className="hint"+(avisos.length?" alerta":"");
   $("mixHint").textContent=avisos.join(" ")+" "+(ok&&!r.sup&&Math.abs(r.mixSum-100)>0.01?"Los porcentajes suman "+(+r.mixSum.toFixed(1))+"%; se reparten en proporción hasta 100%. ":"")+(r.sup?"Todavía no hay datos de qué oferta escogen los clientes: la proyección del mes reparte parejo entre las ofertas con precio. Cuando tenga datos reales, ponga el %. ":ok&&r.filas.some(function(f){return !(f.mix>0);})?"Las ofertas con 0% se muestran abajo con su ganancia, pero no entran en la proyección del mes. Deje los 3 % en 0 para repartir parejo mientras prueba. ":"")+"El costo de cada oferta es el costo por unidad por las unidades. Deje el precio en 0 para no usar una oferta.";
   (function(){var B=$("pautaBox");if(!ok||!(r.A>0)||!(i.inversion>0)){B.innerHTML=r.A<=0&&ok?"<span class='neg'>Con estos precios y costos cada pedido deja "+moneyM(r.A)+": no hay CPA que aguante. Revise precio, costo o fletes.</span>":"";return;}
@@ -1092,6 +1100,7 @@ $("pais").addEventListener("change",function(){
   if(presetDe(p))$("presetNi").click();
 });
 $("presetPais").addEventListener("change",presetUI);
+$("clBox").addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;$("retiro").value=b.getAttribute("data-ret");$("retFijo").value=0;guardar();$("msg").textContent="Retiro cambiado en este producto.";});
 $("veBox").addEventListener("click",function(ev){
   var b=ev.target.closest("button"); if(!b)return;
   var k=tasaBill($("cap").value), usd=function(u){return Math.round(u*k*100)/100;}, que=b.getAttribute("data-ve"), par=(b.getAttribute("data-set")||"").split(":");
