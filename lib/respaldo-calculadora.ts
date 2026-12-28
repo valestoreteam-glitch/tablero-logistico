@@ -57,9 +57,18 @@ export function leerRespaldo(texto: string): Estado {
   };
 }
 
+// Ajustes que la calculadora aplica una sola vez a todo lo guardado. Si un lado los tiene y el otro no, unirlos
+// dejaría productos sin ajustar o ajustados dos veces: se pide actualizar el lado atrasado.
+const MARCAS = ["b10", "b11", "b12"];
+
 /** Une sin reemplazar ni borrar: lo que ya estaba queda igual y lo traído se agrega. Traer dos veces el mismo respaldo no duplica. */
 export function unir(actual: Estado | null, traido: Estado): { estado: Estado; agregados: number; repetidos: number; costosConservados: string[] } {
   const base = actual?.items?.length ? actual : null;
+  if (base) {
+    const falta = (e: Estado) => MARCAS.some((m) => !e[m] && (base[m] || traido[m]));
+    if (falta(traido)) throw new Error("El respaldo es de una versión anterior de la calculadora. Abra la otra calculadora, cambie cualquier dato para que se actualice y descargue el respaldo otra vez.");
+    if (falta(base)) throw new Error("Falta actualizar lo guardado aquí. Cambie cualquier dato en esta calculadora y vuelva a traer el respaldo.");
+  }
   const items = base ? [...base.items] : [];
   const ids = new Set(items.map((p) => p.id));
   const huellas = new Set(items.map(huella));
