@@ -225,5 +225,5 @@ export const ESTRUCTURA_DIRECCION: Record<string, string> = {
   Ecuador: "Calle principal + calle secundaria + barrio, sector o parroquia + número de casa + referencia (edificio, apartamento u oficina). En Guayaquil: urbanización, barrio o sector + etapa + manzana + solar, villa o lote + referencia.",
   "República Dominicana": "Calle principal + esquina, número de casa o apartamento + calle secundaria + sector o barrio y referencia. Si es hotel: nombre del hotel y habitación.",
   Venezuela: "Estado, municipio, ciudad, sector o urbanización, calle o avenida, casa o edificio y punto de referencia. Si es retiro: oficina elegida.",
-  Chile: "Calle y numeración + departamento y torre si aplica + comuna + región. Pedir siempre referencias, fachada, edificio y torre.",
+  Chile: "Calle y numeración + departamento y torre (u oficina) si aplica + comuna + región. Zona rural o sin número: kilómetro o calles de referencia. Pedir siempre referencias, fachada, edificio y torre. Ejemplos: Av. Providencia 1304, depto. 1301, Providencia, Región Metropolitana · Camino a Lonquén km 14, Santiago, Región Metropolitana.",
 };

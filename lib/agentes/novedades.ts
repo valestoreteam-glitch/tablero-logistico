@@ -2,6 +2,8 @@
 // Fuente: "Significado de Estatus y Novedades" de Servientrega, Envía, Coordinadora, Domina y 99 Minutos
 // y "DICCIONARIO TRANSPORTADORAS COLOMBIA" (Drive, carpeta METRICAS LOGISTICA).
 
+import { DICCIONARIOS_CL } from "@/lib/agentes/novedades-chile";
+
 export type Quien = "tienda" | "transportadora" | "plataforma";
 
 export type Novedad = {
@@ -248,4 +250,4 @@ export const NOVEDADES_COMUNES: Novedad[] = [
   { nombre: "Retrasos, clima, vías", significa: "Novedad operativa.", quien: "transportadora", como: "No se responde: la paquetera reintenta." },
 ];
 
-export const DICC_POR_ID = Object.fromEntries(DICCIONARIOS.map((d) => [d.id, d]));
+export const DICC_POR_ID = Object.fromEntries([...DICCIONARIOS, ...DICCIONARIOS_CL].map((d) => [d.id, d]));
