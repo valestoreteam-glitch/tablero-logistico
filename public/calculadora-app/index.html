@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de Rentabilidad Dropshipping</title>
+<meta name="claude:search" content="Calculadora en español para saber si un producto de dropshipping contra entrega deja ganancia. Se escriben costo, precios, fletes, pauta y devoluciones, y muestra utilidad del mes, CPA máximo, precio sugerido, colchón del dólar y precio necesario según la efectividad de entrega. Cubre Colombia, Venezuela, Nicaragua, Guatemala, Honduras, Costa Rica, Ecuador, Perú, República Dominicana y Chile, con aspecto oscuro de neón.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Idea: mesa de control nocturna. El producto va en un escenario con luz, el veredicto es un sello de caucho y el cierre del mes es una tirilla de caja en papel. Un solo mundo visual (oscuro), el papel es el único elemento claro. */
+:root{
+  color-scheme:dark;
+  --bg:#100e1a; --panel:#1a1730; --panel-2:#242041; --line:#38325c;
+  --ink:#f4f1ff; --muted:#aaa3cb;
+  --gold:#ffb627; --gold-ink:#1d1400;
+  --good:#3ddc97; --warn:#ff9f43; --bad:#ff5d6c;
+  --paper:#f4eeda; --paper-ink:#241e14; --paper-muted:#6f6552;
+  --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --body:"Instrument Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"DM Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);background-image:radial-gradient(900px 520px at 8% -8%,#3a2a78 0%,transparent 60%),radial-gradient(700px 420px at 100% 0%,#4a3210 0%,transparent 55%);background-repeat:no-repeat;color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45}
+.wrap{max-width:1320px;margin:0 auto;padding:18px 16px 56px;display:flex;flex-direction:column;gap:18px}
+.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.brand{font-family:var(--display);font-weight:800;font-size:19px;letter-spacing:-.01em;margin:0;display:flex;align-items:center;gap:10px}
+.brand i{width:12px;height:12px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(255,182,39,.18);display:inline-block}
+.top .cur{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:13px}
+h2{font-family:var(--display);font-size:17px;font-weight:700;margin:0;letter-spacing:-.01em}
+.eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+/* Carrusel de productos */
+.rail{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px}
+.chip{flex:0 0 auto;display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 12px 8px 8px;color:var(--ink);cursor:pointer;text-align:left;font:inherit;max-width:270px}
+.chip:hover{border-color:var(--gold)}
+.chip.on{border-color:var(--gold);background:var(--panel-2);box-shadow:0 0 0 1px var(--gold) inset}
+.chip .th{width:44px;height:44px;border-radius:10px;background:radial-gradient(circle at 50% 35%,#4b4190,#231f45);display:grid;place-items:center;overflow:hidden;flex:0 0 auto}
+.chip .th img,.chip .th svg{width:100%;height:100%;object-fit:contain}
+.chip b{display:block;font-family:var(--body);font-weight:600;font-size:13.5px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:170px}
+.chip span{font-family:var(--mono);font-size:12px}
+.chip.add{border-style:dashed;color:var(--muted);padding:8px 16px;font-weight:500}
+
+/* Hero */
+.hero{display:grid;grid-template-columns:290px minmax(0,1fr) 300px;gap:0;background:linear-gradient(135deg,#221d45 0%,#191630 60%);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+@media (max-width:1040px){.hero{grid-template-columns:240px minmax(0,1fr)} .hero .gauge{grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}}
+@media (max-width:640px){.hero{grid-template-columns:1fr} .stage{min-height:230px}}
+.stage{position:relative;min-height:300px;background:radial-gradient(260px 220px at 50% 38%,#6d5fd0 0%,#2c2660 55%,#191630 100%);display:grid;place-items:center;padding:22px 18px 54px}
+.stage::after{content:"";position:absolute;left:50%;bottom:44px;width:62%;height:18px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent);border-radius:50%}
+.stage img,.stage svg{position:relative;z-index:1;max-width:100%;max-height:230px;object-fit:contain;filter:drop-shadow(0 18px 22px rgba(0,0,0,.45))}
+.foto{position:absolute;z-index:2;left:50%;bottom:12px;transform:translateX(-50%);font-size:12.5px;white-space:nowrap}
+.foto input{position:absolute;opacity:0;width:1px;height:1px}
+.foto span{display:inline-block;background:rgba(16,14,26,.72);border:1px solid var(--line);border-radius:99px;padding:5px 12px;cursor:pointer;color:var(--ink)}
+.foto input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
+.main{padding:24px 26px;display:flex;flex-direction:column;gap:10px;min-width:0;position:relative}
+.pname{font-family:var(--display);font-weight:700;font-size:22px;line-height:1.15;margin:0;text-wrap:balance;overflow-wrap:anywhere}
+.big{font-family:var(--display);font-weight:800;font-size:clamp(40px,6.2vw,76px);line-height:.95;letter-spacing:-.03em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.big.pos{color:var(--gold)} .big.neg{color:var(--bad)}
+.lead{margin:0;color:var(--muted);max-width:60ch}
+.lead b{color:var(--ink);font-weight:600}
+.stamp{align-self:flex-start;font-family:var(--mono);font-weight:500;font-size:15px;letter-spacing:.16em;text-transform:uppercase;padding:6px 14px;border:2px solid currentColor;border-radius:8px;outline:1px solid currentColor;outline-offset:3px;transform:rotate(-4deg);margin:6px 0 4px 4px}
+.stamp.good{color:var(--good)} .stamp.warn{color:var(--warn)} .stamp.bad{color:var(--bad)}
+.stamp.hit{animation:hit .38s cubic-bezier(.2,1.4,.4,1)}
+@keyframes hit{from{transform:rotate(-12deg) scale(1.9);opacity:.2}to{transform:rotate(-4deg) scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.stamp.hit{animation:none} *{transition:none!important}}
+.gauge{border-left:1px solid var(--line);padding:22px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.gauge svg{width:100%;max-width:260px;height:auto}
+.gauge .gv{font-family:var(--display);font-weight:800;font-size:34px;font-variant-numeric:tabular-nums;margin-top:-4px}
+.gauge small{color:var(--muted);font-size:12.5px;text-align:center}
+
+.grid{display:grid;grid-template-columns:350px minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:940px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.inputs{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;gap:16px}
+@media (max-width:940px){.inputs{position:static;max-height:none}}
+fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+legend{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);padding:0;margin-bottom:6px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 124px;gap:8px;align-items:center}
+.f label{font-size:14px}
+.f small,.hint{display:block;color:var(--muted);font-size:12px;line-height:1.3}
+input,select{font:inherit;color:var(--ink);background:#120f22;border:1px solid var(--line);border-radius:9px;padding:7px 9px;width:100%}
+input[type=number]{text-align:right;font-family:var(--mono);font-size:14px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.name{grid-template-columns:1fr}
+.ofs{display:grid;grid-template-columns:60px minmax(0,1fr) 74px;gap:6px 8px;align-items:center}
+.ofs .h{color:var(--muted);font-size:12px}
+.hl{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button.b{font:inherit;font-weight:500;border-radius:9px;border:1px solid var(--line);background:var(--panel-2);color:var(--ink);padding:7px 12px;cursor:pointer}
+button.b:hover{border-color:var(--gold)}
+button.b.danger:hover{border-color:var(--bad);color:var(--bad)}
+.msg{color:var(--muted);font-size:12.5px}
+.results{display:flex;flex-direction:column;gap:18px;min-width:0}
+
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.kpi .l{color:var(--muted);font-size:12.5px}
+.kpi .v{font-family:var(--display);font-weight:700;font-size:24px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;letter-spacing:-.01em}
+.kpi .s{color:var(--muted);font-size:12px}
+.neg{color:var(--bad)} .pos{color:var(--good)}
+
+.offers{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.offer{background:var(--panel-2);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;border-top:4px solid var(--line)}
+.offer.good{border-top-color:var(--good)} .offer.warn{border-top-color:var(--warn)} .offer.bad{border-top-color:var(--bad)}
+.offer .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dots{display:flex;gap:4px}
+.dots i{width:10px;height:18px;border-radius:3px 3px 5px 5px;background:var(--gold);display:block}
+.offer .pr{font-family:var(--display);font-weight:800;font-size:30px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:13.5px}
+.kv span:first-child{color:var(--muted)}
+.kv span:last-child{font-family:var(--mono)}
+.meter{position:relative;height:10px;border-radius:6px;background:linear-gradient(90deg,var(--good) 0 var(--lim),var(--bad) var(--lim) 100%);opacity:.9;margin-top:14px}
+.meter b{position:absolute;top:-6px;width:3px;height:22px;background:var(--ink);border-radius:2px;transform:translateX(-50%)}
+.meter b::before{content:"CPA";position:absolute;bottom:22px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:10px;font-weight:400;color:var(--ink)}
+.pill{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:600;white-space:nowrap;font-family:var(--mono);letter-spacing:.04em;text-transform:uppercase;border:1px solid currentColor}
+.pill.good{color:var(--good)} .pill.warn{color:var(--warn)} .pill.bad{color:var(--bad)}
+.note{color:var(--muted);font-size:13px;margin:0;max-width:75ch}
+
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:18px;align-items:start}
+.cyc{display:flex;gap:10px;align-items:flex-end;height:230px;padding-top:26px}
+.col{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;min-width:0}
+.col .tot{font-family:var(--mono);font-size:12px;white-space:nowrap}
+.col .stack{width:100%;max-width:74px;display:flex;flex-direction:column;border-radius:9px 9px 3px 3px;overflow:hidden;min-height:4px;transition:height .35s ease}
+.col .re{background:var(--gold)} .col .own{background:#7a6ce0}
+.col .lb{font-size:12px;color:var(--muted);text-align:center;line-height:1.25}
+.col .lb b{display:block;color:var(--ink);font-family:var(--mono);font-weight:400}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+
+/* Tirilla de caja */
+.ticket{background:var(--paper);color:var(--paper-ink);font-family:var(--mono);font-size:13.5px;padding:20px 18px 26px;border-radius:6px 6px 0 0;display:flex;flex-direction:column;gap:7px;
+  -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 10px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/16px 10px repeat-x;
+  mask:linear-gradient(#000 0 0) top/100% calc(100% - 10px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/16px 10px repeat-x}
+.ticket .th{text-align:center;letter-spacing:.2em;font-weight:500}
+.ticket .sub{text-align:center;color:var(--paper-muted);font-size:12px;overflow-wrap:anywhere}
+.ticket hr{border:0;border-top:1px dashed var(--paper-muted);width:100%;margin:4px 0}
+.tr{display:flex;align-items:baseline;gap:6px}
+.tr i{flex:1 1 auto;border-bottom:1px dotted var(--paper-muted);min-width:12px;transform:translateY(-3px)}
+.tr span:last-child{white-space:nowrap}
+.tr.tt{font-weight:500;font-size:16px}
+.tr.tt.neg span{color:#b3261e} .tr.tt.pos span{color:#12683f}
+
+.funnel{display:flex;flex-direction:column;gap:9px}
+.frow{display:grid;grid-template-columns:130px minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:14px}
+.frow .track{background:#120f22;border-radius:7px;height:24px;overflow:hidden}
+.frow .fill{height:100%;background:linear-gradient(90deg,#7a6ce0,#a99cff);border-radius:7px;transition:width .35s ease}
+.frow .fill.lost{background:var(--bad);opacity:.8}
+.frow .n{text-align:right;font-family:var(--mono)}
+
+.scroll{overflow-x:auto}
+table{border-collapse:separate;border-spacing:3px;width:100%;font-family:var(--mono);font-size:12px}
+th,td{padding:8px 3px;text-align:center;border-radius:7px;white-space:nowrap}
+th{color:var(--muted);font-weight:400;font-size:12px}
+td:first-child,th:first-child{text-align:left;white-space:nowrap}
+.sens td.c-good{background:rgba(61,220,151,.16);color:var(--good)}
+.sens td.c-warn{background:rgba(255,159,67,.16);color:var(--warn)}
+.sens td.c-bad{background:rgba(255,93,108,.16);color:var(--bad)}
+.sens td.now{box-shadow:0 0 0 2px var(--ink) inset;font-weight:500}
+.ni{display:none} .ni.on{display:flex}
+.capTag{color:var(--gold);font-family:var(--mono);font-size:12px}
+.hint.alerta{color:var(--warn)}
+.top .cur{flex-wrap:wrap}
+#sinCostos:not(:empty){margin:12px 0;padding:10px 14px;border:1px solid rgba(251,191,36,.55);border-radius:12px;background:rgba(251,191,36,.1);font-size:13.5px;line-height:1.5}
+#sinCostos b{color:#fbbf24}
+.tdia{display:inline-flex;flex-direction:column;justify-content:center;border:1px solid rgba(34,211,238,.45);border-radius:10px;padding:4px 12px;background:rgba(34,211,238,.08);line-height:1.3;white-space:nowrap;font-size:11.5px;color:var(--muted)}
+.tdia b{color:#fff;font-size:14px;font-weight:600}
+.tdia.usd{border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.09)}
+.tri{font-size:13px}
+.tri th,.tri td{text-align:right;white-space:nowrap;border-radius:0;border-bottom:1px solid var(--line)}
+.tri td:first-child,.tri th:first-child{text-align:left;white-space:normal}
+.tri tr.tot td{color:var(--gold);font-weight:500}
+.tri tr.sub td{color:var(--muted);font-style:italic}
+fieldset{min-width:0}
+.pbox{margin-top:10px;font-size:12px;line-height:1.45;max-width:100%;overflow-x:auto}
+.pbox table{width:100%;border-collapse:collapse;margin-top:6px;font-variant-numeric:tabular-nums}
+.pbox th,.pbox td{padding:4px 4px;white-space:nowrap;border-bottom:1px solid rgba(127,127,127,.25);text-align:right}
+.pbox th:first-child,.pbox td:first-child{text-align:left}
+.pbox .yo td{font-weight:700}
+.pbox .neg{color:var(--bad)} .pbox .pos{color:var(--good,inherit)}
+.mision{margin:0 0 14px;padding:12px 16px;border-radius:14px;border:1px solid rgba(255,200,80,.35);background:linear-gradient(90deg,rgba(255,190,60,.14),rgba(122,108,224,.12));font-size:14px;line-height:1.5}
+.mision b{color:var(--gold,#ffc94d)}
+.camino:empty{display:none}
+.camino{margin-top:12px;padding:12px 14px;border-radius:12px;border:1px solid rgba(60,200,120,.45);background:rgba(60,200,120,.10);font-size:14px;line-height:1.5}
+.camino b.t{display:block;color:#4fe08f;margin-bottom:4px;font-size:15px}
+.camino ul{margin:4px 0 0;padding-left:18px}.camino li{margin:3px 0}
+.camino button{margin-left:6px;padding:2px 10px;border-radius:8px;border:1px solid #4fe08f;background:transparent;color:#4fe08f;cursor:pointer;font:inherit;font-size:13px}
+.sensBig{margin:16px 0}
+.sensBig h2{font-size:22px}
+.sensBig table.sens{width:100%;border-collapse:separate;border-spacing:6px}
+.sensBig .sens th{font-size:15px;padding:8px 6px}
+.sensBig .sens td{font-size:18px;padding:14px 8px;text-align:center;border-radius:10px;transition:transform .12s}
+.sensBig .sens td:first-child{text-align:left;font-weight:600;white-space:nowrap}
+.sensBig .sens td[data-m]:hover{transform:scale(1.06);box-shadow:0 0 0 2px rgba(255,255,255,.5) inset}
+@media(max-width:600px){.sensBig .sens td{font-size:14px;padding:10px 4px}.sensBig h2{font-size:18px}}
+/* ===== FUTURISTA 3D (capa visual; no toca los cálculos) ===== */
+:root{--neon:#3df5ff;--neon2:#b26bff;--glass:rgba(26,23,48,.62);--glass2:rgba(36,32,65,.7)}
+body{background:#07061a;background-image:radial-gradient(900px 520px at 8% -8%,rgba(98,60,255,.45) 0%,transparent 60%),radial-gradient(700px 420px at 100% 0%,rgba(0,200,255,.22) 0%,transparent 55%),radial-gradient(800px 600px at 50% 110%,rgba(178,107,255,.25),transparent 60%);background-attachment:fixed}
+body::before{content:"";position:fixed;left:-50%;right:-50%;bottom:-12vh;height:62vh;background-image:linear-gradient(rgba(61,245,255,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(61,245,255,.16) 1px,transparent 1px);background-size:64px 64px;transform:perspective(520px) rotateX(64deg);transform-origin:50% 100%;-webkit-mask-image:linear-gradient(to top,#000 10%,transparent 85%);mask-image:linear-gradient(to top,#000 10%,transparent 85%);animation:gridMove 5s linear infinite;z-index:-1;pointer-events:none}
+@keyframes gridMove{to{background-position:0 64px,0 0}}
+body::after{content:"";position:fixed;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px);pointer-events:none;z-index:-1}
+.brand{font-family:"Orbitron",var(--display);font-weight:800;letter-spacing:.02em;background:linear-gradient(90deg,#fff,var(--neon) 55%,var(--neon2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand i{background:var(--neon);box-shadow:0 0 0 4px rgba(61,245,255,.18),0 0 18px var(--neon);animation:pulso 2.2s ease-in-out infinite}
+@keyframes pulso{50%{box-shadow:0 0 0 8px rgba(61,245,255,.05),0 0 28px var(--neon)}}
+.card,.kpi,.offer,.hero,.lcard,.chip{border:1px solid transparent!important;background:linear-gradient(var(--glass),var(--glass)) padding-box,linear-gradient(135deg,rgba(61,245,255,.55),rgba(56,50,92,.5) 38%,rgba(56,50,92,.5) 62%,rgba(178,107,255,.6)) border-box!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 10px 40px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.02) inset}
+.offer{background:linear-gradient(var(--glass2),var(--glass2)) padding-box,linear-gradient(135deg,rgba(61,245,255,.5),rgba(56,50,92,.5) 40%,rgba(178,107,255,.55)) border-box!important;border-top-width:4px!important}
+.offer.good{border-top-color:var(--good)!important;box-shadow:0 -6px 24px -10px var(--good),0 10px 40px rgba(0,0,0,.35)} .offer.warn{border-top-color:var(--warn)!important;box-shadow:0 -6px 24px -10px var(--warn),0 10px 40px rgba(0,0,0,.35)} .offer.bad{border-top-color:var(--bad)!important;box-shadow:0 -6px 24px -10px var(--bad),0 10px 40px rgba(0,0,0,.35)}
+.chip.on{box-shadow:0 0 0 1px var(--neon) inset,0 0 22px rgba(61,245,255,.35)!important}
+.chip:hover{transform:translateY(-2px)}
+.card h2,.lcard h2{color:#eef8ff;text-shadow:0 0 18px rgba(61,245,255,.25)}
+legend{color:var(--neon);text-shadow:0 0 10px rgba(61,245,255,.45)}
+input,select,textarea{background:rgba(8,7,24,.75);border-color:#3a3566;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--neon);box-shadow:0 0 0 3px rgba(61,245,255,.15),0 0 16px rgba(61,245,255,.25);outline:none}
+button.b{transition:transform .15s,box-shadow .2s,border-color .2s}
+button.b:hover,a.b:hover{border-color:var(--neon);box-shadow:0 0 16px rgba(61,245,255,.3);transform:translateY(-1px)}
+.b.neon{background:linear-gradient(135deg,#19e6ff,#8a5bff);color:#06051a;font-weight:700;border:0;box-shadow:0 6px 24px rgba(61,245,255,.35)}
+.b.neon:hover{box-shadow:0 8px 32px rgba(138,91,255,.55)}
+a.b{font:inherit;font-weight:500;border-radius:9px;border:1px solid var(--line);background:var(--panel-2);color:var(--ink);padding:7px 12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:transform .15s,box-shadow .2s,border-color .2s}
+/* Escenario 3D del producto */
+.hero{transform-style:preserve-3d;transition:transform .25s ease;will-change:transform}
+.stage{background:radial-gradient(220px 180px at 50% 40%,rgba(61,245,255,.35) 0%,rgba(98,60,255,.35) 45%,transparent 75%),linear-gradient(180deg,#120f2e,#0b0a20);perspective:700px;overflow:hidden}
+.stage::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(61,245,255,.1) 1px,transparent 1px),linear-gradient(90deg,rgba(61,245,255,.1) 1px,transparent 1px);background-size:26px 26px;transform:perspective(300px) rotateX(58deg) translateY(38%);transform-origin:50% 100%;-webkit-mask-image:linear-gradient(to top,#000,transparent 75%);mask-image:linear-gradient(to top,#000,transparent 75%)}
+.stage::after{bottom:40px;width:66%;height:26px;background:radial-gradient(closest-side,rgba(61,245,255,.75),rgba(178,107,255,.35) 55%,transparent);filter:blur(2px);animation:holo 3.2s ease-in-out infinite}
+@keyframes holo{50%{opacity:.55;transform:translateX(-50%) scaleX(.86)}}
+.holo{position:absolute;left:50%;bottom:30px;width:200px;height:52px;transform:translateX(-50%) rotateX(72deg);border-radius:50%;border:2px solid rgba(61,245,255,.7);box-shadow:0 0 22px rgba(61,245,255,.7),inset 0 0 22px rgba(178,107,255,.6);z-index:0;pointer-events:none}
+.holo::before{content:"";position:absolute;inset:-14px;border-radius:50%;border:1px dashed rgba(178,107,255,.75);animation:gira 9s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.stage img,.stage svg{animation:flota 4.5s ease-in-out infinite;transform-style:preserve-3d;filter:drop-shadow(0 22px 26px rgba(0,0,0,.55)) drop-shadow(0 0 18px rgba(61,245,255,.25))}
+@keyframes flota{0%,100%{transform:translateY(0) rotateY(-10deg)}50%{transform:translateY(-12px) rotateY(10deg)}}
+.big{font-family:"Orbitron",var(--display);letter-spacing:0;font-size:clamp(34px,5.2vw,64px)}
+.big.pos{color:#fff;text-shadow:0 0 24px rgba(61,245,255,.55),0 0 2px #fff;background:linear-gradient(180deg,#fff,var(--neon));-webkit-background-clip:text;background-clip:text;color:transparent}
+.big.neg{text-shadow:0 0 22px rgba(255,93,108,.5)}
+.gauge .gv{font-family:"Orbitron",var(--display);text-shadow:0 0 18px rgba(61,245,255,.45)}
+.stamp{box-shadow:0 0 18px -4px currentColor;text-shadow:0 0 10px currentColor}
+.kpi{transform-style:preserve-3d;transition:transform .2s ease,box-shadow .2s}
+.kpi .v{font-family:"Orbitron",var(--display);font-size:clamp(16px,1.45vw,20px);white-space:nowrap;letter-spacing:0;color:#fff;text-shadow:0 0 14px rgba(61,245,255,.35)}
+.kpi .v.neg{color:var(--bad)}
+.tilt3d{transition:transform .2s ease}
+.offer .pr{font-family:"Orbitron",var(--display);font-size:26px;letter-spacing:0}
+.dots i{background:linear-gradient(180deg,var(--neon),var(--neon2));box-shadow:0 0 8px rgba(61,245,255,.6)}
+/* Columnas 3D del ciclo de caja */
+.cyc{perspective:800px}
+.col .stack{position:relative;overflow:visible;transform:rotateX(8deg);box-shadow:8px -6px 0 -1px rgba(0,0,0,.35),0 0 18px rgba(61,245,255,.18)}
+.col .own{background:linear-gradient(90deg,#6a5ce0,#9b8cff)} .col .re{background:linear-gradient(90deg,#ffb627,#ffd77a)}
+.frow .fill{background:linear-gradient(90deg,#19e6ff,#8a5bff);box-shadow:0 0 14px rgba(61,245,255,.45)}
+.frow .track{background:rgba(8,7,24,.8)}
+.meter{box-shadow:0 0 12px rgba(61,245,255,.2)}
+/* Tabla de escenarios con brillo */
+.sensBig .sens td.c-good{background:linear-gradient(180deg,rgba(61,220,151,.26),rgba(61,220,151,.1));box-shadow:inset 0 0 0 1px rgba(61,220,151,.35)}
+.sensBig .sens td.c-warn{background:linear-gradient(180deg,rgba(255,159,67,.26),rgba(255,159,67,.1));box-shadow:inset 0 0 0 1px rgba(255,159,67,.35)}
+.sensBig .sens td.c-bad{background:linear-gradient(180deg,rgba(255,93,108,.26),rgba(255,93,108,.1));box-shadow:inset 0 0 0 1px rgba(255,93,108,.35)}
+.sensBig .sens td[data-m]{cursor:pointer}
+.sensBig .sens td[data-m]:hover{transform:translateY(-3px) scale(1.07);box-shadow:0 0 0 2px var(--neon) inset,0 10px 24px rgba(61,245,255,.3)}
+.sensBig .sens td.now{box-shadow:0 0 0 2px #fff inset,0 0 22px rgba(255,255,255,.35);animation:now 1.8s ease-in-out infinite}
+@keyframes now{50%{box-shadow:0 0 0 2px var(--neon) inset,0 0 30px rgba(61,245,255,.55)}}
+.mision{border:1px solid rgba(61,245,255,.35);background:linear-gradient(90deg,rgba(61,245,255,.1),rgba(178,107,255,.14));box-shadow:0 0 30px -10px rgba(61,245,255,.4)}
+/* Arranque rápido + IA */
+.launch{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
+.lcard{border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0;position:relative;overflow:hidden}
+.lcard::before{content:"";position:absolute;top:-60%;left:-30%;width:60%;height:220%;background:linear-gradient(90deg,transparent,rgba(61,245,255,.08),transparent);transform:rotate(18deg);animation:barrido 7s ease-in-out infinite;pointer-events:none}
+@keyframes barrido{0%,60%{left:-40%}100%{left:130%}}
+.lh{display:flex;gap:12px;align-items:flex-start}
+.lic{flex:0 0 auto;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,rgba(61,245,255,.25),rgba(178,107,255,.3));box-shadow:0 0 18px rgba(61,245,255,.3)}
+.lh h2{font-size:19px}
+.qgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.qgrid .w2{grid-column:span 2}.qgrid .w3{grid-column:span 3}.qgrid .w6{grid-column:1/-1}
+.qgrid label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);min-width:0}
+.qgrid input{text-align:left;font-family:var(--mono)}
+@media(max-width:560px){.qgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.qgrid .w2,.qgrid .w3{grid-column:span 1}.qgrid .wn{grid-column:1/-1}}
+textarea{font:inherit;font-family:var(--mono);font-size:12.5px;color:var(--ink);border:1px solid #3a3566;border-radius:10px;padding:9px;width:100%;resize:vertical;min-height:64px}
+.iaok{color:var(--good)} .iaerr{color:var(--bad)}
+@media (prefers-reduced-motion:reduce){body::before,.stage img,.stage svg,.holo::before,.stage::after,.lcard::before,.brand i,.sensBig .sens td.now{animation:none!important}.hero,.kpi,.tilt3d{transform:none!important}}
+.card[style*="transparent"]{background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+.sensBig .sens td[data-m]{color:#fff;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.sensBig .sens td.c-bad{animation:alerta 1.6s ease-in-out infinite}
+@keyframes alerta{50%{box-shadow:inset 0 0 0 2px rgba(255,93,108,.95),0 0 18px rgba(255,93,108,.55)}}
+@media (prefers-reduced-motion:reduce){.sensBig .sens td.c-bad{animation:none}}
+.veq{border:1px solid var(--line);border-radius:12px;background:var(--panel-2);padding:12px;display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.veg{display:flex;flex-direction:column;gap:5px;font-size:13px}
+.veg>span{color:var(--muted)}
+.veg button.b{font-size:13px;padding:6px 10px;background:#120f22}
+.kv span:last-child{white-space:nowrap}
+.kv.kt{border-top:1px solid var(--line);padding-top:8px}.kv.kt span{color:var(--ink);font-weight:600}
+.pnh{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.pnh label{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+.pnh select{width:auto}
+#resis th{white-space:normal}#resis td:first-child{white-space:nowrap}
+.pn{font-size:13px}.pn td{padding:10px 8px}.pn td:first-child{font-weight:500}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1 class="brand"><i></i>Calculadora de Rentabilidad Dropshipping</h1>
+    <div class="cur"><label for="pais">País</label><select id="pais" style="width:140px"><option value="CO">Colombia</option><option value="NI">Nicaragua</option><option value="GT">Guatemala</option><option value="HN">Honduras</option><option value="VE">Venezuela</option><option value="CR">Costa Rica</option><option value="EC">Ecuador</option><option value="PE">Perú</option><option value="RD">República Dominicana</option><option value="CL">Chile</option></select><label for="moneda">Ver en</label><select id="moneda" style="width:160px"></select><span class="tdia" id="tdia" role="status"></span><span class="tdia usd" id="ddia" role="status"></span><button type="button" class="b" id="crearTop">+ Crear producto</button></div>
+  </div>
+
+  <div class="mision"><b>💛 Hecha con amor para ayudar a transformar vidas en Latam.</b> Gratis, para que decida con números y no con corazonadas. Es una base, no la última palabra: cambie los costos y valores por los suyos y sepa si su producto da antes de pautar un solo peso.</div>
+
+  <section class="launch">
+    <div class="lcard" id="quick">
+      <div class="lh"><span class="lic">⚡</span><div><h2>Arranque rápido</h2><p class="note">Ponga el nombre, el costo y los precios y toque <b>Calcular ya</b>. Lo demás lo pone la calculadora con la base del país, y luego usted lo ajusta.</p></div></div>
+      <div class="qgrid">
+        <label class="w3 wn">Nombre<input id="qNombre" type="text" placeholder="Ej.: Colivida"></label>
+        <label class="w3 wn">País<select id="qPais"><option value="CO">Colombia (pesos)</option><option value="NI">Nicaragua (córdobas)</option><option value="GT">Guatemala (quetzales)</option><option value="HN">Honduras (lempiras)</option><option value="VE">Venezuela (bolívares)</option><option value="CR">Costa Rica (colones)</option><option value="EC">Ecuador (dólares)</option><option value="PE">Perú (soles)</option><option value="RD">República Dominicana (pesos)</option><option value="CL">Chile (pesos)</option></select></label>
+        <label class="w3">Costo por unidad<input id="qCosto" type="text" inputmode="decimal" placeholder="0"></label>
+        <label class="w3">Precio 1 unidad<input id="qP1" type="text" inputmode="decimal" placeholder="0"></label>
+        <label class="w3">Precio 2 unidades<input id="qP2" type="text" inputmode="decimal" placeholder="opcional"></label>
+        <label class="w3">Precio 3 unidades<input id="qP3" type="text" inputmode="decimal" placeholder="opcional"></label>
+      </div>
+      <div class="btns"><button type="button" class="b neon" id="qGo">Calcular ya ⚡</button></div>
+      <span class="hint" id="qHint">Escriba los valores en la moneda del país que escogió.</span>
+    </div>
+    <div class="lcard" id="iaBox">
+      <div class="lh"><span class="lic">🤖</span><div><h2>Hágalo con su IA</h2><p class="note">1) Copie las instrucciones. 2) Péguelas en Claude, ChatGPT, Grok o Gemini junto con sus datos o capturas (Meta, su plataforma, su proveedor). 3) Pegue aquí lo que le responda y la calculadora se llena sola.</p></div></div>
+      <div class="btns"><button type="button" class="b neon" id="iaCopy">📋 Copiar instrucciones</button><a class="b iaGo" data-u="https://claude.ai/new?q=" href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a><a class="b iaGo" data-u="https://chatgpt.com/?q=" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a><a class="b iaGo" data-u="https://grok.com/?q=" href="https://grok.com/" target="_blank" rel="noopener">Grok</a><a class="b iaGo" data-u="" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a></div>
+      <div class="btns"><button type="button" class="b neon" id="iaAll">📦 Copiar TODOS mis productos para mi bot</button></div>
+      <textarea id="iaIn" rows="3" placeholder="Pegue aquí la respuesta de la IA (el bloque que empieza con { y termina con })"></textarea>
+      <div class="btns"><button type="button" class="b neon" id="iaNew">Crear producto con esto</button><button type="button" class="b" id="iaUpd">Actualizar el producto abierto</button></div>
+      <span class="hint" id="iaMsg">Los botones de cada IA copian las instrucciones y abren la página; si no aparecen escritas, péguelas (Ctrl+V).</span>
+    </div>
+  </section>
+  <div class="rail" id="rail" aria-label="Productos guardados"></div>
+
+  <section class="hero">
+    <div class="stage">
+      <div class="holo"></div><div id="stageImg" style="display:contents"></div>
+      <label class="foto"><input id="foto" type="file" accept="image/*"><span id="fotoTxt">Subir foto del producto</span></label>
+    </div>
+    <div class="main">
+      <span class="eyebrow" id="hEyebrow">Utilidad proyectada del mes</span>
+      <h2 class="pname" id="hName"></h2>
+      <div class="big" id="hBig"></div>
+      <div class="stamp" id="stamp"></div>
+      <p class="lead" id="hLead"></p>
+      <div id="sinCostos"></div><div class="camino" id="camino"></div>
+    </div>
+    <div class="gauge">
+      <span class="eyebrow">Margen neto</span>
+      <div id="gauge" style="width:100%;display:grid;place-items:center"></div>
+      <div class="gv" id="gVal"></div>
+      <small>Rojo: menos de 10%. Naranja: de 10% a 20%. Verde: 20% o más.</small>
+    </div>
+  </section>
+
+  <section class="card sensBig">
+    <h2>🎯 Pruebe sus escenarios: margen neto según CPA y devolución</h2>
+    <p class="note" style="margin-top:0">Filas: lo que le cuesta cada pedido en Meta (CPA). Columnas: % de devolución. <b>Toque cualquier celda</b> y toda la calculadora se recalcula con ese CPA y esa devolución. La celda con borde es el escenario que está viendo. Verde: 20% o más · Naranja: 10% a 20% · Rojo: menos de 10%.</p>
+    <div class="scroll"><table class="sens" id="sens"></table></div>
+  </section>
+
+  <div class="grid">
+    <form class="card inputs" id="form" autocomplete="off">
+      <fieldset>
+        <legend>Producto</legend>
+        <div class="f name"><input id="nombre" type="text" aria-label="Nombre del producto" placeholder="Nombre del producto"></div>
+        <div class="f"><label for="cap">Escribo los valores en<small>Cambia la moneda de toda la calculadora</small></label><select id="cap"></select></div>
+        <div class="f"><label for="costo">Costo por unidad <span class="capTag"></span><small>Lo que le paga al proveedor por 1 unidad, con impuestos incluidos</small></label><input id="costo" type="text" inputmode="decimal" data-num="1" min="0" step="any"></div>
+      </fieldset>
+      <fieldset class="ni" id="niBox">
+        <legend id="niLeg">Nicaragua</legend>
+        <div class="f" id="costoNioRow"><label for="costoNio"><span id="niCostoL">Costo en córdobas</span><small>Lo pasa solo a dólares en el costo por unidad</small></label><input id="costoNio" type="text" inputmode="decimal" data-num="1" min="0" step="any"></div>
+        <div class="f"><label for="tasaNio"><span id="niTasaL">Tasa BCN</span><small id="niTasaS">Córdobas por dólar</small></label><input id="tasaNio" type="text" inputmode="decimal" data-num="1" min="0" step="any"></div>
+        <div class="f"><label for="trm">TRM del día<small id="trmS">Pesos colombianos por dólar</small></label><input id="trm" type="text" inputmode="decimal" data-num="1" min="0" step="any"></div>
+        <div class="f"><label for="dcost">Dólar para costear<small>En Venezuela, $ 2.600. Cada dólar que recibe se cuenta a este valor y no al de hoy, para no probar en pérdida</small></label><input id="dcost" type="text" inputmode="decimal" data-num="1" min="0" step="any"></div>
+        <div class="f"><label for="cpaCop">CPA en pesos (opcional)<small>Si Meta le cobra en pesos, escríbalo aquí y se pasa solo al CPA de la pauta con la TRM del día</small></label><input id="cpaCop" type="text" inputmode="decimal" data-num="1" min="0" step="any"></div>
+        <div class="hint" id="niConv" style="font-size:13px;line-height:1.5"></div>
+        <div class="veq" id="veBox">
+          <b>Ajustes rápidos de Venezuela</b>
+          <div class="veg"><span>Todo de una vez</span><div class="btns"><button type="button" class="b" data-ve="hoja">Valores Dropanas</button><button type="button" class="b" data-ve="tasas">Tasa BCV de hoy</button></div></div>
+          <div class="veg"><span>Efectividad de entrega</span><div class="btns"><button type="button" class="b" data-set="dev:25">Normal 75%</button><button type="button" class="b" data-set="dev:10">Con bot 90%</button></div></div>
+          <div class="veg"><span>Retiro de la plata</span><div class="btns"><button type="button" class="b" data-set="retiro:3">En dólares 3%</button><button type="button" class="b" data-set="retiro:2">En bolívares 2%</button></div></div>
+          <div class="veg"><span>Preparación del pedido (va en Otros costos)</span><div class="btns"><button type="button" class="b" data-set="otros:0">No uso</button><button type="button" class="b" data-set="otros:1">US$ 1</button><button type="button" class="b" data-set="otros:1.75">Empaque especial US$ 1,75</button></div></div>
+          <span class="hint">"Valores Dropanas" pone flete US$ 6 de ida (el retorno no se cobra), cancelación 20%, devolución 25%, sin comisión de recaudo ni plataforma, retiro 3% y dólar a $ 2.600. Para volver a los anteriores toque "Cargar costos de Venezuela".</span>
+        </div>
+      </fieldset>
+      <fieldset id="presetBox">
+        <legend>Costos por país</legend>
+        <div class="f"><label for="presetPais">País de los costos<small>Escoja el país para cargar o guardar sus costos de logística</small></label><select id="presetPais"><option value="CO">Colombia</option><option value="NI">Nicaragua</option><option value="GT">Guatemala</option><option value="HN">Honduras</option><option value="VE">Venezuela</option><option value="CR">Costa Rica</option><option value="EC">Ecuador</option><option value="PE">Perú</option><option value="RD">República Dominicana</option><option value="CL">Chile</option></select></div>
+        <div class="btns"><button type="button" class="b" id="presetNi">Cargar costos de Nicaragua</button> <button type="button" class="b" id="presetSave">Guardar estos costos como los de Nicaragua</button></div>
+        <span class="hint" id="niHint"></span>
+      </fieldset>
+      <fieldset>
+        <legend>Ofertas por cantidad</legend>
+        <div class="ofs">
+          <span class="h">Unidades</span><span class="h">Precio de venta <span class="capTag"></span></span><span class="h">% pedidos</span>
+          <input id="u1" type="text" inputmode="decimal" data-num="1" min="1" step="1" aria-label="Oferta 1: unidades"><input id="p1" type="text" inputmode="decimal" data-num="1" min="0" step="any" aria-label="Oferta 1: precio"><input id="m1" type="text" inputmode="decimal" data-num="1" min="0" max="100" step="any" aria-label="Oferta 1: porcentaje de pedidos">
+          <input id="u2" type="text" inputmode="decimal" data-num="1" min="1" step="1" aria-label="Oferta 2: unidades"><input id="p2" type="text" inputmode="decimal" data-num="1" min="0" step="any" aria-label="Oferta 2: precio"><input id="m2" type="text" inputmode="decimal" data-num="1" min="0" max="100" step="any" aria-label="Oferta 2: porcentaje de pedidos">
+          <input id="u3" type="text" inputmode="decimal" data-num="1" min="1" step="1" aria-label="Oferta 3: unidades"><input id="p3" type="text" inputmode="decimal" data-num="1" min="0" step="any" aria-label="Oferta 3: precio"><input id="m3" type="text" inputmode="decimal" data-num="1" min="0" max="100" step="any" aria-label="Oferta 3: porcentaje de pedidos">
+        </div>
+        <span class="hint" id="mixHint"></span>
+      </fieldset>
+      <fieldset>
+        <legend>Pauta del mes</legend>
+        <div class="hl">
+          <div class="f"><label for="pmon">Moneda de la pauta<small>En qué moneda escribe inversión y CPA</small></label><select id="pmon"></select></div>
+          <div class="f"><label for="inversion">Inversión inicial en pauta <span class="pTag"></span><small>Plata propia para el mes</small></label><input id="inversion" type="text" inputmode="decimal" data-num="1" min="0" step="any"></div>
+          <div class="f"><label for="cpa">CPA proyectado <span class="pTag"></span><small id="cpaSmall">Lo calcula la calculadora con el margen que busca. Puede cambiarlo para probar otros escenarios.</small></label><input id="cpa" type="text" inputmode="decimal" data-num="1" min="0" step="any"></div>
+          <div class="f"><label for="pedidos">Pedidos que genera<small>Inversión ÷ CPA (lo calcula solo)</small></label><input id="pedidos" type="text" inputmode="decimal" data-num="1" readonly tabindex="-1"></div>
+          <div class="f"><label for="ciclo">Días del ciclo de caja<small>Lo que se demora la plataforma en pagarle el recaudo</small></label><input id="ciclo" type="text" inputmode="decimal" data-num="1" min="1" max="30" step="1"></div>
+          <div class="f"><label for="reinv">% de utilidad que reinvierte<small id="reinvS">Sugerido: 20% mientras prueba</small></label><input id="reinv" type="text" inputmode="decimal" data-num="1" min="0" max="100" step="any"></div>
+        </div>
+        <span class="hint" id="cpaHint"></span>
+        <div id="pautaBox" class="pbox"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Logística</legend>
+        <div class="f"><label for="flete">Flete de envío<small>Por pedido entregado</small></label><input id="flete" type="text" inputmode="decimal" data-num="1" min="0" step="any"></div>
+        <div class="f"><label for="fx">Flete extra por unidad adicional<small>Lo que sube el flete cuando el pedido lleva 2 o 3 unidades</small></label><input id="fx" type="text" inputmode="decimal" data-num="1" min="0" step="any"></div>
+        <div class="f"><label for="fleteDev">Flete por devolución<small>Por cada pedido devuelto</small></label><input id="fleteDev" type="text" inputmode="decimal" data-num="1" min="0" step="any"></div>
+        <div class="f"><label for="xDev">Cargo extra por devolución<small>Lo que le cobren además del flete por cada devuelto. Déjelo en 0 si el retorno no se cobra</small></label><input id="xDev" type="text" inputmode="decimal" data-num="1" min="0" step="any"></div>
+        <div class="f"><label for="cancel">% Cancelación<small>Pedidos que se cancelan antes de despachar (sugerido 5%). No pagan flete, pero la pauta ya se gastó</small></label><input id="cancel" type="text" inputmode="decimal" data-num="1" min="0" max="100" step="any"></div>
+        <div class="f"><label for="efec">% Efectividad de entrega<small>De los despachados, cuántos se entregan. Es lo contrario de la devolución: cambie cualquiera de las dos</small></label><input id="efec" type="text" inputmode="decimal" data-num="1" min="0" max="100" step="any"></div>
+        <div class="f"><label for="dev">% Devolución<small>De los paquetes despachados (ej.: de 10, se devuelven 4 = 40%). Solo se paga el flete de ida</small></label><input id="dev" type="text" inputmode="decimal" data-num="1" min="0" max="100" step="any"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Otros costos</legend>
+        <div class="f"><label for="comPct">% Comisión de recaudo<small>Sobre lo entregado</small></label><input id="comPct" type="text" inputmode="decimal" data-num="1" min="0" step="any"></div>
+        <div class="f"><label for="plat">% Comisión de plataforma<small>Sobre el ticket entregado</small></label><input id="plat" type="text" inputmode="decimal" data-num="1" min="0" step="any"></div>
+        <div class="f"><label for="retiro">% Retiro de la plata<small>Binance u otro, sobre lo que llega a la wallet</small></label><input id="retiro" type="text" inputmode="decimal" data-num="1" min="0" step="any"></div>
+        <div class="f"><label for="retFijo">Cobro fijo por cada retiro<small>Lo que cobra el banco o Binance cada vez que saca la plata (no por pedido)</small></label><input id="retFijo" type="text" inputmode="decimal" data-num="1" min="0" step="any"></div>
+        <div class="f"><label for="retMes">Retiros al mes<small>Cuántas veces saca la plata en el mes</small></label><input id="retMes" type="text" inputmode="decimal" data-num="1" min="0" step="any"></div>
+        <div class="f"><label for="otros">Otros costos por pedido<small>Empaque, obsequio, confirmación</small></label><input id="otros" type="text" inputmode="decimal" data-num="1" min="0" step="any"></div>
+        <div class="f"><label for="fmon">Moneda de los costos fijos<small>Base de ejemplo: 500.000 pesos al mes, convertidos a la moneda del país</small></label><select id="fmon"></select></div>
+        <div class="f"><label for="fijos">Costos fijos del mes <span class="fTag"></span><small>Lo que cuesta mantener la operación aunque no venda: apps (tienda, formulario, confirmación), nómina, herramientas, internet</small></label><input id="fijos" type="text" inputmode="decimal" data-num="1" min="0" step="any"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Precio sugerido</legend>
+        <div class="f"><label for="margenObj">Margen neto que busca (%)</label><input id="margenObj" type="text" inputmode="decimal" data-num="1" min="0" max="80" step="any"></div>
+        <div class="f"><label for="prob">Qué resuelve</label><select id="prob"><option value="1.15">Dolor o necesidad urgente</option><option value="1">Mejora que la persona desea</option><option value="0.85">Gusto o antojo</option></select></div>
+        <div class="f"><label for="cal">Calidad percibida</label><select id="cal"><option value="0.9">Básica</option><option value="1">Buena</option><option value="1.15">Premium</option></select></div>
+        <div class="f"><label for="ticketMax">Ticket cómodo contra entrega<small>Lo que su cliente paga en efectivo sin pensarlo mucho</small></label><input id="ticketMax" type="text" inputmode="decimal" data-num="1" min="0" step="any"></div>
+      </fieldset>
+      <div class="btns">
+        <button type="button" class="b" id="crear">+ Crear producto</button>
+        <button type="button" class="b" id="duplicar">Duplicar producto</button>
+        <button type="button" class="b danger" id="eliminar">Eliminar producto</button>
+      </div>
+      <div class="msg" id="msg" role="status">Los cambios se guardan solos en este navegador.</div>
+    </form>
+
+    <div class="results">
+      <section class="card ni" id="niCard"><h2 id="niTitle">Nicaragua en 3 monedas</h2><div class="scroll"><table class="tri" id="tri"></table></div><p class="note" id="triNote"></p>
+        <h2>¿Aguanta si el dólar baja?</h2><div class="scroll"><table class="tri" id="resis"></table></div><p class="note" id="resisNote"></p></section>
+      <div class="kpis">
+        <div class="kpi"><div class="l">Ganancia por pedido entregado</div><div class="v" id="kUnit"></div><div class="s" id="kUnitS"></div></div>
+        <div class="kpi"><div class="l">CPA máximo sin perder</div><div class="v" id="kCpaMax"></div><div class="s" id="kCpaMaxS"></div></div>
+        <div class="kpi"><div class="l">ROAS mínimo</div><div class="v" id="kRoas"></div><div class="s" id="kRoasS"></div></div>
+        <div class="kpi"><div class="l">Pauta total del mes</div><div class="v" id="kPauta"></div><div class="s" id="kPautaS"></div></div>
+        <div class="kpi"><div class="l">Retorno sobre la inversión inicial</div><div class="v" id="kRoi"></div><div class="s" id="kRoiS"></div></div>
+      </div>
+
+      <section class="card">
+        <h2>Rentabilidad por oferta</h2>
+        <div class="offers" id="offers"></div>
+        <p class="note">El costo real por entregado suma producto, fletes, devoluciones, otros costos y la pauta de los pedidos que no se entregaron; no incluye comisiones, retiro ni colchón, que van en su propio renglón. La barra muestra hasta qué CPA aguanta cada oferta (zona verde) y dónde está su CPA actual. El CPA es el mismo para todas, porque el pedido cuesta lo mismo en pauta sin importar cuántas unidades lleve.</p>
+      </section>
+
+      <section class="card">
+        <h2>Precio sugerido de venta</h2>
+        <div class="offers" id="sug"></div>
+        <p class="note" id="sugNote"></p>
+      </section>
+
+      <section class="card">
+        <div class="pnh"><h2>Precio necesario según efectividad y CPA</h2><label for="pnOf">Oferta <select id="pnOf"></select></label></div>
+        <p class="note" id="pnNote"></p>
+        <div class="scroll"><table class="sens pn" id="pn"></table></div>
+      </section>
+
+      <div class="two">
+        <section class="card">
+          <h2>Pauta por ciclo de caja</h2>
+          <div class="cyc" id="cyc"></div>
+          <div class="legend"><span><i style="background:#7a6ce0"></i>Pauta propia</span><span><i style="background:var(--gold)"></i>Utilidad reinvertida</span></div>
+          <p class="note">Supone que el CPA se mantiene al subir el presupuesto y que el recaudo de cada ciclo entra completo antes del siguiente.</p>
+        </section>
+        <section class="card" style="background:transparent;border:0;padding:0">
+          <div class="ticket" id="ticket"></div>
+        </section>
+      </div>
+
+      <div class="two">
+        <section class="card">
+          <h2>Embudo de pedidos del mes</h2>
+          <div class="funnel" id="funnel"></div>
+          <p class="note">Cada pedido entregado carga con la pauta y los fletes de los cancelados y devueltos.</p>
+        </section>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+var TASAS={txt:"Vigente el 28 de diciembre de 2026",vivo:false};
+var TRM0=3386.60; /* TRM vigente del 25 al 28 de diciembre de 2026 */
+/*CALC*/
+function ciclos(inv,dias,reinvPct,roiVar){
+  var out=[], resto=30, prev=0, tot=0;
+  dias=Math.min(30,Math.max(1,dias||30));
+  while(resto>0.0001){
+    var d=Math.min(dias,resto), baseC=inv*d/30, extra=prev, gasto=baseC+extra, util=gasto*roiVar;
+    out.push({dias:d,base:baseC,extra:extra,gasto:gasto,util:util});
+    prev=util>0?util*reinvPct/100:0; tot+=gasto; resto-=d;
+  }
+  return {lista:out,total:tot};
+}
+function colchon(i){
+  /* Parte de cada dólar que no se cuenta, por costear con un dólar más bajo que el de hoy. En Colombia no aplica: se cobra en pesos. */
+  var t=i.trm||TRM0; return i.pais&&i.pais!=="CO"&&i.dcost>0?1-Math.min(1,i.dcost/t):0;
+}
+function calc(i){
+  var c=i.cancel/100, d=i.dev/100*(1-c), e=Math.max(0,1-c-d), cp=i.comPct/100, pl=(i.plat||0)/100, rt=(i.retiro||0)/100, h=colchon(i);
+  var ofs=i.ofertas.filter(function(o){return o.precio>0&&o.unid>=1;});
+  var S=ofs.reduce(function(a,o){return a+(o.mix>0?o.mix:0);},0), A=0, ticket=0, sup=ofs.length>0&&S<=0;
+  var filas=ofs.map(function(o){
+    var w=sup?1/ofs.length:(o.mix>0?o.mix/S:0), costo=i.costo*o.unid, fl=i.flete+(o.unid-1)*(i.fx||0);
+    var wal=e*(o.precio*(1-cp-pl)-costo-fl-i.otros)-d*(i.fleteDev+(i.xDev||0)), ret=Math.max(0,wal)*rt, cl=Math.max(0,wal-ret)*h, antes=wal-ret-cl;
+    A+=w*antes; ticket+=w*o.precio;
+    return {unid:o.unid,precio:o.precio,costo:costo,flete:fl,w:w,antes:antes,ret:ret,cl:cl,mix:o.mix};
+  });
+  var roiVar=i.cpa>0&&filas.length?(A-i.cpa)/i.cpa:0;
+  var cic=ciclos(i.inversion,i.ciclo,i.reinv||0,roiVar);
+  var pauta=i.cpa>0?cic.total:0, P=i.cpa>0?pauta/i.cpa:0;
+  var t={ingresos:0,cProd:0,fIda:0,fDev:0,com:0,otros:0,plat:0,ret:0,cl:0};
+  filas.forEach(function(f){
+    var Pk=P*f.w, neto=f.antes-i.cpa;
+    t.ingresos+=Pk*e*f.precio; t.cProd+=Pk*e*f.costo; t.fIda+=Pk*e*f.flete; t.fDev+=Pk*d*(i.fleteDev+(i.xDev||0));
+    t.com+=Pk*e*f.precio*cp; t.otros+=Pk*e*i.otros; t.plat+=Pk*e*f.precio*pl; t.ret+=Pk*f.ret; t.cl+=Pk*f.cl;
+    f.pedidos=Pk; f.ent=Pk*e; f.unit=e>0?neto/e:NaN; f.margen=e>0&&f.precio>0?neto/(e*f.precio):NaN; f.cpaMax=f.antes; f.util=Pk*neto;
+  });
+  var rf=(i.retFijo||0)*(i.retMes||0), util=P*A-pauta-i.fijos-rf, ent=P*e;
+  var cpaMax=P>0?(P*A-i.fijos-rf)/P:NaN;
+  return {filas:filas,mixSum:S,sup:sup,A:A,e:e,P:P,desp:P*(1-c),ent:ent,devu:P*d,canc:P*c,ticket:ticket,ciclos:cic.lista,
+    ingresos:t.ingresos,cProd:t.cProd,pauta:pauta,fIda:t.fIda,fDev:t.fDev,com:t.com,otros:t.otros,plat:t.plat,ret:t.ret+rf,colch:t.cl,h:h,fijos:i.fijos,
+    util:util, margen:t.ingresos>0?util/t.ingresos:NaN, unit:ent>0?util/ent:NaN,
+    cpaMax:cpaMax, roasMin:cpaMax>0?ticket/cpaMax:NaN, roasAct:i.cpa>0?ticket/i.cpa:NaN,
+    roiPropio:i.inversion>0?util/i.inversion:NaN};
+}
+function precioPara(i,unid,m){
+  /* Precio que deja un margen neto m por pedido entregado, con el CPA actual. */
+  var c=i.cancel/100,d=i.dev/100*(1-c),e=Math.max(0,1-c-d),cp=i.comPct/100+(i.plat||0)/100,k=(1-(i.retiro||0)/100)*(1-colchon(i)),den=e*(1-cp)-e*m/k;
+  return den>0?(e*(i.costo*unid+i.flete+(unid-1)*(i.fx||0)+i.otros)+d*(i.fleteDev+(i.xDev||0))+i.cpa/k)/den:NaN;
+}
+/*END*/
+
+function base(id,nombre,costo,ofertas,cpa){
+  return {id:id,nombre:nombre,costo:costo,ofertas:ofertas,cpa:cpa,inversion:5000000,ciclo:8,reinv:100,flete:20000,fleteDev:15550,cancel:15,dev:25,comPct:4,otros:0,fijos:0,margenObj:25,prob:1,cal:1,ticketMax:120000};
+}
+function tres(){return [{unid:1,precio:0,mix:0},{unid:2,precio:0,mix:0},{unid:3,precio:0,mix:0}];}
+function una(p){return [{unid:1,precio:p,mix:100},{unid:2,precio:0,mix:0},{unid:3,precio:0,mix:0}];}
+var ZIMG="";
+var KEY="calc-publica-v2", OLDKEY="calc-rentabilidad-v4";
+var D=[];
+var DOLD=[];
+var RIT=[];
+function defaults(){var q=base("colivida","COLIVIDA · ejemplo Nicaragua",300,[{unid:1,precio:900,mix:0},{unid:2,precio:1350,mix:0},{unid:3,precio:1800,mix:0}],0);
+  q.img="data:image/webp;base64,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LnYyAAAAABhjMnNoSX3x0w3Z/9WybXeCorz0vwAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggmac7Qz1W9Q57mTUtSltfxLl1IlkVuBP3gZIYUZraplikZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaEMqd5Mki0hbRu2rUnUxCjIAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIBrGcSANBdo3XPRFVBlblKT+ysP9dJOvIRsh2vYIsdqcZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GUS8Zmxlbmd0aBkWhwAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmIwMDBhM2NlLTRiZDctNDk5Mi04MGYwLTZiNWNlNjhmNWRmZC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjI4YTM4YTFhLTUxZmUtNDlkYS05YjY0LTY5ZjFiMDdiYWFlOHJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCCZpztDPVb1DnuZNS1KW1/EuXUiWRW4E/eBkhhRmtqmWKJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggXPSWEMD1YmbQnXUgTJOBVWJwUML17lmYX0+Dl967KtyiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggLu9pZQfVQtIUtA3fX47f0G+PEbjBqtXf5fn+dFLiWqd0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQAyeHdx/AoPQ1sCSsTXUPDzSIaascwo5Qi9HbJUgQtquFUjjZitVHNxdXrceorfZ8+svAR8OGn3XHUOzNp9vCyIA";q.pais="NI";q.cap="NIO";q.tasaNio=36.6243;q.trm=3476.11;q.costoNio=0;
+  q.flete=167.01;q.fleteDev=167.01;q.fx=0;q.cancel=5;q.dev=40;q.comPct=4;q.plat=1;q.retiro=3;q.otros=0;
+  q.pmon="NIO";q.inversion=10536;q.fmon="NIO";q.fijos=5268;q.ciclo=8;q.reinv=20;q.margenObj=20;q.ticketMax=1465;
+  return [q];}
+function duoHid(){return null;}
+function niProd(){var q=base("n1","Producto Nicaragua · ticket US$35",Math.round(310/36.6243*10000)/10000,una(35),5.8);q.pais="NI";q.costoNio=310;q.tasaNio=36.6243;q.trm=TRM0;q.flete=4.56;q.fx=0;q.fleteDev=4.56;q.cancel=0;q.dev=40;q.comPct=4;q.plat=1;q.retiro=3;q.otros=0;q.fijos=0;q.inversion=300;q.reinv=0;q.margenObj=20;q.ticketMax=40;return q;}
+function migrar(s){
+  /* v6: precios del catálogo 2026 y rituales. Solo toca lo que el usuario no cambió. */
+  if(s.v>=6)return s;
+  var def=defaults(), ids={};
+  s.items.forEach(function(it){ids[it.id]=it;});
+  D.forEach(function(x,k){var it=ids["d"+(k+1)];
+    if(it&&it.ofertas&&it.ofertas[0]&&it.ofertas[0].precio===DOLD[k]&&x[2]!==DOLD[k]){
+      if(it.cpa===Math.round(DOLD[k]*0.2))it.cpa=Math.round(x[2]*0.2);
+      it.ofertas[0].precio=x[2];}});
+  def.forEach(function(it){if(/^(r|g)\d/.test(it.id)&&!ids[it.id])s.items.push(it);});
+  s.v=6; return s;}
+function migrar9(s){
+  /* v9: producto de ejemplo para Nicaragua (3 monedas, plataforma y retiro). */
+  if(s.v>=9)return s;
+  if(!s.items.some(function(it){return it.id==="n1";}))s.items.push(niProd());
+  s.activo="n1"; s.moneda="USD"; s.v=9; return s;}
+function migrar8(s){
+  /* v8: Dúo Hidratación con costo $51.649 por combo y flete extra por unidad adicional. */
+  if(s.v>=8)return s;
+  if(!s.items.some(function(it){return it.id==="dh";}))s.items.unshift(duoHid());
+  s.activo="dh"; s.v=8; return s;}
+function migrar7(s){
+  /* v7: comisión de recaudo 4%, flete por ticket y Hilore como costo fijo en rituales y sérum con obsequio. */
+  if(s.v>=7)return s;
+  var F={g1:22000,g2:23000};
+  s.items.forEach(function(it){
+    if(!it.comPct)it.comPct=4;
+    if(/^(r|g)\d/.test(it.id)){
+      if(it.flete===20000)it.flete=F[it.id]||23000;
+      if(!it.fijos)it.fijos=96000;}
+  });
+  s.v=7; return s;}
+var NUM=["costo","inversion","cpa","ciclo","reinv","flete","fx","fleteDev","cancel","dev","comPct","plat","retiro","otros","fijos","retFijo","retMes","dcost","xDev"];
+var state={moneda:"NIO",items:defaults(),activo:null,v:9,b10:1};
+state.activo=state.items[0].id;
+try{var s=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem(OLDKEY));if(s&&s.items&&s.items.length&&s.items[0].ofertas){state={moneda:s.moneda||"COP",items:s.items,activo:s.activo,v:9,presets:s.presets||{},b10:s.b10,b11:s.b11};}}catch(e){}
+function base10(st){if(st.b10)return;st.items.forEach(function(it){var z=PAISES[it.pais],cap=capOf(it),t=cap==="USD"?1:cap==="COP"?1/(it.trm||TRM0)*0+(it.trm||TRM0):(z&&z.cod===cap?(it.tasaNio||z.tasa):(function(){for(var k in PAISES)if(PAISES[k].cod===cap)return PAISES[k].tasa;return 1;})());
+  var desdeCOP=function(v){return cap==="COP"?v:Math.round(v/(it.trm||TRM0)*(cap==="USD"?1:t)*100)/100;};
+  if(!(it.reinv>0))it.reinv=20; if(!(it.cancel>0))it.cancel=5; if(!(it.fijos>0)){it.fijos=desdeCOP(500000);it.fmon=cap;}});st.b10=1;}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));return true;}catch(e){return false;}}
+function $(id){return document.getElementById(id);}
+function parseNum(t,id){t=String(t==null?"":t).replace(/[^0-9.,\-]/g,"");if(!t)return NaN;
+  if(t.indexOf(",")>=0)t=t.replace(/\./g,"").replace(",",".");
+  else if(id==="tasaNio"&&/^\d{1,3}(\.\d{3})+$/.test(t)){/* "1.000" puede ser mil o uno: vale el que se parezca a la tasa conocida del país */
+    var zt=(PAISES[$("pais").value]||{}).tasa||0,mil=+t.replace(/\./g,"");if(zt&&Math.abs(Math.log(mil/zt))<Math.abs(Math.log(parseFloat(t)/zt)))t=String(mil);}
+  else if(id!=="tasaNio"&&/^\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,"");
+  return parseFloat(t);}
+function val(id){var v=parseNum($(id).value,id);return isFinite(v)&&v>=0?v:0;}
+var MONEY_CAP=["xDev","costo","flete","fx","fleteDev","otros","retFijo","ticketMax","p1","p2","p3"],MONEY_P=["inversion","cpa"],PCT=["cancel","dev","comPct","plat","retiro","reinv","margenObj","efec","m1","m2","m3"];
+function decOf(id){if(MONEY_CAP.indexOf(id)>=0)return (MON[$("cap").value]||MON.COP).dec;if(MONEY_P.indexOf(id)>=0)return (MON[$("pmon").value]||MON.COP).dec;if(id==="fijos")return (MON[$("fmon").value]||MON.COP).dec;
+  if(PCT.indexOf(id)>=0)return -2;if(id==="tasaNio")return -4;if(id==="trm"||id==="costoNio")return 2;return 0;}
+function fmtNum(v,id){if(!isFinite(v))return "";var d=decOf(id),mn=d<0?0:d,mx=d<0?-d:(id==="costo"&&d>0?4:d);return v.toLocaleString("es-CO",{minimumFractionDigits:mn,maximumFractionDigits:mx});}
+(function(){var D=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value");
+  Array.prototype.forEach.call(document.querySelectorAll("input[data-num]"),function(el){
+    Object.defineProperty(el,"value",{get:function(){return D.get.call(el);},set:function(v){D.set.call(el,typeof v==="number"?fmtNum(v,el.id):v);},configurable:true});
+    el.addEventListener("blur",function(){var raw=D.get.call(el);if(raw==="")return;var v=parseNum(raw,el.id);if(isFinite(v))D.set.call(el,fmtNum(v,el.id));});
+  });})();
+function formatInputs(){Array.prototype.forEach.call(document.querySelectorAll("input[data-num]"),function(el){if(el===document.activeElement||el.value==="")return;var v=parseNum(el.value,el.id);if(isFinite(v))el.value=fmtNum(v,el.id);});}
+var MON={COP:{sim:"$",dec:0,nom:"Pesos (COP)"},USD:{sim:"US$",dec:2,nom:"Dólares (USD)"},NIO:{sim:"C$",dec:2,nom:"Córdobas (NIO)"},GTQ:{sim:"Q",dec:2,nom:"Quetzales (GTQ)"},HNL:{sim:"L",dec:2,nom:"Lempiras (HNL)"},VES:{sim:"Bs",dec:2,nom:"Bolívares (VES)"},CRC:{sim:"₡",dec:0,nom:"Colones (CRC)"},PEN:{sim:"S/",dec:2,nom:"Soles (PEN)"},DOP:{sim:"RD$",dec:2,nom:"Pesos dominicanos (DOP)"},CLP:{sim:"CLP$",dec:0,nom:"Pesos chilenos (CLP)"}};
+var CONV={cap:"COP",disp:"COP",trm:TRM0,tasa:1};
+function capOf(it){var z=PAISES[it.pais];if(it.cap&&MON[it.cap])return it.cap;return z?"USD":"COP";}
+function opcionesDe(p){var z=PAISES[p],o=["COP","USD"];if(z&&o.indexOf(z.cod)<0)o.push(z.cod);Object.keys(PAISES).forEach(function(k){if(o.indexOf(PAISES[k].cod)<0)o.push(PAISES[k].cod);});return o;}
+function tasaDe(cur){if(CONV.loc===cur)return CONV.tasa;for(var k in PAISES)if(PAISES[k].cod===cur)return PAISES[k].tasa;return 1;}
+function setConv(it){var z=PAISES[it.pais],cap=capOf(it),ops=opcionesDe(it.pais);CONV={cap:cap,disp:ops.indexOf(state.moneda)>=0?state.moneda:cap,trm:it.trm||TRM0,tasa:it.tasaNio||(z?z.tasa:1),loc:z?z.cod:""};}
+function aUSD(v,cur){cur=cur||CONV.cap;return cur==="USD"?v:cur==="COP"?v/CONV.trm:v/tasaDe(cur);}
+function deUSD(u,cur){return cur==="USD"?u:cur==="COP"?u*CONV.trm:u*tasaDe(cur);}
+function tasaForm(cur){var z=PAISES[$("pais").value];if(cur==="USD")return 1;if(cur==="COP")return val("trm")||TRM0;if(z&&z.cod===cur&&val("tasaNio")>0)return val("tasaNio");for(var k in PAISES)if(PAISES[k].cod===cur)return PAISES[k].tasa;return 1;}
+function cvF(v,de,a){return v/tasaForm(de)*tasaForm(a);}
+function pTags(){var m=MON[$("pmon").value]||MON.COP;Array.prototype.forEach.call(document.querySelectorAll(".pTag"),function(e){e.textContent="("+m.sim+")";});var f=MON[$("fmon").value]||MON.COP;Array.prototype.forEach.call(document.querySelectorAll(".fTag"),function(e){e.textContent="("+f.sim+")";});}
+function enMon(v,cur){return deUSD(aUSD(v),cur);}
+function fmt(v,cur){var m=MON[cur]||MON.COP;return (v<0?"−":"")+m.sim+" "+Math.abs(v).toLocaleString("es-CO",{minimumFractionDigits:m.dec,maximumFractionDigits:m.dec});}
+function money(v){
+  if(!isFinite(v))return "—";
+  return fmt(enMon(v,CONV.disp),CONV.disp);
+}
+function corto(v){
+  if(!isFinite(v))return "—"; var x=enMon(v,CONV.disp), a=Math.abs(x), m=MON[CONV.disp]||MON.COP;
+  if(a<1e5)return fmt(x,CONV.disp);
+  return (x<0?"−":"")+m.sim+" "+(a>=1e6?(a/1e6).toLocaleString("es-CO",{maximumFractionDigits:1})+" M":Math.round(a/1e3)+" mil");
+}
+function pct(v){return isFinite(v)?(v*100).toLocaleString("es-CO",{minimumFractionDigits:1,maximumFractionDigits:1})+"%":"—";}
+function num(v){return isFinite(v)?Math.round(v).toLocaleString("es-CO"):"—";}
+function nivel(m){return !isFinite(m)||m<0.10?"bad":m<0.20?"warn":"good";}
+function estado(m){return !isFinite(m)||m<0?"No da con este CPA":m<0.10?"Muy riesgoso":m<0.20?"Margen ajustado":"Rentable";}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function activo(){return state.items.find(function(x){return x.id===state.activo;})||state.items[0];}
+function frasco(){return "<svg viewBox='0 0 120 200' role='img' aria-label='Producto sin foto'><defs><linearGradient id='fg' x1='0' x2='1'><stop offset='0' stop-color='#ffd36b'/><stop offset='1' stop-color='#e08a00'/></linearGradient></defs><rect x='44' y='8' width='32' height='26' rx='5' fill='#2a2450'/><rect x='48' y='34' width='24' height='12' fill='#3b3470'/><path d='M34 62c0-10 14-10 14-16h24c0 6 14 6 14 16v112c0 9-7 16-16 16H50c-9 0-16-7-16-16z' fill='url(#fg)'/><rect x='34' y='92' width='52' height='56' fill='#fff' opacity='.9'/><rect x='42' y='104' width='36' height='6' rx='3' fill='#2a2450'/><rect x='42' y='118' width='26' height='5' rx='2.5' fill='#8f88b8'/><rect x='42' y='130' width='30' height='5' rx='2.5' fill='#8f88b8'/><path d='M42 66v104' stroke='#fff' stroke-opacity='.35' stroke-width='5' stroke-linecap='round'/></svg>";}
+function imgDe(it){return it.img?"<img alt='"+esc(it.nombre)+"' src='"+it.img+"'>":frasco();}
+
+function leer(){
+  var a=activo(), i={id:a.id,img:a.img,nombre:$("nombre").value.trim()||"Sin nombre",ofertas:[]};
+  NUM.forEach(function(k){i[k]=val(k);});
+  if($("cpa").dataset.auto==="1")i.cpa=0;
+  i.fmon=$("fmon").value||"COP"; if(i.fmon!==$("cap").value)i.fijos=cvF(i.fijos,i.fmon,$("cap").value);
+  i.pmon=$("pmon").value||"COP"; if(i.pmon!==$("cap").value){i.inversion=cvF(i.inversion,i.pmon,$("cap").value);i.cpa=cvF(i.cpa,i.pmon,$("cap").value);}
+  i.pais=$("pais").value; i.cap=$("cap").value; i.costoNio=val("costoNio"); i.tasaNio=val("tasaNio")||(PAISES[i.pais]||{}).tasa||0; i.trm=val("trm")||TRM0;
+  i.margenObj=val("margenObj"); i.ticketMax=val("ticketMax"); i.prob=parseFloat($("prob").value)||1; i.cal=parseFloat($("cal").value)||1;
+  [1,2,3].forEach(function(n){i.ofertas.push({unid:Math.max(1,Math.round(val("u"+n))||1),precio:val("p"+n),mix:val("m"+n)});});
+  return i;
+}
+function cargar(it){
+  llenarSel("cap",opcionesDe(it.pais||"CO"),capOf(it)); llenarSel("pmon",Object.keys(MON),it.pmon&&MON[it.pmon]?it.pmon:"COP"); var fm=it.fmon&&MON[it.fmon]?it.fmon:"COP"; llenarSel("fmon",Object.keys(MON),fm); $("fmon").dataset.v=fm;
+  $("nombre").value=it.nombre;
+  NUM.forEach(function(k){$(k).value=it[k]===undefined?(k==="ciclo"?8:0):it[k];});
+  [1,2,3].forEach(function(n){var o=it.ofertas[n-1]||{unid:n,precio:0,mix:0};$("u"+n).value=o.unid;$("p"+n).value=o.precio;$("m"+n).value=o.mix;});
+  $("margenObj").value=it.margenObj===undefined?25:it.margenObj; $("ticketMax").value=it.ticketMax===undefined?120000:it.ticketMax;
+  $("prob").value=String(it.prob||1); $("cal").value=String(it.cal||1);
+  $("pais").value=it.pais||"CO"; $("costoNio").value=it.costoNio||""; $("tasaNio").value=it.tasaNio||(PAISES[it.pais]||{}).tasa||""; $("trm").value=it.trm||TRM0; niVis(it.pais); setConv(it); llenarSel("cap",opcionesDe(it.pais||"CO"),capOf(it)); $("cap").dataset.v=$("cap").value; llenarSel("moneda",opcionesDe(it.pais||"CO"),CONV.disp); capVis();
+  var pm=it.pmon&&MON[it.pmon]?it.pmon:"COP"; llenarSel("pmon",Object.keys(MON),pm); $("pmon").dataset.v=pm;
+  if(pm!==capOf(it)){var q=Math.pow(10,MON[pm].dec);$("inversion").value=Math.round(cvF(it.inversion||0,capOf(it),pm)*q)/q;$("cpa").value=Math.round(cvF(it.cpa||0,capOf(it),pm)*q)/q;}
+  $("cpa").dataset.auto=it.cpa>0?"0":"1"; $("cpaCop").value="";
+  if(fm!==capOf(it))$("fijos").value=cvF(it.fijos||0,capOf(it),fm);
+  pTags();
+}
+function arco(t0,t1,col){
+  function p(t){var a=Math.PI*(1-t);return (130+100*Math.cos(a)).toFixed(1)+" "+(128-100*Math.sin(a)).toFixed(1);}
+  return "<path d='M"+p(t0)+" A100 100 0 0 1 "+p(t1)+"' fill='none' stroke='"+col+"' stroke-width='16' stroke-linecap='butt'/>";
+}
+function gauge(m){
+  var lo=-20,hi=50,v=isFinite(m)?Math.max(lo,Math.min(hi,m*100)):lo,t=(v-lo)/(hi-lo),a=Math.PI*(1-t);
+  var T=function(x){return (x-lo)/(hi-lo);};
+  function tick(x){var b=Math.PI*(1-T(x));return "<text x='"+(130+122*Math.cos(b)).toFixed(1)+"' y='"+(128-122*Math.sin(b)).toFixed(1)+"' fill='#aaa3cb' font-size='11' text-anchor='middle' font-family='DM Mono,monospace'>"+x+"%</text>";}
+  return "<svg viewBox='0 0 260 150' role='img' aria-label='Margen neto "+pct(m)+"'>"+arco(0,T(10)-.006,"#ff5d6c")+arco(T(10)+.006,T(20)-.006,"#ff9f43")+arco(T(20)+.006,1,"#3ddc97")+tick(0)+tick(10)+tick(20)+tick(40)+
+    "<line x1='130' y1='128' x2='"+(130+82*Math.cos(a)).toFixed(1)+"' y2='"+(128-82*Math.sin(a)).toFixed(1)+"' stroke='#f4f1ff' stroke-width='4' stroke-linecap='round'/><circle cx='130' cy='128' r='8' fill='#f4f1ff'/></svg>";
+}
+var PAISES={NI:{cod:"NIO",nom:"Nicaragua",mon:"Córdobas",sim:"C$",tasa:36.6243,banco:"Tasa BCN",bn:"Banco Central de Nicaragua"},GT:{cod:"GTQ",nom:"Guatemala",mon:"Quetzales",sim:"Q",tasa:7.6247,banco:"Tasa Banguat",bn:"Banco de Guatemala"},HN:{cod:"HNL",nom:"Honduras",mon:"Lempiras",sim:"L",tasa:27.0247,banco:"Tasa BCH",bn:"Banco Central de Honduras"},VE:{cod:"VES",nom:"Venezuela",mon:"Bolívares",sim:"Bs",tasa:949.2226,banco:"Tasa BCV",bn:"Banco Central de Venezuela"},CR:{cod:"CRC",nom:"Costa Rica",mon:"Colones",sim:"₡",tasa:442.88,banco:"Tasa BCCR (Monex)",bn:"Banco Central de Costa Rica"},
+  /* Ecuador usa el dólar: su moneda y el dólar son la misma. */
+  EC:{cod:"USD",nom:"Ecuador",mon:"Dólares",sim:"US$",tasa:1,banco:"Dólar",bn:"moneda oficial"},PE:{cod:"PEN",nom:"Perú",mon:"Soles",sim:"S/",tasa:3.4914,banco:"Tasa del día",bn:"mercado"},RD:{cod:"DOP",nom:"República Dominicana",mon:"Pesos dominicanos",sim:"RD$",tasa:60.7925,banco:"Tasa del día",bn:"mercado"},CL:{cod:"CLP",nom:"Chile",mon:"Pesos chilenos",sim:"CLP$",tasa:1013.5614,banco:"Tasa del día",bn:"mercado"}};
+var PRESET0={NI:{flete:4.56,fleteDev:4.56,fx:0,cancel:5,dev:40,comPct:4,plat:1,retiro:3,retFijo:0,retMes:0},VE:{dcost:2600,flete:6.5,fleteDev:6.5,fx:0,cancel:5,dev:40,comPct:3,plat:0,retiro:5,retFijo:0,retMes:0},CO:{flete:20000/TRM0,fleteDev:0,fx:0,cancel:5,dev:20,comPct:4,plat:0,retiro:0.4,retFijo:4500/TRM0,retMes:4}};
+/* Costos de REFERENCIA, en moneda local: tarifa pública de Effi, envío nacional, sin descuento por volumen ni bodega.
+   No son los costos del usuario: si guarda los suyos, mandan los suyos. dev: devueltos sobre entregados + devueltos, historial de enero a mayo de 2026. */
+var REF={
+  GT:{v:"18 sep 2026",flete:35.5,dev:25,comPct:4,retiro:0,retFijo:8,t:"Cargo Expreso fuera de la capital Q 35,50 (tarifa con 10% de descuento, el que Effi da desde la primera guía), recaudo 4% y Q 8 por retiro. Devolución 25%, según historial real de enero a mayo de 2026"},
+  CR:{v:"13 sep 2026",flete:3600,dev:38,comPct:4,retiro:0,retFijo:600,t:"Moovin fuera del GAM ₡ 3.600 hasta 5 kg, recaudo 4% y ₡ 600 por retiro. Devolución 38%, según historial real de enero a mayo de 2026"},
+  EC:{v:"5 dic 2026",flete:5.51,dev:30,comPct:4.6,retiro:0,retFijo:1,t:"Servientrega nacional US$ 5,51 hasta 2 kg, recaudo 4,6% (4% más IVA de 15%, mínimo US$ 1,73) y US$ 1 por retiro. Devolución 30%: es un supuesto, todavía no hay historial de Ecuador"},
+  RD:{v:"12 jun 2026",flete:358,dev:39,comPct:3,retiro:0.18,retFijo:62,t:"Gintracom nacional RD$ 358 hasta 5 kg, recaudo 3% (mínimo RD$ 60) y retiro de RD$ 62 más 0,18%. Devolución 39%, según historial real de enero a mayo de 2026"}
+};
+var DEVREF={PE:28,CL:19};
+function refDe(p){var x=REF[p],t=(PAISES[p]||{}).tasa;return x&&t?{flete:x.flete/t,fleteDev:x.flete/t,fx:0,xDev:0,cancel:5,dev:x.dev,comPct:x.comPct,plat:0,retiro:x.retiro,retFijo:x.retFijo/t,retMes:4}:null;}
+function esRef(p){return !!REF[p]&&!(state.presets&&state.presets[p]);}
+function refTxt(p){return REF[p].t+". En los devueltos se paga el flete de ida. Se suponen 4 retiros al mes y 5% de cancelación. No incluye bodega ni seguro. Fuente: tarifa pública de Effi, versión del "+REF[p].v+".";}
+function presetDe(p){return (state.presets&&state.presets[p])||PRESET0[p]||refDe(p);}
+function presetTxt(p){var x=presetDe(p);if(!x)return "";if(esRef(p))return "Costos de referencia, no los suyos: "+refTxt(p);if(p==="VE"&&!(state.presets&&state.presets.VE))return "Carga: flete US$6,50 (US$6 de flete + US$0,50 por guía montada), lo mismo en el devuelto, devolución 40%, cancelación 5%, recaudo 3%, plataforma 0% y Binance o banco 5%, con cada dólar costeado a $ 2.600, convertido a la moneda en que escribe.";if(p==="CO"&&!(state.presets&&state.presets.CO))return "Carga: flete $20.000, sin flete de devolución, devolución 20%, cancelación 5%, recaudo 4%, plataforma 0%, retiro 0,4% (4x1000) y $4.500 de cobro del banco por cada retiro, con 4 retiros al mes (cámbielo según cuántos haga), convertido a la moneda en que escribe.";return "Carga: flete US$"+x.flete.toLocaleString("es-CO",{maximumFractionDigits:2})+", flete del devuelto US$"+x.fleteDev.toLocaleString("es-CO",{maximumFractionDigits:2})+", devolución "+x.dev+"%, cancelación "+x.cancel+"%, recaudo "+x.comPct+"%, plataforma "+x.plat+"% y retiro "+x.retiro+"% (convertido a la moneda en que escribe)."+(state.presets&&state.presets[p]?" Son los costos que usted guardó.":"");}
+var NIHINT="Carga: flete US$4,56 (convertido a la moneda en que escribe), el devuelto paga el flete, devolución 40%, recaudo 4%, plataforma 1% y retiro Binance 3% sobre lo que llega a la wallet.";
+function nomP(p){return p==="CO"?"Colombia":(PAISES[p]||{}).nom||p;}
+function presetUI(){var p=$("presetPais").value,nm=nomP(p);$("presetNi").textContent="Cargar costos de "+nm;$("presetNi").style.display=presetDe(p)?"":"none";$("presetSave").textContent="Guardar estos costos como los de "+nm;
+  $("niHint").textContent=presetDe(p)?presetTxt(p):"Todavía no hay costos guardados de "+nm+". Escriba en Logística y Otros costos el flete, la devolución, el recaudo, la plataforma y el retiro, y toque 'Guardar estos costos como los de "+nm+"'. Así quedan listos para cargar con un clic en el próximo producto de ese país.";}
+/* Cajas de arriba: a cómo está hoy la moneda del país y a cómo está el dólar en pesos (en Venezuela, el dólar para costear).
+   Muestran las tasas del día, no las que tenga guardadas el producto. */
+function tasaDia(p){
+  p=p||"CO";
+  var z=PAISES[p],n=function(v){return v.toLocaleString("es-CO",{minimumFractionDigits:2,maximumFractionDigits:2});},dia=function(v){return v?" al día":" al 28 dic 2026";};
+  var ve=p==="VE",dol=ve?2600:TRM0,nom={CO:"Peso",VE:"Bolívar (BCV)",NI:"Córdoba",GT:"Quetzal",HN:"Lempira",CR:"Colón",PE:"Sol",RD:"Peso dominicano",CL:"Peso chileno"}[p]||"";
+  $("tdia").innerHTML="<span>"+nom+dia(TASAS.vivo&&(!z||ve||z.bn==="mercado"))+"</span><b>"+(z?"US$ 1 = "+z.sim+" "+n(z.tasa):"$ 1.000 = US$ "+n(1000/TRM0))+"</b><span>"+(z?z.sim+" 1 = $ "+n(dol/z.tasa)+" COP":"pesos colombianos")+"</span>";
+  if(p==="EC")$("tdia").innerHTML="<span>Moneda de Ecuador</span><b>Dólar (US$)</b><span>no necesita cambio</span>";
+  $("ddia").innerHTML="<span>"+(ve?"Dólar para costear":"Dólar"+dia(TASAS.vivo))+"</span><b>US$ 1 = $ "+(ve?"2.600":n(TRM0))+"</b><span>"+(ve?"TRM"+(TASAS.vivo?" hoy":" 28 dic 2026")+": $ "+n(TRM0):"TRM, pesos COP")+"</span>";
+}
+function niVis(p){tasaDia(p);var z=PAISES[p];if($("presetPais")){$("presetPais").value=p in PAISES||p==="CO"?p:"CO";presetUI();}["niBox","niCard"].forEach(function(id){$(id).classList.toggle("on",!!z);});$("veBox").style.display=p==="VE"?"":"none";if(!z)return;
+  $("niLeg").textContent=z.nom;$("niCostoL").textContent="Costo en "+z.mon.toLowerCase();$("niTasaL").textContent=z.banco;$("niTasaS").textContent=z.mon+" por dólar";$("niTitle").textContent=z.nom+(z.cod==="USD"?" en dólares y pesos":" en 3 monedas");$("tasaNio").closest(".f").style.display=z.cod==="USD"?"none":"";
+  $("niTasaL").textContent=z.banco+" ("+z.bn+")";$("niTasaS").textContent="Cuántos "+z.mon.toLowerCase()+" vale 1 dólar"+(Math.abs(val("tasaNio")-z.tasa)<0.0002?(p==="VE"||TASAS.vivo?". "+TASAS.txt:""):". Hoy está en "+z.tasa.toLocaleString("es-CO",{maximumFractionDigits:4}));$("trmS").textContent="Pesos colombianos por dólar. "+(Math.abs(val("trm")-TRM0)<0.01||!(val("trm")>0)?TASAS.txt:"Hoy está en "+TRM0.toLocaleString("es-CO",{minimumFractionDigits:2,maximumFractionDigits:2}));
+}
+function convTxt(){var z=PAISES[$("pais").value];if(!z){$("niConv").innerHTML="";return;}
+  var t=val("tasaNio")||z.tasa,R=val("trm")||TRM0,c=val("costoNio")||($("cap").value===z.cod?val("costo"):0),f=function(v,d){return v.toLocaleString("es-CO",{minimumFractionDigits:d,maximumFractionDigits:d});};
+  $("niConv").innerHTML=(z.cod==="USD"?"":"<b>1 dólar = "+z.sim+" "+f(t,4)+"</b> ("+z.mon.toLowerCase()+") · ")+"1 dólar = $ "+f(R,0)+" pesos COP"+(val("dcost")>0?" hoy, <b>$ "+f(val("dcost"),0)+" para costear</b>":"")+(c>0?"<br>Su costo de "+z.sim+" "+f(c,2)+(z.cod==="USD"?"":" = <b>US$ "+f(c/t,2)+"</b>")+" = $ "+f(c/t*(val("dcost")>0?Math.min(R,val("dcost")):R),0)+" pesos":"");}
+function llenarSel(sel,ops,v){$(sel).innerHTML=ops.map(function(c){return "<option value='"+c+"'>"+(sel==="cap"||sel==="pmon"||sel==="fmon"?MON[c].nom.replace(/ \(.*\)/,""):MON[c].nom)+"</option>";}).join("");$(sel).value=ops.indexOf(v)>=0?v:ops[0];}
+function capVis(){var cap=$("cap").value;$("costoNioRow").style.display=cap==="USD"&&PAISES[$("pais").value]&&$("pais").value!=="EC"?"":"none";Array.prototype.forEach.call(document.querySelectorAll(".capTag"),function(e){e.textContent="("+(MON[cap]||MON.COP).sim+")";});}
+function triRender(i){
+  var PZ=PAISES[i.pais]; if(!PZ)return;
+  var c=i.cancel/100,d=i.dev/100*(1-c),e=Math.max(0,1-c-d),cp=i.comPct/100,pl=(i.plat||0)/100,rt=(i.retiro||0)/100;
+  var ofs=i.ofertas.filter(function(o){return o.precio>0&&o.unid>=1;}),S=ofs.reduce(function(a,o){return a+(o.mix>0?o.mix:0);},0);
+  if(!ofs.length||e<=0){$("tri").innerHTML="";$("triNote").textContent="Ponga al menos una oferta con precio.";return;}
+  if(S<=0){ofs=ofs.map(function(o){return Object.assign({},o,{mix:1});});S=ofs.length;}else ofs=ofs.filter(function(o){return o.mix>0;});
+  var g={tk:0,pr:0,fl:0,dv:0,co:0,pl:0,wa:0,re:0,cl:0},hc=colchon(i);
+  ofs.forEach(function(o){var w=o.mix/S,cost=i.costo*o.unid,fl=i.flete+(o.unid-1)*(i.fx||0),wal=e*(o.precio*(1-cp-pl)-cost-fl-i.otros)-d*(i.fleteDev+(i.xDev||0));
+    g.tk+=w*e*o.precio;g.pr+=w*e*cost;g.fl+=w*e*fl;g.dv+=w*d*(i.fleteDev+(i.xDev||0));g.co+=w*e*o.precio*cp;g.pl+=w*e*o.precio*pl;g.wa+=w*wal;g.re+=w*Math.max(0,wal)*rt;g.cl+=w*Math.max(0,wal)*(1-rt)*hc;});
+  var T=i.tasaNio||PZ.tasa,R=i.trm||TRM0,K=aUSD(1,capOf(i)),ot=e*i.otros,tot=g.pr+g.fl+g.dv+g.co+g.pl+g.re+g.cl+ot,queda=g.tk-tot,m=Math.min(0.8,(i.margenObj||0)/100),pv=g.tk/e;
+  var cpa0=queda,cpaM=queda-m*g.tk;
+  function f(v,dc){return isFinite(v)?v.toLocaleString("es-CO",{minimumFractionDigits:dc,maximumFractionDigits:dc}):"—";}
+  /* Pesos: lo que entra y sale de la wallet va al dólar para costear. Lo que queda ya trae el colchón descontado, por eso se pasa con la TRM: da lo mismo que contarlo a ese dólar. */
+  var RC=R*(1-hc),us=PZ.cod==="USD",thL=us?"":"<th>"+PZ.mon+"</th>";
+  function row(l,v,cls,gen,cop){var u=(gen?v:v/e)*K;return "<tr"+(cls?" class='"+cls+"'":"")+"><td>"+l+"</td>"+(us?"":"<td>"+PZ.sim+" "+f(u*T,2)+"</td>")+"<td>US$ "+f(u,2)+"</td><td>"+(typeof cop==="string"?cop:"$ "+f(cop===undefined?u*RC:cop,0))+"</td></tr>";}
+  var h="<tr><th>Por pedido entregado</th>"+thL+"<th>Dólares</th><th>Pesos"+(hc>0?" a $ "+f(i.dcost,0):" COP")+"</th></tr>"+row("Ticket promedio",g.tk,"tot")+row("Producto",g.pr)+row("Flete",g.fl)+row("Flete perdido en devueltos",g.dv)+row("Recaudo "+f(i.comPct,i.comPct%1?1:0)+"%",g.co)+row("Plataforma "+f(i.plat||0,0)+"%",g.pl);
+  if(ot>0)h+=row("Otros costos",ot);
+  h+=row("Llega a la wallet",g.wa,"sub")+row("Retiro "+f(i.retiro||0,(i.retiro||0)%1?2:0)+"%",g.re)+(hc>0?row("Colchón del dólar "+pct(hc),g.cl,"",false,"ya contado"):"")+row("Total costos ("+pct(tot/g.tk)+")",tot,"tot",false,(tot-g.cl)/e*K*RC)+row("Queda para pauta y ganancia ("+pct(queda/g.tk)+")",queda,"tot",false,queda/e*K*R);
+  h+="<tr><th>Tope de pauta por pedido generado</th>"+thL+"<th>Dólares</th><th>Pesos COP</th></tr>"+row("Equilibrio (ganancia 0) · ROAS mín. "+(cpa0>0?f(pv/cpa0,2):"—"),cpa0,"",true,cpa0*K*R)+row("Con "+f(i.margenObj||0,0)+"% de margen · ROAS mín. "+(cpaM>0?f(pv/cpaM,2):"—"),cpaM,"tot",true,cpaM*K*R);
+  $("tri").innerHTML=h;
+  $("triNote").textContent=(i.cancel>0?"Cancelación "+f(i.cancel,1)+"%: esos pedidos no se despachan ni pagan flete, pero su pauta ya se gastó; por eso el tope de pauta por pedido generado ya viene descontado. ":"")+(us?"TRM ":PZ.banco+" "+f(T,4)+" "+PZ.mon.toLowerCase()+" por dólar y TRM ")+f(R,2)+" pesos por dólar (se cambian en el panel del país)."+(hc>0?" La columna de pesos cuenta cada dólar a $ "+f(i.dcost,0)+".":"")+" El margen usa el campo 'Margen neto que busca'. No incluye costos fijos del mes.";
+}
+var ultimoEstado="";
+function render(){
+  if(document.activeElement!==$("efec"))$("efec").value=Math.max(0,100-val("dev"));
+  var i=leer(), orig=i; setConv(i); convTxt(); formatInputs();
+  var r0=calc(Object.assign({},i,{cpa:0})), mObj=Math.min(0.8,(i.margenObj||0)/100), cpaSug=r0.A-mObj*r0.e*r0.ticket;
+  if(!(i.cpa>0)){i=Object.assign({},i,{cpa:cpaSug>0?cpaSug:(r0.A>0?r0.A:0),auto:true});}
+  var pmA=$("pmon").value||"COP", qA=Math.pow(10,(MON[pmA]||MON.COP).dec);
+  if(i.auto&&document.activeElement!==$("cpa"))$("cpa").value=i.cpa>0?Math.round(cvF(i.cpa,$("cap").value,pmA)*qA)/qA:"";
+  $("cpaSmall").innerHTML=i.auto?"Proyectado por la calculadora para ganar el "+(+(mObj*100).toFixed(0))+"%. Puede cambiarlo para probar otros escenarios.":"Escrito a mano. <a href='#' id='cpaAuto'>Volver al proyectado</a>";
+  var ca=$("cpaAuto"); if(ca)ca.onclick=function(ev){ev.preventDefault();$("cpa").dataset.auto="1";$("cpaCop").value="";guardar();};
+  $("pedidos").value=i.cpa>0?Math.round(i.inversion/i.cpa):0;
+  var r=calc(i), pierde=r.util<0, lv=pierde?"bad":nivel(r.margen), ok=r.filas.length>0;
+  $("hName").textContent=i.nombre;
+  $("stageImg").innerHTML=imgDe(i); $("fotoTxt").textContent=i.img?"Cambiar foto":"Subir foto del producto";
+  $("hEyebrow").textContent=pierde?"Resultado del mes con estos números":"Utilidad proyectada del mes";
+  $("hBig").textContent=ok?money(r.util):"—"; $("hBig").className="big "+(pierde?"neg":"pos");
+  var est=ok?(pierde?"Ajustar números":estado(r.margen)):"Faltan datos", st=$("stamp");
+  st.textContent=est; st.className="stamp "+lv;
+  if(est!==ultimoEstado){void st.offsetWidth; st.classList.add("hit"); ultimoEstado=est;}
+  $("hLead").innerHTML=!ok?"Ponga al menos una oferta con precio y porcentaje de pedidos."
+    :(r.pauta>i.inversion+1?"Empieza con <b>"+money(i.inversion)+"</b> de pauta y, reinvirtiendo cada "+i.ciclo+" días, termina pautando <b>"+money(r.pauta)+"</b>. ":"Con <b>"+money(i.inversion)+"</b> de pauta en el mes. ")+
+     "Se generan <b>"+num(r.P)+"</b> pedidos y se entregan <b>"+num(r.ent)+"</b>, con ventas de <b>"+money(r.ingresos)+"</b>."+(i.auto&&r.A>0?" <b>CPA proyectado: "+money(i.cpa)+"</b> por pedido generado"+(cpaSug>0?" (deja "+(+(mObj*100).toFixed(0))+"% de margen). No pague más que eso en Meta; por encima de <b>"+money(r.A)+"</b> pierde plata.":"; con este precio no alcanza el margen buscado."):"")+(pierde?" <b>¿Por qué da pérdida?</b> "+(i.cpa>r.A?"Porque el CPA escrito (<b>"+money(i.cpa)+"</b>) es más alto de lo que deja cada pedido (<b>"+money(r.A)+"</b>). Baje el CPA en 'Pauta del mes' al que espera conseguir.":(function(){var g=r.A-i.cpa;if(!(g>0))return "Por los costos fijos del mes (<b>"+money(i.fijos)+"</b>).";var nP=i.fijos/g;return "La pauta da ganancia, pero no alcanza a cubrir los costos fijos del mes (<b>"+money(i.fijos)+"</b>). Con este CPA, para cubrirlos necesita unos <b>"+num(nP)+"</b> pedidos generados al mes, o sea pautar unos <b>"+money(nP*i.cpa)+"</b> (o reinvertir hasta llegar ahí).";})())+(i.cpa>r.A?" Con este producto, para no perder necesita un CPA de <b>"+money(r.cpaMax)+"</b> o menos.":""):"")+(r.h>0?" Está costeado con cada dólar a <b>$ "+i.dcost.toLocaleString("es-CO")+"</b> y no a $ "+i.trm.toLocaleString("es-CO",{maximumFractionDigits:0})+". Con el dólar de hoy quedaría en <b>"+money(calc(Object.assign({},i,{dcost:0})).util)+"</b>.":"")+(r.sup?" <i>Sin % de pedidos por oferta: se supone reparto parejo (prueba).</i>":"");
+  $("sinCostos").innerHTML=esRef(i.pais)?"<b>Costos de referencia de "+esc(nomP(i.pais))+".</b> "+refTxt(i.pais)+" Cámbielos por los suyos y toque \"Guardar estos costos como los de "+esc(nomP(i.pais))+"\".":presetDe(i.pais||"CO")?"":"<b>Ojo: aún no hay costos de logística de "+esc(nomP(i.pais))+".</b> "+(i.flete>0?"Revise que el flete, la devolución y el recaudo sean de ese país":"El flete está en 0, así que la ganancia sale más alta de lo real. Escriba flete, devolución y recaudo")+(DEVREF[i.pais]?" (como guía, la devolución real de enero a mayo de 2026 fue del "+DEVREF[i.pais]+"%)":"")+" y toque \"Guardar estos costos como los de "+esc(nomP(i.pais))+"\".";
+  (function(){var C=$("camino");if(!ok||!(pierde||r.margen<mObj)){C.innerHTML="";return;}
+    var base0=Object.assign({},orig), opts=[];
+    function res(x){var ii=Object.assign({},base0,x),q=calc(Object.assign({},ii,{cpa:0})),cs=q.A-mObj*q.e*q.ticket;if(!(ii.cpa>0))ii.cpa=cs>0?cs:(q.A>0?q.A:0);return calc(ii);}
+    var manual=orig.cpa>0&&cpaSug>0&&orig.cpa>cpaSug, combos=!r.sup&&r.filas.length>1&&r.filas.some(function(f){return !(f.mix>0);});
+    var parejo=orig.ofertas.map(function(o){return {unid:o.unid,precio:o.precio,mix:0};});
+    if(manual){var a=res({cpa:0});opts.push("Usar el <b>CPA proyectado de "+money(cpaSug)+"</b> en lugar del escrito a mano ("+money(orig.cpa)+"): el mes queda en <b>"+money(a.util)+"</b>. <button type='button' data-c='cpa'>Aplicar</button>");}
+    if(combos){var b2=res({ofertas:parejo});opts.push("Vender también los combos (repartir parejo entre las "+r.filas.length+" ofertas): el mes queda en <b>"+money(b2.util)+"</b>. Los combos dejan más por pedido. <button type='button' data-c='mix'>Aplicar</button>");}
+    if(manual&&combos){var c3=res({cpa:0,ofertas:parejo});opts.push("Las dos cosas juntas: el mes queda en <b>"+money(c3.util)+"</b>. <button type='button' data-c='ambos'>Aplicar</button>");}
+    if(i.fijos>0&&r.A>i.cpa&&pierde){var g=r.A-i.cpa,nP=i.fijos/g;opts.push("Escalar la pauta a unos <b>"+money(nP*i.cpa)+"</b> al mes ("+num(nP)+" pedidos) para cubrir los costos fijos; reinvertir la utilidad ayuda a llegar.");}
+    r.filas.forEach(function(f){var pp=precioPara(i,f.unid,mObj);if(isFinite(pp)&&pp>f.precio*1.01)opts.push("Oferta de "+f.unid+(f.unid===1?" unidad":" unidades")+": a <b>"+money(pp)+"</b> (hoy "+money(f.precio)+") deja el "+(+(mObj*100).toFixed(0))+"% de margen con este CPA.");});
+    if(!opts.length){C.innerHTML="";return;}
+    C.innerHTML="<b class='t'>"+(pierde?"Camino para que dé utilidad":"Para llegar al "+(+(mObj*100).toFixed(0))+"% de margen")+"</b>Estos números son una base de prueba. Así se mejoran:<ul><li>"+opts.join("</li><li>")+"</li></ul>";
+    Array.prototype.forEach.call(C.querySelectorAll("button[data-c]"),function(bt){bt.onclick=function(){var k=bt.getAttribute("data-c");
+      if(k==="cpa"||k==="ambos"){$("cpa").value="";$("cpa").dataset.auto="1";$("cpaCop").value="";}
+      if(k==="mix"||k==="ambos"){["m1","m2","m3"].forEach(function(m){$(m).value=0;});}
+      guardar();};});
+  })();
+  $("gauge").innerHTML=gauge(r.margen); $("gVal").textContent=pct(r.margen); $("gVal").style.color="var(--"+lv+")";
+
+  $("kUnit").textContent=money(r.unit); $("kUnit").className="v "+(r.unit<0?"neg":"");
+  $("kUnitS").textContent="Ticket promedio: "+money(r.ticket);
+  $("kCpaMax").textContent=money(r.cpaMax); $("kCpaMaxS").textContent="CPA proyectado: "+money(i.cpa);
+  $("kRoas").textContent=isFinite(r.roasMin)?r.roasMin.toLocaleString("es-CO",{maximumFractionDigits:2})+"x":"—";
+  $("kRoasS").textContent="ROAS actual: "+(isFinite(r.roasAct)?r.roasAct.toLocaleString("es-CO",{maximumFractionDigits:2})+"x":"—");
+  $("reinvS").innerHTML=i.reinv>0&&r.pauta-i.inversion>0.5?"El "+(+i.reinv.toFixed(1))+"% de la utilidad de cada ciclo vuelve a pauta: <b>"+money(r.pauta-i.inversion)+"</b> más en el mes. Sugerido: 20% mientras prueba":"Sugerido: 20% mientras prueba"+(i.reinv>0&&ok?". Si el ciclo no deja utilidad, no hay qué reinvertir":"");
+  $("kPauta").textContent=money(r.pauta); $("kPautaS").textContent="Reinvertido: "+money(Math.max(0,r.pauta-i.inversion));
+  $("kRoi").textContent=pct(r.roiPropio); $("kRoi").className="v "+(r.roiPropio<0?"neg":""); $("kRoiS").textContent="Sobre "+money(i.inversion)+" propios";
+  triRender(i);
+  (function(){if(!PAISES[i.pais]||!ok){$("resis").innerHTML="";$("resisNote").textContent="";return;}
+    var bajo=i.dcost>0?i.dcost:2600, hoy=i.trm||TRM0, f=function(v){return "$ "+v.toLocaleString("es-CO",{maximumFractionDigits:0});};
+    function fila(l,dc,on){var q=calc(Object.assign({},i,{dcost:dc})),g=(q.A-i.cpa)/q.e,n=function(v){return "<td class='"+(v<0?"neg":"")+"'>"+money(v)+"</td>";};
+      return "<tr"+(on?" class='tot'":"")+"><td>"+l+(on?" · en uso":"")+"</td>"+n(g)+n(q.A)+n(q.util)+"</tr>";}
+    $("resis").innerHTML="<tr><th>Cada dólar vale</th><th>Ganancia por entregado</th><th>CPA máximo</th><th>Utilidad del mes</th></tr>"+fila(f(hoy)+" (hoy)",0,!(r.h>0))+(bajo<hoy?fila(f(bajo)+(i.dcost>0?"":" (prueba)"),bajo,r.h>0):"");
+    $("resisNote").textContent="Los dos renglones usan el mismo CPA ("+money(i.cpa)+"). El colchón se descuenta de lo que le queda en la wallet después del retiro, porque el producto y los fletes ya se pagaron en dólares. La ganancia por entregado y el CPA máximo no incluyen costos fijos del mes.";})();
+
+  $("cpaHint").textContent=r.ticket>0?"El CPA equivale al "+pct(i.cpa/r.ticket)+" del ticket promedio ("+money(r.ticket)+").":"";
+  var avisos=[];i.ofertas.forEach(function(o){if(o.mix>0&&!(o.precio>0))avisos.push("La oferta de "+o.unid+(o.unid===1?" unidad":" unidades")+" tiene % de pedidos pero no tiene precio.");});
+  $("mixHint").className="hint"+(avisos.length?" alerta":"");
+  $("mixHint").textContent=avisos.join(" ")+" "+(ok&&!r.sup&&Math.abs(r.mixSum-100)>0.01?"Los porcentajes suman "+(+r.mixSum.toFixed(1))+"%; se reparten en proporción hasta 100%. ":"")+(r.sup?"Todavía no hay datos de qué oferta escogen los clientes: la proyección del mes reparte parejo entre las ofertas con precio. Cuando tenga datos reales, ponga el %. ":ok&&r.filas.some(function(f){return !(f.mix>0);})?"Las ofertas con 0% se muestran abajo con su ganancia, pero no entran en la proyección del mes. Deje los 3 % en 0 para repartir parejo mientras prueba. ":"")+"El costo de cada oferta es el costo por unidad por las unidades. Deje el precio en 0 para no usar una oferta.";
+  (function(){var B=$("pautaBox");if(!ok||!(r.A>0)||!(i.inversion>0)){B.innerHTML=r.A<=0&&ok?"<span class='neg'>Con estos precios y costos cada pedido deja "+money(r.A)+": no hay CPA que aguante. Revise precio, costo o fletes.</span>":"";return;}
+    var m=Math.min(0.8,(i.margenObj||0)/100), cM=r.A-m*r.e*r.ticket, lst=[];
+    if(cM>0)lst.push([(+(m*100).toFixed(0))+"% margen",cM]);
+    lst.push(["Equilibrio",r.A]);
+    if(i.cpa>0&&!i.auto)lst.push(["Su escenario",i.cpa,1]);
+    lst.sort(function(a,b){return a[1]-b[1];});
+    var h="<b>¿Qué logro con "+money(i.inversion)+" de pauta?</b> (sin reinvertir, sin costos fijos)<table><tr><th>Escenario</th><th>CPA</th><th>Pedidos</th><th>Entregados</th><th>Ganancia</th></tr>";
+    lst.forEach(function(x){var P=i.inversion/x[1],g=P*(r.A-x[1]);h+="<tr"+(x[2]?" class='yo'":"")+"><td>"+x[0]+"</td><td>"+money(x[1])+"</td><td>"+num(P)+"</td><td>"+num(P*r.e)+"</td><td class='"+(g<-0.5?"neg":"")+"'>"+money(g)+"</td></tr>";});
+    B.innerHTML=h+"</table>Pedidos = pauta ÷ CPA. Entregados = pedidos × "+pct(r.e)+" (se descuentan "+(+i.cancel.toFixed(1))+"% cancelados y el "+(+i.dev.toFixed(1))+"% de los despachados devueltos). Cada pedido generado deja "+money(r.A)+" antes de pauta.";})();
+
+  $("offers").innerHTML=r.filas.map(function(f){
+    var l=f.margen<0?"bad":nivel(f.margen), tope=Math.max(f.cpaMax,i.cpa,1)*1.25, lim=Math.max(0,Math.min(100,f.cpaMax/tope*100)), pos=Math.min(100,i.cpa/tope*100), d="";
+    for(var k=0;k<Math.min(f.unid,6);k++)d+="<i></i>";
+    return "<div class='offer "+l+"'><div class='hd'><span class='eyebrow'>"+f.unid+(f.unid===1?" unidad":" unidades")+" · "+(r.sup?"reparto parejo (prueba)":f.w>0?pct(f.w)+" de pedidos":"sin % (fuera de la proyección)")+"</span><span class='dots' aria-hidden='true'>"+d+"</span></div>"+
+      "<div class='pr'>"+money(f.precio)+"</div>"+
+      "<div class='kv'><span>Costo del producto</span><span>"+money(f.costo)+"</span></div>"+
+      (function(){var fl=f.flete+(r.e>0?r.devu/r.P*(i.fleteDev+(i.xDev||0))/r.e:NaN),pa=i.cpa/r.e,cr=f.costo+fl+pa+i.otros,rs=f.precio-cr-f.unit,k=function(l,v,c){return "<div class='kv"+(c||"")+"'><span>"+l+"</span><span>"+money(v)+"</span></div>";};
+        return k("Fletes, con devoluciones",fl)+k("Pauta por entregado",pa)+(i.otros>0?k("Otros costos",i.otros):"")+k("Costo real por entregado",cr," kt")+k((r.h>0?"Comisiones, retiro y colchón":"Comisiones y retiro")+" ("+pct(rs/f.precio)+")",rs);})()+
+      "<div class='kv'><span>Ganancia por entregado</span><span class='"+(f.unit<0?"neg":"pos")+"'>"+money(f.unit)+"</span></div>"+
+      (PAISES[i.pais]&&CONV.disp!=="COP"?"<div class='kv'><span>Ganancia en pesos"+(r.h>0?", dólar a $ "+i.dcost.toLocaleString("es-CO"):"")+"</span><span>"+fmt(enMon(f.unit,"COP"),"COP")+"</span></div>":"")+
+      "<div class='kv'><span>Utilidad del mes</span><span class='"+(f.util<0?"neg":"")+"'>"+money(f.util)+"</span></div>"+
+      "<div class='meter' style='--lim:"+lim.toFixed(1)+"%'><b style='left:"+pos.toFixed(1)+"%'></b></div>"+
+      "<div class='kv'><span>Aguanta un CPA de hasta</span><span>"+money(f.cpaMax)+"</span></div>"+
+      "<div><span class='pill "+l+"'>"+estado(f.margen)+" · "+pct(f.margen)+"</span></div></div>";
+  }).join("")||"<p class='note'>Sin ofertas activas.</p>";
+
+  var tope=i.ticketMax*i.prob*i.cal, mo=Math.min(0.8,i.margenObj/100);
+  function bonito(p){
+    if(!isFinite(p))return p;
+    if(CONV.cap==="COP")return Math.ceil((p-900)/1000-1e-6)*1000+900;
+    if(CONV.cap==="CLP")return Math.ceil((p-990)/1000-1e-6)*1000+990;
+    if(i.pais==="VE")return deUSD(Math.ceil(aUSD(p)-1e-6),CONV.cap); /* en Venezuela el precio se piensa en dólares */
+    var paso=CONV.cap==="CRC"||CONV.cap==="VES"?100:1; return Math.ceil(p/paso-1e-6)*paso;
+  }
+  $("sug").innerHTML=r.filas.map(function(f){
+    var min=precioPara(i,f.unid,0), ex=precioPara(i,f.unid,mo), sg=bonito(ex), q=calc(Object.assign({},i,{ofertas:[{unid:f.unid,precio:sg,mix:100}],fijos:0,retFijo:0})), ga=(q.A-i.cpa)/q.e, l, txt;
+    if(!isFinite(sg)||tope<min){l="bad";txt="No da en contra entrega: ni el precio mínimo cabe en el ticket cómodo.";}
+    else if(sg>tope){l="warn";txt="Justo: para llegar al "+(+i.margenObj.toFixed(1))+"% tendría que cobrar más de lo que el cliente paga fácil. Al tope cómodo deja "+pct((function(){var x=Object.assign({},i,{ofertas:[{unid:f.unid,precio:tope,mix:100}],fijos:0,retFijo:0});return calc(x).margen;})())+".";}
+    else{l="good";txt=f.precio>=sg?"Su precio actual ya cubre el margen que busca.":"Puede subir el precio hasta el sugerido y sigue dentro del ticket cómodo.";}
+    return "<div class='offer "+l+"'><div class='hd'><span class='eyebrow'>"+f.unid+(f.unid===1?" unidad":" unidades")+"</span><span class='pill "+l+"'>"+(l==="good"?"Viable":l==="warn"?"Justo":"No viable")+"</span></div>"+
+      "<div class='pr'>"+money(sg)+"</div>"+
+      (PAISES[i.pais]&&CONV.disp!=="USD"?"<div class='kv'><span>En dólares</span><span>"+fmt(enMon(sg,"USD"),"USD")+"</span></div>":"")+
+      "<div class='kv'><span>Precio exacto, sin redondear</span><span>"+money(ex)+"</span></div>"+
+      "<div class='kv'><span>Ganancia por entregado</span><span class='pos'>"+money(ga)+"</span></div>"+
+      (PAISES[i.pais]&&CONV.disp!=="COP"?"<div class='kv'><span>Ganancia en pesos"+(r.h>0?", dólar a $ "+i.dcost.toLocaleString("es-CO"):"")+"</span><span>"+fmt(enMon(ga,"COP"),"COP")+"</span></div>":"")+
+      "<div class='kv'><span>CPA máximo a ese precio</span><span>"+money(q.A)+"</span></div>"+
+      "<div class='kv'><span>Precio actual</span><span>"+money(f.precio)+"</span></div>"+
+      "<div class='kv'><span>Mínimo para no perder</span><span>"+money(min)+"</span></div>"+
+      "<div class='kv'><span>Tope cómodo contra entrega</span><span>"+money(tope)+"</span></div>"+
+      "<p class='note'>"+txt+"</p></div>";
+  }).join("")||"<p class='note'>Sin ofertas activas.</p>";
+  $("sugNote").textContent="El precio sugerido es el que deja "+(+i.margenObj.toFixed(1))+"% de margen neto con su CPA, fletes y entrega actuales. El tope cómodo sale de su ticket de referencia ("+money(i.ticketMax)+") ajustado por lo que resuelve el producto y su calidad percibida: es una orientación suya, no un dato de mercado. No incluye costos fijos.";
+
+  (function(){
+    var S=$("pnOf"), sel=+S.value, un=r.filas.map(function(f){return f.unid;}).filter(function(u,k,a){return a.indexOf(u)===k;});
+    S.innerHTML=un.map(function(u){return "<option value='"+u+"'>"+u+(u===1?" unidad":" unidades")+"</option>";}).join("");
+    if(!un.length){$("pn").innerHTML="";$("pnNote").textContent="Ponga al menos una oferta con precio.";return;}
+    S.value=un.indexOf(sel)>=0?sel:un[0]; var u=+S.value, act=0; r.filas.forEach(function(f){if(f.unid===u&&!act)act=f.precio;});
+    var cs=(PAISES[i.pais]?[1,3,5,8,12].map(function(x){return deUSD(x,CONV.cap);}):[5000,10000,15000,25000,40000].map(function(x){return deUSD(x/CONV.trm,CONV.cap);})), ef=[60,70,75,80,85,90,95], hoyE=Math.round((100-i.dev)*10)/10;
+    cs=cs.filter(function(c){return !(i.cpa>0)||Math.abs(c-i.cpa)>c*0.12;}); if(i.cpa>0)cs.push(i.cpa); cs.sort(function(a,b){return a-b;});
+    if(hoyE>0&&ef.indexOf(hoyE)<0)ef.push(hoyE); ef.sort(function(a,b){return a-b;});
+    $("pn").innerHTML="<tr><th>Efectividad</th>"+cs.map(function(c){return "<th>CPA "+money(c)+"</th>";}).join("")+"</tr>"+ef.map(function(e){
+      return "<tr><td>"+(+e.toFixed(1))+"%</td>"+cs.map(function(c){var p=bonito(precioPara(Object.assign({},i,{cpa:c,dev:100-e}),u,mo));
+        return "<td class='"+(isFinite(p)&&act>=p-0.005?"c-good":"c-bad")+(e===hoyE&&Math.abs(c-i.cpa)<c*0.01?" now":"")+"'>"+money(p)+"</td>";}).join("")+"</tr>";}).join("");
+    $("pnNote").innerHTML="Lo que tendría que cobrar por esta oferta para ganar el <b>"+(+i.margenObj.toFixed(1))+"%</b>. En verde, su precio actual (<b>"+money(act)+"</b>) ya alcanza; en rojo, se queda corto. La celda con borde es su caso de hoy.";
+  })();
+
+  var mx=Math.max.apply(null,r.ciclos.map(function(k){return k.gasto;}).concat([1]));
+  $("cyc").innerHTML=r.ciclos.map(function(k,n){
+    var h=Math.max(2,k.gasto/mx*100), re=k.gasto>0?k.extra/k.gasto*100:0;
+    return "<div class='col'><span class='tot'>"+corto(k.gasto)+"</span><div class='stack' style='height:"+h.toFixed(1)+"%'><div class='re' style='height:"+re.toFixed(1)+"%'></div><div class='own' style='flex:1'></div></div><span class='lb'>Ciclo "+(n+1)+" · "+(+k.dias.toFixed(1))+" d<b class='"+(k.util<0?"neg":"pos")+"'>"+(k.util<0?"":"+")+corto(k.util)+"</b></span></div>";
+  }).join("");
+
+  function tr(l,v,cls){return "<div class='tr "+(cls||"")+"'><span>"+l+"</span><i></i><span>"+v+"</span></div>";}
+  var tk="<div class='th'>CIERRE DEL MES</div><div class='sub'>"+esc(i.nombre)+"</div><hr>"+tr("Ventas entregadas",money(r.ingresos))+"<hr>";
+  [["Costo de producto",r.cProd],["Pauta",r.pauta],["Fletes de envío",r.fIda],["Flete perdido en devueltos",r.fDev],["Comisión de recaudo",r.com],["Comisión de plataforma",r.plat],["Retiro de la plata",r.ret],["Colchón del dólar",r.colch],["Otros costos",r.otros],["Costos fijos",r.fijos]].forEach(function(x){if(x[1]>0)tk+=tr(x[0],"−"+money(x[1]).replace("−",""));});
+  tk+="<hr>"+tr(pierde?"PÉRDIDA":"UTILIDAD",money(r.util),"tt "+(pierde?"neg":"pos"))+tr("Margen neto",pct(r.margen))+tr("Pedidos entregados",num(r.ent))+"<hr><div class='sub'>"+num(r.P)+" pedidos generados · CPA "+money(i.cpa)+"</div>";
+  $("ticket").innerHTML=tk;
+
+  var P=r.P;
+  function fr(l,n,lost){return "<div class='frow'><span>"+l+"</span><div class='track'><div class='fill"+(lost?" lost":"")+"' style='width:"+(P>0?n/P*100:0)+"%'></div></div><span class='n'>"+num(n)+"</span></div>";}
+  $("funnel").innerHTML=fr("Generados",P)+fr("Despachados",r.desp)+fr("Entregados",r.ent)+fr("Cancelados",r.canc,1)+fr("Devueltos",r.devu,1);
+
+  var devs=[10,15,20,25,30,35,40], cb=i.cpa, A0=calc(Object.assign({},i,{dev:25})).A, lo=A0>0?A0*0.12:cb*0.6, hi=A0>0?A0*0.95:cb*1.6, filas=[];
+  if(!(hi>lo)){lo=cb*0.6;hi=cb*1.6;}
+  for(var fi=0;fi<6;fi++)filas.push(lo+(hi-lo)*fi/5);
+  var ia=0;filas.forEach(function(v,k){if(Math.abs(v-cb)<Math.abs(filas[ia]-cb))ia=k;});if(cb>0)filas[ia]=cb;
+  if(devs.indexOf(i.dev)<0){devs.push(i.dev);devs.sort(function(a,b){return a-b;});}
+  var t="<tr><th>CPA \\ Dev.</th>"+devs.map(function(x){return "<th>"+(+x.toFixed(1))+"%</th>";}).join("")+"</tr>";
+  filas.forEach(function(cv,k){
+    var esAhora=k===ia&&cb>0;
+    t+="<tr><td>"+money(cv)+"</td>";
+    devs.forEach(function(dv){var mg=calc(Object.assign({},i,{cpa:cv,dev:dv})).margen;t+="<td class='c-"+nivel(mg)+((esAhora&&dv===i.dev)?" now":"")+"' data-m='"+k+"' data-c='"+cv+"' data-dv='"+dv+"' title='Tocar para usar CPA "+money(cv)+" y devolución "+dv+"%' style='cursor:pointer'>"+pct(mg)+"</td>";});
+    t+="</tr>";
+  });
+  $("sens").innerHTML=t;
+  Array.prototype.forEach.call($("sens").querySelectorAll("td[data-m]"),function(td){td.onclick=function(){
+    var cc=+td.getAttribute("data-c"), dv=+td.getAttribute("data-dv");
+    $("dev").value=dv;
+    {var pm=$("pmon").value||"COP",q=Math.pow(10,(MON[pm]||MON.COP).dec);$("cpa").value=Math.round(cvF(cc,$("cap").value,pm)*q)/q;$("cpa").dataset.auto="0";$("cpaCop").value="";}
+    guardar();};});
+  return orig;
+}
+function rail(){
+  $("rail").innerHTML=state.items.map(function(it){
+    setConv(it); var x=it; if(!(it.cpa>0)){var q0=calc(Object.assign({},it,{cpa:0})),m0=Math.min(0.8,(it.margenObj||0)/100),c0=q0.A-m0*q0.e*q0.ticket;x=Object.assign({},it,{cpa:c0>0?c0:(q0.A>0?q0.A:0)});}
+    var r=calc(x), l=r.util<0?"bad":nivel(r.margen);
+    return "<button type='button' class='chip"+(it.id===state.activo?" on":"")+"' data-id='"+it.id+"'><span class='th'>"+imgDe(it)+"</span><span><b>"+esc(it.nombre)+"</b><span style='color:var(--"+l+")'>"+pct(r.margen)+" · "+corto(r.util)+"</span></span></button>";
+  }).join("")+"<button type='button' class='chip add' id='nuevo'>+ Crear producto</button>";
+  setConv(leer());
+}
+function guardar(){
+  var i=render(), idx=state.items.findIndex(function(x){return x.id===i.id;});
+  if(idx>=0)state.items[idx]=i;
+  if(!persist())$("msg").textContent="No se pudo guardar en este navegador; los cambios se pierden al cerrar.";
+  rail();
+}
+function abrir(id){state.activo=id;var it=activo();if(opcionesDe(it.pais||"CO").indexOf(state.moneda)<0)state.moneda=capOf(it);cargar(it);ultimoEstado="";guardar();}
+
+$("form").addEventListener("input",function(ev){
+  var id=ev.target.id, cpa=val("cpa");
+  if(id==="efec")$("dev").value=Math.max(0,100-val("efec"));
+  if(id==="cpa")$("cpaCop").value="";
+  if(id==="cpaCop"||(id==="trm"&&val("cpaCop")>0)){var vp=val("cpaCop");$("cpa").value=vp>0?cvF(vp,"COP",$("pmon").value):"";$("cpa").dataset.auto=vp>0?"0":"1";}
+  if(id==="cap"||id==="pmon"||id==="fmon"||id==="pais"||id==="moneda"||id==="presetPais")return;
+  if(id==="cpa")$("cpa").dataset.auto=$("cpa").value===""?"1":"0";
+  if((id==="costoNio"||id==="tasaNio")&&$("cap").value==="USD"&&val("tasaNio")>0&&val("costoNio")>0){$("costo").value=Math.round(val("costoNio")/val("tasaNio")*10000)/10000;}
+  guardar();
+});
+$("form").addEventListener("submit",function(ev){ev.preventDefault();});
+$("rail").addEventListener("click",function(ev){
+  var b=ev.target.closest("button"); if(!b)return;
+  if(b.id==="nuevo")crearProducto();
+  else abrir(b.getAttribute("data-id"));
+});
+function crearProducto(){
+  var p=$("pais").value, z=PAISES[p], n;
+  $("trm").value=TRM0; $("tasaNio").value=z?z.tasa:""; /* la pauta y los costos fijos se convierten con las tasas del país nuevo, no con las del producto que estaba abierto */
+  if(!z){n=base("p"+Date.now(),"Producto nuevo",0,tres(),0);n.pais="CO";n.cap="COP";n.reinv=20;var xc=presetDe("CO");if(xc){var tc=val("trm")||TRM0;n.flete=Math.round(xc.flete*tc);n.fleteDev=Math.round(xc.fleteDev*tc);n.xDev=Math.round((xc.xDev||0)*tc);n.fx=Math.round((xc.fx||0)*tc);n.cancel=xc.cancel;n.dev=xc.dev;n.comPct=xc.comPct;n.plat=xc.plat;n.retiro=xc.retiro;n.retFijo=Math.round((xc.retFijo||0)*tc);n.retMes=xc.retMes||0;}}
+  else{
+    n=base("p"+Date.now(),"Producto nuevo · "+z.nom,0,tres(),0);
+    n.pais=p;n.cap=z.cod;n.tasaNio=z.tasa;n.trm=TRM0;
+    ["inversion","flete","fx","fleteDev","cancel","dev","comPct","plat","retiro","otros","fijos","ticketMax","retFijo","retMes"].forEach(function(k){n[k]=0;});
+    n.reinv=20;n.ciclo=8;n.margenObj=20;n.ticketMax=Math.round(40*z.tasa);
+    var x=presetDe(p);if(x){n.flete=Math.round(x.flete*z.tasa*100)/100;n.fleteDev=Math.round(x.fleteDev*z.tasa*100)/100;n.xDev=Math.round((x.xDev||0)*z.tasa*100)/100;n.fx=Math.round((x.fx||0)*z.tasa*100)/100;n.cancel=x.cancel;n.dev=x.dev;n.comPct=x.comPct;n.plat=x.plat;n.retiro=x.retiro;n.retFijo=Math.round((x.retFijo||0)*z.tasa*100)/100;n.retMes=x.retMes||0;n.dcost=x.dcost||0;}else if(DEVREF[p])n.dev=DEVREF[p];
+  }
+  n.cancel=5; n.reinv=20; n.fmon=n.cap; n.pmon=n.cap; n.fijos=Math.round(cvF(500000,"COP",n.cap)*100)/100; n.inversion=Math.round(cvF(1000000,"COP",n.cap)*100)/100;
+  state.moneda=n.cap; state.items.push(n); abrir(n.id); $("nombre").focus(); $("nombre").select();
+  $("msg").textContent="Producto nuevo creado. Póngale nombre, costo y ofertas.";
+}
+$("pnOf").addEventListener("change",render);
+$("crear").addEventListener("click",crearProducto);
+$("crearTop").addEventListener("click",crearProducto);
+$("duplicar").addEventListener("click",function(){
+  var c=JSON.parse(JSON.stringify(leer())); c.id="p"+Date.now(); c.nombre=c.nombre+" (copia)"; state.items.push(c); abrir(c.id);
+});
+var borrarArmado=0;
+$("eliminar").addEventListener("click",function(){
+  var b=this;
+  if(Date.now()-borrarArmado>4000){borrarArmado=Date.now();b.textContent="¿Seguro? Clic otra vez para borrar";setTimeout(function(){b.textContent="Eliminar producto";},4000);return;}
+  borrarArmado=0;b.textContent="Eliminar producto";
+  state.items=state.items.filter(function(x){return x.id!==state.activo;});
+  if(!state.items.length)state.items=defaults();
+  abrir(state.items[0].id);
+});
+$("foto").addEventListener("change",function(){
+  var f=this.files&&this.files[0]; if(!f)return;
+  var rd=new FileReader();
+  rd.onload=function(){
+    var im=new Image();
+    im.onload=function(){
+      var k=Math.min(1,440/Math.max(im.width,im.height)), c=document.createElement("canvas");
+      c.width=Math.round(im.width*k); c.height=Math.round(im.height*k);
+      c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+      var u=c.toDataURL("image/webp",0.86); if(u.indexOf("data:image/webp")!==0)u=c.toDataURL("image/png");
+      activo().img=u; guardar();
+    };
+    im.onerror=function(){$("msg").textContent="No se pudo leer esa imagen. Pruebe con un JPG o PNG.";};
+    im.src=rd.result;
+  };
+  rd.readAsDataURL(f); this.value="";
+});
+function todoEn(nuevo){
+  /* Una sola moneda para todo: captura, vista, pauta y costos fijos. */
+  var c=$("cap"),viejoC=c.dataset.v||capOf(activo());
+  if(viejoC!==nuevo){["costo","flete","fx","fleteDev","xDev","otros","retFijo","ticketMax","p1","p2","p3"].forEach(function(k){var v=val(k);if(v)$(k).value=Math.round(cvF(v,viejoC,nuevo)*10000)/10000;});}
+  c.value=nuevo;c.dataset.v=nuevo;activo().cap=nuevo;
+  var pm=$("pmon"),deP=pm.dataset.v||"COP",q=Math.pow(10,(MON[nuevo]||MON.COP).dec);
+  if(deP!==nuevo)["inversion","cpa"].forEach(function(k){var v=val(k);if(v)$(k).value=Math.round(cvF(v,deP,nuevo)*q)/q;});
+  pm.value=nuevo;pm.dataset.v=nuevo;
+  var fm=$("fmon"),deF=fm.dataset.v||"COP"; if(deF!==nuevo){var v=val("fijos");if(v)$("fijos").value=Math.round(cvF(v,deF,nuevo)*q)/q;}
+  fm.value=nuevo;fm.dataset.v=nuevo;
+  state.moneda=nuevo;$("moneda").value=nuevo;capVis();pTags();guardar();
+}
+["fmon","pmon","moneda","cap"].forEach(function(id){$(id).addEventListener("change",function(){todoEn(this.value);});});
+$("pais").addEventListener("change",function(){
+  var p=this.value, it=leer(), viejo=$("cap").value, ops=opcionesDe(p);
+  if(ops.indexOf(viejo)<0){setConv(it);var f=aUSD(1,viejo);["costo","inversion","cpa","flete","fx","fleteDev","xDev","otros","retFijo","fijos","ticketMax","p1","p2","p3"].forEach(function(k){var v=val(k);if(v)$(k).value=Math.round(v*f*100)/100;});viejo="USD";}
+  if(PAISES[p]){$("tasaNio").value=PAISES[p].tasa;$("costoNio").value="";}
+  $("dcost").value=p==="VE"?2600:0; $("trm").value=TRM0;
+  if(/^Producto nuevo · /.test($("nombre").value)){var no=$("pais").selectedOptions[0];$("nombre").value="Producto nuevo · "+(PAISES[p]?PAISES[p].nom||no.text.replace(/ \(.*/,""):"Colombia");}
+  niVis(p); llenarSel("cap",ops,viejo); state.moneda=viejo; llenarSel("moneda",ops,viejo); capVis(); $("cap").dataset.v=viejo;
+  todoEn(PAISES[p]?PAISES[p].cod:"COP");
+  if(presetDe(p))$("presetNi").click();
+});
+$("presetPais").addEventListener("change",presetUI);
+$("veBox").addEventListener("click",function(ev){
+  var b=ev.target.closest("button"); if(!b)return;
+  var k=tasaForm($("cap").value), usd=function(u){return Math.round(u*k*100)/100;}, que=b.getAttribute("data-ve"), par=(b.getAttribute("data-set")||"").split(":");
+  if(que==="hoja"){var v={flete:usd(6),fleteDev:usd(6),xDev:0,fx:0,cancel:20,dev:25,comPct:0,plat:0,retiro:3,dcost:2600};Object.keys(v).forEach(function(x){$(x).value=v[x];});$("msg").textContent="Valores Dropanas cargados en este producto.";}
+  else if(que==="tasas"){var vp=$("cpaCop").value;guardar();tasaVE(activo());cargar(activo());$("cpaCop").value=vp;
+    if(val("cpaCop")>0)$("cpa").value=cvF(val("cpaCop"),"COP",$("pmon").value);traerTasas();}
+  else $(par[0]).value=par[0]==="otros"?usd(+par[1]):+par[1];
+  guardar();
+});
+$("presetSave").addEventListener("click",function(){
+  var p=$("presetPais").value;var k=tasaForm($("cap").value),r2=function(x){return Math.round(x/k*1e5)/1e5;};
+  state.presets=state.presets||{};state.presets[p]={flete:r2(val("flete")),fleteDev:r2(val("fleteDev")),xDev:r2(val("xDev")),fx:r2(val("fx")),cancel:val("cancel"),dev:val("dev"),comPct:val("comPct"),plat:val("plat"),retiro:val("retiro"),retFijo:r2(val("retFijo")),retMes:val("retMes"),dcost:val("dcost")};
+  presetUI();guardar();$("msg").textContent="Costos de "+nomP(p)+" guardados en este navegador.";
+});
+$("presetNi").addEventListener("click",function(){
+  var p=$("presetPais").value,x=presetDe(p);if(!x)return;var pa=$("pais").value;
+  if(PAISES[pa]&&!(val("tasaNio")>0))$("tasaNio").value=PAISES[pa].tasa;
+  var cv=tasaForm($("cap").value), c2=function(u){return Math.round(u*cv*100)/100;};
+  var v={flete:c2(x.flete),fx:c2(x.fx||0),fleteDev:c2(x.fleteDev),xDev:c2(x.xDev||0),cancel:x.cancel,dev:x.dev,comPct:x.comPct,plat:x.plat,retiro:x.retiro,retFijo:c2(x.retFijo||0),retMes:x.retMes||0};
+  if(x.dcost!==undefined)v.dcost=x.dcost;
+  Object.keys(v).forEach(function(k){$(k).value=v[k];});
+  if(!(val("trm")>0))$("trm").value=TRM0;
+  if(val("costoNio")>0&&$("cap").value==="USD")$("costo").value=Math.round(val("costoNio")/val("tasaNio")*10000)/10000;
+  $("margenObj").value=20;
+  guardar();
+});
+
+base10(state);
+/* Venezuela se costea con el dólar a $ 2.600: se aplica una vez a lo que ya estaba guardado. */
+if(!state.b11){state.items.forEach(function(x){if(x.pais==="VE"&&!(x.dcost>0))x.dcost=2600;});if(state.presets&&state.presets.VE&&!(state.presets.VE.dcost>0))state.presets.VE.dcost=2600;state.b11=1;}
+if(!state.items.some(function(x){return x.id===state.activo;}))state.activo=state.items[0].id;
+state.items.forEach(function(x){if(x.id==="z0"&&!x.img){x.img=ZIMG;if(/shot 30 ml/.test(x.nombre))x.nombre=x.nombre.replace("shot 30 ml","bebida energizante 240 ml").replace("ZAFIR ·","ZAFIR ·");}});
+cargar(activo()); render(); rail();
+/* ===== Tasas al día =====
+   Al abrir, la página consulta la tasa BCV, la TRM y el cambio de los demás países. Si no hay conexión
+   (o el sitio donde está publicada no deja consultar), usa las que trae escritas y muestra su fecha. */
+function tasaVE(it){
+  /* Los precios de Venezuela se piensan en dólares: si están escritos en bolívares, se reajustan para valer los mismos dólares. */
+  if(it.pais!=="VE"){if(PAISES[it.pais]&&capOf(it)!=="COP")it.trm=TRM0;return;} var n=PAISES.VE.tasa, v=it.tasaNio||n, k=n/v;
+  if(Math.abs(k-1)>1e-9){
+    if(capOf(it)==="VES"){["costo","inversion","cpa","flete","fx","fleteDev","xDev","otros","retFijo","fijos","ticketMax"].forEach(function(c){if(it[c])it[c]=Math.round(it[c]*k*10000)/10000;});(it.ofertas||[]).forEach(function(o){if(o.precio)o.precio=Math.round(o.precio*k*100)/100;});}
+    if(it.costoNio)it.costoNio=Math.round(it.costoNio*k*100)/100;
+  }
+  it.tasaNio=n; it.trm=TRM0;
+}
+var tasasT=0;
+function traerTasas(){
+  if(!window.fetch)return; tasasT=Date.now();
+  function pedir(u){return fetch(u,{cache:"no-store"}).then(function(x){if(!x.ok)throw 0;return x.json();}).catch(function(){return null;});}
+  Promise.all([pedir("https://ve.dolarapi.com/v1/dolares/oficial"),pedir("https://co.dolarapi.com/v1/trm"),pedir("https://open.er-api.com/v6/latest/USD")]).then(function(q){
+    var ves=q[0]&&+q[0].promedio, trm=q[1]&&+q[1].valor, ot=q[2]&&q[2].rates, bien=function(v,ref){return v>0&&v>ref/4&&v<ref*20;};
+    if(!bien(ves,PAISES.VE.tasa)||!bien(trm,TRM0))return;
+    PAISES.VE.tasa=ves; TRM0=trm;
+    if(ot)["NI","GT","HN","CR","PE","RD","CL"].forEach(function(p){var z=PAISES[p],v=+ot[z.cod];if(v>z.tasa/2&&v<z.tasa*2){z.tasa=Math.round(v*10000)/10000;z.banco="Tasa del día";z.bn="mercado";}});
+    TASAS={txt:"Consultada hoy, "+new Date().toLocaleDateString("es-CO",{day:"numeric",month:"long"}),vivo:true};
+    var ve=activo().pais==="VE", vp=$("cpaCop").value;
+    state.items.forEach(tasaVE);
+    if(PAISES[activo().pais]){cargar(activo());$("cpaCop").value=vp;}else niVis($("pais").value);
+    guardar();
+  });
+}
+traerTasas();
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&Date.now()-tasasT>6*3600e3)traerTasas();});
+/*FUTURISTA*/
+(function(){
+var RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* Números que corren al cambiar */
+var NIDS=["hBig","gVal","kUnit","kCpaMax","kRoas","kPauta","kRoi"],ULT={},ANI={};
+function partes(t){var m=/^(.*?)(\d[\d.]*(?:,\d+)?)(.*)$/.exec(t||"");if(!m)return null;var neg=/[−-]/.test(m[1]);var s=m[2],dec=s.indexOf(",")>=0?s.length-s.indexOf(",")-1:0;return {pre:m[1].replace(/[−-]/g,""),suf:m[3],v:(neg?-1:1)*parseFloat(s.replace(/\./g,"").replace(",",".")),dec:dec};}
+function correr(id){var el=$(id);if(!el)return;var nt=el.textContent,old=ULT[id];ULT[id]=nt;if(RM||!old||old===nt)return;var a=partes(old),b=partes(nt);if(!a||!b||a.pre!==b.pre||a.suf!==b.suf)return;
+  if(ANI[id])cancelAnimationFrame(ANI[id]);var t0=performance.now(),D=520;
+  (function paso(t){var k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3),v=a.v+(b.v-a.v)*e;
+    el.textContent=k>=1?nt:(v<0?"−":"")+b.pre+Math.abs(v).toLocaleString("es-CO",{minimumFractionDigits:b.dec,maximumFractionDigits:b.dec})+b.suf;
+    if(k<1)ANI[id]=requestAnimationFrame(paso);else ANI[id]=0;})(t0);}
+NIDS.forEach(function(id){var e=$(id);if(e)ULT[id]=e.textContent;});function semaforo(){Array.prototype.forEach.call(document.querySelectorAll("#sens td[data-m]"),function(td){var t=td.textContent.replace(/\./g,"").replace(",",".").replace(/[^0-9.\-−]/g,"").replace("−","-"),m=parseFloat(t);if(!isFinite(m))return;var h=m<=0?0:m<10?m*2:m<20?25+(m-10)*2.5:Math.min(140,95+(m-20)*3);
+  td.style.background="linear-gradient(180deg,hsla("+h+",85%,52%,.78),hsla("+h+",85%,36%,.5))";td.style.borderColor="";if(!td.classList.contains("now"))td.style.boxShadow="inset 0 0 0 1px hsla("+h+",90%,65%,.7),0 0 14px -4px hsla("+h+",90%,55%,.8)";});}
+var R0=render;render=function(){var x=R0.apply(this,arguments);try{NIDS.forEach(correr);semaforo();}catch(e){}return x;};semaforo();
+/* Inclinación 3D con el mouse */
+if(!RM&&window.matchMedia&&matchMedia("(hover:hover) and (pointer:fine)").matches){
+  var act=null;
+  document.addEventListener("mousemove",function(ev){var el=ev.target.closest&&ev.target.closest(".hero,.kpi,.offer");
+    if(act&&act!==el){act.style.transform="";act=null;}if(!el)return;act=el;var r=el.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width-.5,y=(ev.clientY-r.top)/r.height-.5,M=el.classList.contains("hero")?3:9;
+    el.style.transform="perspective(900px) rotateY("+(x*M).toFixed(2)+"deg) rotateX("+(-y*M).toFixed(2)+"deg) translateZ(0)";});
+  document.addEventListener("mouseleave",function(){if(act){act.style.transform="";act=null;}});
+}
+/* Arranque rápido */
+function qn(id){var v=parseNum($(id).value,"q");return isFinite(v)&&v>0?v:0;}
+$("qPais").value=$("pais").value in PAISES||$("pais").value==="CO"?$("pais").value:"CO";
+$("qGo").addEventListener("click",function(){
+  var c=qn("qCosto"),p=[qn("qP1"),qn("qP2"),qn("qP3")];
+  if(!(c>0)||!(p[0]>0||p[1]>0||p[2]>0)){$("qHint").innerHTML="<span class='iaerr'>Ponga el costo y al menos un precio.</span>";return;}
+  $("pais").value=$("qPais").value;crearProducto();
+  $("nombre").value=$("qNombre").value.trim()||"Producto nuevo";$("costo").value=c;
+  [1,2,3].forEach(function(n){$("u"+n).value=n;$("p"+n).value=p[n-1];$("m"+n).value=0;});
+  guardar();$("qHint").innerHTML="<span class='iaok'>Listo: producto creado y calculado. Mire el resultado arriba y ajuste lo que quiera abajo.</span>";
+  document.querySelector(".hero").scrollIntoView({behavior:RM?"auto":"smooth",block:"start"});
+});
+/* IA: instrucciones y respuesta */
+var CAMPOS={costo_unidad:"costo",flete:"flete",flete_extra_por_unidad:"fx",flete_devolucion:"fleteDev",cancelacion_pct:"cancel",devolucion_pct:"dev",comision_recaudo_pct:"comPct",comision_plataforma_pct:"plat",retiro_pct:"retiro",otros_costos_pedido:"otros",costos_fijos_mes:"fijos",inversion_pauta_mes:"inversion",cpa:"cpa",dias_ciclo_caja:"ciclo",reinversion_pct:"reinv",margen_buscado_pct:"margenObj",cobro_fijo_por_retiro:"retFijo",retiros_al_mes:"retMes",dolar_para_costear_cop:"dcost",cargo_extra_devolucion:"xDev"};
+function plantilla(){var i=leer(),o={nombre:i.nombre,pais:i.pais,moneda:i.cap};var inv={};for(var k in CAMPOS)inv[CAMPOS[k]]=k;
+  o.costo_unidad=i.costo;o.ofertas=i.ofertas.map(function(x){return {unidades:x.unid,precio:x.precio,porcentaje_pedidos:x.mix};});
+  ["flete","fx","fleteDev","cancel","dev","comPct","plat","retiro","otros","retFijo","retMes","dcost","xDev"].forEach(function(k){o[inv[k]]=+(+i[k]||0).toFixed(4);});
+  var q=Math.pow(10,(MON[i.cap]||MON.COP).dec);o.costos_fijos_mes=Math.round(i.fijos*q)/q;o.inversion_pauta_mes=Math.round(i.inversion*q)/q;o.cpa=$("cpa").dataset.auto==="1"?0:Math.round(i.cpa*q)/q;
+  o.dias_ciclo_caja=i.ciclo;o.reinversion_pct=i.reinv;o.margen_buscado_pct=i.margenObj;return o;}
+function prompt(){return "Actúe como mi analista de rentabilidad para dropshipping contra entrega en Latinoamérica.\n"+
+ "Voy a usar una calculadora de rentabilidad. Su trabajo: con los datos, capturas o métricas que yo le dé (Meta Ads, mi plataforma de pedidos, mi proveedor o transportadora), llenar este bloque JSON y devolvérmelo.\n\n"+
+ "REGLAS:\n- Responda con UN solo bloque JSON, con estas mismas claves, sin comentarios dentro.\n"+
+ "- Todo valor de dinero va en la moneda de \"moneda\" (COP, USD, NIO, GTQ, HNL, VES, CRC, PEN, DOP o CLP). \"pais\": CO, NI, GT, HN, VE, CR, EC (Ecuador, en USD), PE, RD (República Dominicana) o CL (Chile).\n"+
+ "- Los porcentajes van como número (40 = 40%). La devolución es sobre los paquetes despachados (de 10 se devuelven 4 = 40).\n"+
+ "- \"cpa\": si el producto es nuevo déjelo en 0 (la calculadora proyecta el CPA para ganar). Póngalo solo si yo le doy un CPA real de Meta o uno que quiero probar.\n"+
+ "- \"porcentaje_pedidos\": si no hay datos, déjelos en 0 (la calculadora reparte parejo entre las ofertas con precio).\n"+
+ "- \"dolar_para_costear_cop\": siempre en pesos colombianos por dólar, sin importar \"moneda\". En Venezuela es 2600; en los demás países va en 0.\n"+
+ "- NO invente datos. Si falta algo, deje el valor que ya trae el bloque y dígame al final, fuera del JSON, qué le faltó.\n\n"+
+ "Bloque actual de la calculadora:\n```json\n"+JSON.stringify(plantilla(),null,2)+"\n```\n\nMis datos:\n";}
+function copiar(t,ok){function fb(){var ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();var r=false;try{r=document.execCommand("copy");}catch(e){}document.body.removeChild(ta);ok(r);}
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(function(){ok(true);},fb);else fb();}
+function avisar(h){$("iaMsg").innerHTML=h;}
+$("iaCopy").addEventListener("click",function(){var t=prompt();copiar(t,function(r){avisar(r?"<span class='iaok'>Instrucciones copiadas. Péguelas en su IA (Ctrl+V) y agregue sus datos o capturas.</span>":"No se pudo copiar solo: seleccione el texto que apareció en la caja y cópielo.");if(!r){$("iaIn").value=t;$("iaIn").select();}});});
+Array.prototype.forEach.call(document.querySelectorAll(".iaGo"),function(a){a.addEventListener("click",function(){var t=prompt();copiar(t,function(){});var u=a.getAttribute("data-u");if(u&&t.length<6000)a.href=u+encodeURIComponent(t);avisar("<span class='iaok'>Instrucciones copiadas. Si no aparecen escritas en "+a.textContent+", péguelas con Ctrl+V.</span>");});});
+/* Exportar todos los productos para un bot (Grok, ChatGPT, etc.). No cambia ningún dato. */
+function productoBot(it){var inv={};for(var k in CAMPOS)inv[CAMPOS[k]]=k;var o={nombre:it.nombre,pais:it.pais||"CO",moneda:capOf(it)};
+  o.costo_unidad=+it.costo||0;o.ofertas=(it.ofertas||[]).filter(function(x){return x&&x.precio>0;}).map(function(x){return {unidades:x.unid,precio:x.precio,porcentaje_pedidos:x.mix||0};});
+  ["flete","fx","fleteDev","cancel","dev","comPct","plat","retiro","otros","retFijo","retMes","fijos","inversion","cpa","ciclo","reinv","margenObj","dcost","xDev"].forEach(function(k){o[inv[k]]=+(+it[k]||0).toFixed(4);});
+  if(it.fmon&&it.fmon!==o.moneda)o.nota_moneda="costos_fijos_mes guardado en "+o.moneda;return o;}
+function promptBot(){var a=activo();try{var cur=leer();a=Object.assign({},a,cur);}catch(e){}
+  var lista=state.items.map(function(it){return productoBot(it.id===a.id?a:it);});
+  return "Usted es mi analista de rentabilidad para dropshipping contra entrega (COD) en Latinoamérica. Abajo le paso TODOS mis productos de mi calculadora en JSON y el método exacto con el que calcula. Úselo para responderme sobre cualquiera de ellos (CPA tope, ganancia, qué cambiar) y para crear productos nuevos con el mismo formato.\n\n"+
+  "MÉTODO (igual que la calculadora):\n"+
+  "- Todo dinero de un producto va en su \"moneda\". Porcentajes como número (40 = 40%).\n"+
+  "- c = cancelacion_pct/100 (no se despachan). d = devolucion_pct/100 × (1−c) (la devolución es sobre lo despachado). e = 1 − c − d (entregados por cada pedido generado).\n"+
+  "- Por oferta: flete = flete + (unidades−1) × flete_extra_por_unidad. Llega a la wallet por pedido generado = e × (precio × (1 − recaudo% − plataforma%) − costo_unidad × unidades − flete − otros_costos_pedido) − d × (flete_devolucion + cargo_extra_devolucion). Solo se paga flete de ida; los devueltos pagan flete_devolucion más cargo_extra_devolucion.\n"+
+  "- Retiro = retiro_pct de lo que llega a la wallet. Colchón = (wallet − retiro) × (1 − dolar_para_costear_cop ÷ TRM), solo fuera de Colombia, si dolar_para_costear_cop es mayor que 0 y menor que la TRM. A (margen por pedido generado antes de pauta) = wallet − retiro − colchón, promediado por porcentaje_pedidos (si todos están en 0, reparto parejo entre las ofertas con precio).\n"+
+  "- CPA proyectado (tope por pedido generado para ganar el margen buscado) = A − margen_buscado_pct/100 × e × ticket promedio. Si cpa viene en 0 es porque es producto nuevo: use el proyectado.\n"+
+  "- Pedidos al mes = inversion_pauta_mes ÷ CPA. Utilidad del mes = pedidos × A − pauta − costos_fijos_mes − cobro_fijo_por_retiro × retiros_al_mes.\n"+
+  "- Semáforo de margen neto: rojo menor a 10%, naranja 10-20%, verde 20% o más.\n"+
+  "- Tasas: 1 USD = "+[TRM0+" COP (TRM)",PAISES.NI.tasa+" NIO",PAISES.GT.tasa+" GTQ",PAISES.HN.tasa+" HNL",PAISES.VE.tasa+" VES (BCV)",PAISES.CR.tasa+" CRC",PAISES.PE.tasa+" PEN",PAISES.RD.tasa+" DOP",PAISES.CL.tasa+" CLP"].join(", ")+". En Venezuela cada dólar recibido se costea a 2600 COP. Si le doy una tasa más nueva, use la mía.\n\n"+
+  "REGLAS: no invente datos; si falta algo, dígamelo. Cuando cree o cambie un producto, devuélvalo en UN bloque JSON con estas mismas claves, para pegarlo en mi calculadora.\n\n"+
+  "MIS PRODUCTOS ("+lista.length+"):\n```json\n"+JSON.stringify(lista,null,2)+"\n```\n";}
+$("iaAll").addEventListener("click",function(){var t=promptBot();copiar(t,function(r){avisar(r?"<span class='iaok'>Listo: copiados sus "+state.items.length+" productos con el método de cálculo. Péguelos en su bot (Ctrl+V). Sus productos siguen aquí, no se borró nada.</span>":"No se pudo copiar solo: seleccione el texto que apareció en la caja y cópielo.");if(!r){$("iaIn").value=t;$("iaIn").select();}});});
+function leerIA(t){t=String(t||"");var m=/```(?:json)?\s*([\s\S]*?)```/i.exec(t);if(m)t=m[1];var a=t.indexOf("{"),b=t.lastIndexOf("}");if(a<0||b<=a)throw new Error("No encontré el bloque { ... } en lo que pegó.");
+  var s=t.slice(a,b+1).replace(/[\u201c\u201d]/g,'"').replace(/,\s*([}\]])/g,"$1");return JSON.parse(s);}
+function nn(v){if(typeof v==="string")v=parseNum(v,"q");return typeof v==="number"&&isFinite(v)&&v>=0?v:null;}
+function aplicarIA(nuevo){var d;try{d=leerIA($("iaIn").value);}catch(e){avisar("<span class='iaerr'>"+esc(e.message.indexOf("JSON")>=0||e instanceof SyntaxError?"El bloque no se pudo leer. Pídale a la IA que responda solo con el JSON.":e.message)+"</span>");return;}
+  var pais=String(d.pais||"").toUpperCase();if(!(pais in PAISES)&&pais!=="CO")pais=nuevo?"CO":$("pais").value;
+  if(nuevo){$("pais").value=pais;crearProducto();}
+  var mon=String(d.moneda||"").toUpperCase();todoEn(MON[mon]&&opcionesDe($("pais").value).indexOf(mon)>=0?mon:$("cap").value);
+  if(typeof d.nombre==="string"&&d.nombre.trim())$("nombre").value=d.nombre.trim().slice(0,140);
+  var n=0;for(var k in CAMPOS){var v=nn(d[k]);if(v===null||(CAMPOS[k]==="dcost"&&!v))continue;$(CAMPOS[k]).value=v;n++;}
+  if(nn(d.cpa)!==null)$("cpa").dataset.auto=nn(d.cpa)>0?"0":"1";
+  if(Array.isArray(d.ofertas))d.ofertas.slice(0,3).forEach(function(o,j){if(!o)return;var u=nn(o.unidades),p=nn(o.precio),m=nn(o.porcentaje_pedidos);if(u)$("u"+(j+1)).value=Math.max(1,Math.round(u));if(p!==null)$("p"+(j+1)).value=p;if(m!==null)$("m"+(j+1)).value=Math.min(100,m);n++;});
+  guardar();avisar("<span class='iaok'>Listo: "+n+" datos cargados "+(nuevo?"en un producto nuevo":"en el producto abierto")+". Revise el resultado arriba.</span>");
+  document.querySelector(".hero").scrollIntoView({behavior:RM?"auto":"smooth",block:"start"});}
+$("iaNew").addEventListener("click",function(){aplicarIA(true);});
+$("iaUpd").addEventListener("click",function(){aplicarIA(false);});
+/* Si la página se actualiza sola, conserva lo escrito que aún no se guarda en un producto. */
+var SUELTOS=["qNombre","qPais","qCosto","qP1","qP2","qP3","iaIn","cpaCop"],HOT=window.claude&&window.claude.hot;
+if(HOT&&HOT.snapshot)HOT.snapshot(function(){var o={};SUELTOS.forEach(function(k){o[k]=$(k).value;});return o;});
+function volver(d){if(d)SUELTOS.forEach(function(k){if(typeof d[k]==="string"&&d[k])$(k).value=d[k];});}
+if(HOT&&HOT.ready)HOT.ready(volver);else if(HOT)volver(HOT.data);
+})();
+</script>
+</body>
+</html>

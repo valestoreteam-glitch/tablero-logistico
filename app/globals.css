@@ -303,6 +303,7 @@ body.modo-tv .anillo-cuenta { width: 92px; height: 92px; }
 }
 .h-cabeza { display: flex; gap: 16px; align-items: center; justify-content: space-between; padding: 12px 16px; flex-wrap: wrap; }
 .h-cabeza h1 { margin: 0; font-size: clamp(26px, 4vw, 40px); letter-spacing: -0.03em; }
+.h-ir { color: #04101f; background: linear-gradient(90deg, #22d3ee, #818cf8); font-weight: 700; font-size: 14px; text-decoration: none; padding: 8px 16px; border-radius: 999px; }
 .h-ojo { margin: 0; letter-spacing: 0.16em; font-size: 11px; color: #67e8f9; }
 .h-vivo, .h-reloj { margin: 0; color: #bae6fd; font-size: 13px; }
 .h-vivo.en_vivo { color: #6ee7b7; }

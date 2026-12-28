@@ -56,3 +56,10 @@ La dirección de producción es https://tablero-logistico-valestoreteam-glitch.v
 ## Publicación
 
 El proyecto de Vercel está conectado a este repositorio: cada push a `main` se publica solo en producción.
+
+## Calculadora de rentabilidad
+
+Está en `/calculadora`, detrás de la misma clave del tablero. Es la calculadora publicada, sin cambios, en `public/calculadora-app/index.html`.
+
+- Para actualizarla: `node scripts/traer-calculadora.mjs /ruta/a/index.html`. No acepta la copia que trae el catálogo propio, porque este repositorio es público.
+- Los productos se guardan en el navegador de cada persona y por dirección web. Para pasarlos desde la otra calculadora: allá «Descargar respaldo» (`scripts/boton-respaldo-calculadora.js`), aquí «Traer mis productos». Solo agrega; nunca borra ni reemplaza.
