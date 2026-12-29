@@ -56,3 +56,12 @@ La dirección de producción es https://tablero-logistico-valestoreteam-glitch.v
 ## Publicación
 
 El proyecto de Vercel está conectado a este repositorio: cada push a `main` se publica solo en producción.
+
+## Avisos
+
+`/avisos` guarda las novedades que publican las plataformas (vías, clima, feriados, fallas): texto y hasta 4 fotos, por país. Para activarla:
+
+1. Ejecutar `supabase/avisos.sql` en la base vale-logistica.
+2. Crear en Vercel la variable `SUPABASE_SERVICE_KEY` (llave privada de esa base, sin el prefijo `NEXT_PUBLIC_`) y volver a desplegar.
+
+La tabla y las fotos no se pueden leer con la clave pública: solo a través del servidor, detrás de la clave del equipo.

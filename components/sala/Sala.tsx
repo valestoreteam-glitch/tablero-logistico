@@ -11,6 +11,7 @@ import { barrasDiarias, desglose, pedidosPorPlataforma, etiquetaDia, novedadesUr
 import { useLineaODemo } from "@/lib/demo";
 import { PLATAFORMAS, resumenPlataforma, type Plataforma } from "@/lib/plataformas";
 import { Movimientos } from "@/components/sala/Movimientos";
+import { FranjaAvisos } from "@/components/avisos/Franja";
 
 const Globo = dynamic(() => import("@/components/sala/Globo"), {
   ssr: false,
@@ -97,6 +98,7 @@ export function Sala() {
         <p className="h-reloj">{reloj}</p>
       </header>
 
+      <FranjaAvisos />
       <Plataformas bolsa={linea.bolsa} />
       <Movimientos bolsa={linea.bolsa} demo={linea.demo} pais={pais} />
 
