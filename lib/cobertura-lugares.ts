@@ -60,7 +60,7 @@ export function crearRespuesta(d: DatosCob, { nota, fijas = {}, listaTxt = "Luga
       const fs = l.filas[k];
       if (!fs?.length) return;
       const rojas = new Set<string>();
-      for (const f of fs) for (const z of (f[5] ?? "").split(",")) { const c = limpio(z).replace(TIPO, ""); if (c.length > 4 && t.includes(` ${c} `)) rojas.add(z.trim()); }
+      for (const f of fs) for (const z of (f[5] ?? "").split(",")) { const c = limpio(z).replace(TIPO, ""); if (c.length > 3 && t.includes(` ${c} `)) rojas.add(z.trim()); }
       if (rojas.size) avisosRojos.push(`${nombre} marca zona roja en ${[...rojas].join(", ")}: ofrezca un punto de encuentro o retiro en agencia.`);
       const v = mejor(fs, t, l);
       if (v.length) ubicado = true;

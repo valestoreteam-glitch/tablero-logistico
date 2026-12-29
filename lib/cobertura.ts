@@ -221,7 +221,7 @@ export const PROMESA_TXT: Record<string, [string, string][]> = {
     ["Mapa de tiempos", "Promedio en días por cantón al 20 de noviembre de 2026, de la creación en el sistema a entregado. No hay tiempo por distrito. Un cantón sin entregas no afirma que no lleguen: solo que no hay promedio en el período."],
   ],
   Ecuador: [["Gintracom, Servientrega y Laarcourier", "Tiempos pendientes: falta la cobertura real."]],
-  "República Dominicana": [["Gintracom", "Tiempos pendientes: falta la cobertura real."]],
+  "República Dominicana": [["Gintracom", "2 a 3 días en promedio, según la ciudad y qué tan lejos quede (dato de Effi, 29 de diciembre de 2026)."]],
   Guatemala: [["Meta oficial", "5 días o menos. Los tiempos de las barras son lo que promete cada transportadora, no lo medido."]],
   Honduras: [["Meta oficial", "5 días o menos. Los tiempos de las barras son lo que promete cada transportadora, no lo medido."]],
 };
@@ -258,6 +258,7 @@ export function infoTransportadora(pais: string, n: string): string[] {
     lineas.push(j < 2 ? "Cobertura en todos los distritos válidos (491), confirmado por el dueño el 2 de diciembre de 2026" : "Solo tiempos por cantón: sin cobertura por distrito");
     return lineas;
   }
-  if (pais === "Ecuador" || pais === "República Dominicana") return ["Transportadora válida del catálogo de Effi (se trabaja solo con Effi)", "Cobertura real: pendiente de datos"];
+  if (pais === "República Dominicana") return ["138 destinos en la lista de Effi: 62 normales y 76 especiales", "Agencias para retirar en Santo Domingo, Santiago, Higüey y Punta Cana", "2 a 3 días en promedio"];
+  if (pais === "Ecuador") return ["Transportadora válida del catálogo de Effi (se trabaja solo con Effi)", "Cobertura real: pendiente de datos"];
   return ["Sin datos de cobertura cargados"];
 }
