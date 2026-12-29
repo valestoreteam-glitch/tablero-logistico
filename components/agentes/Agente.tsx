@@ -261,6 +261,25 @@ function Diccionario({ agente }: { agente: AgentePais }) {
         <p className="ag-tenue">{lista.length} de {base.length} novedades.</p>
         <TarjetasNovedades novedades={lista} />
       </section>
+      {agente.reclamos && (
+        <section className="ag-panel" id="reclamos">
+          <h2>{agente.reclamos.titulo}</h2>
+          <p>{agente.reclamos.resumen}</p>
+          <div className="ag-col2">
+            <div>
+              <h3>Paso a paso</h3>
+              <ol className="ag-lista" style={{ listStyle: "decimal", paddingLeft: 20 }}>{agente.reclamos.pasos.map((x) => <li key={x}>{x}</li>)}</ol>
+              <p className="ag-tenue">{agente.reclamos.enlaces.map(([t, u], i) => <span key={u}>{i > 0 && " · "}<a href={u} target="_blank" rel="noreferrer" style={{ color: "#67e8f9" }}>{t}</a></span>)}</p>
+            </div>
+            <div>
+              <h3>Cuándo usar cada motivo</h3>
+              <table className="ag-tabla"><tbody>{agente.reclamos.motivos.map(([x, y]) => <tr key={x}><td><b>{x}</b></td><td>{y}</td></tr>)}</tbody></table>
+              <h3>Ojo</h3>
+              <ul className="ag-lista">{agente.reclamos.ojo.map((x) => <li key={x}>{x}</li>)}</ul>
+            </div>
+          </div>
+        </section>
+      )}
       <section className="ag-panel"><h2>Diccionario logístico</h2><p>Términos que el agente usa y debe explicar igual siempre.</p><SeccionGlosario /></section>
     </>
   );

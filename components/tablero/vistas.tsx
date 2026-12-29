@@ -1,5 +1,6 @@
 "use client";
 
+import { NovedadesChile } from "@/components/tablero/novedades-chile";
 import { useState } from "react";
 import bodegasCo from "@/data/bodegas-co.json";
 import oficinasJson from "@/data/oficinas.json";
@@ -283,6 +284,7 @@ export function VistaNovedades() {
           </Caja>
         ))}
       </div>
+      {pais === "Chile" && <NovedadesChile />}
     </div>
   );
 }

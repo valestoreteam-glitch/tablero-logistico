@@ -36,7 +36,7 @@ const NOVEDADES_RM: Novedad[] = [
   { nombre: "Difícil acceso", significa: "Calle cerrada, angosta, en mal estado o con feria.", quien: "tienda", como: "Dar referencias precisas o acordar un punto cercano." },
   { nombre: "Orden público o clima", significa: "Marchas, disturbios, lluvia, derrumbes.", quien: "tienda", como: "Avisar al cliente y reprogramar cuando se normalice." },
   { nombre: "Déficit de capacidad", significa: "El producto no salió a ruta por tamaño o peso.", quien: "tienda", como: "Avisar al cliente; revisar peso y medidas antes de despachar." },
-  { nombre: "Siniestro", significa: "Robo o pérdida en la transportadora.", quien: "plataforma", como: "Informar al cliente, ofrecer reposición o reembolso y reclamar la indemnización dentro del plazo." },
+  { nombre: "Siniestro", significa: "Robo o pérdida en la transportadora.", quien: "plataforma", como: "Contarle al cliente lo que pasó y ofrecerle reposición o reembolso. Seguir el caso con Dropi." },
 ];
 
 const ESTADOS_RM: [string, string][] = [
@@ -56,7 +56,7 @@ const ESTADOS_RM: [string, string][] = [
 export const DICCIONARIOS_CL: Diccionario[] = [
   {
     id: "bluexpress", transportadora: "Blue Express", pais: "Chile", fuente: "Dropi Chile: Novedades y estados Blue-Express", drive: D("1iDyByabNpsx11N6QA1KGXEzsESFps6wL"),
-    plazos: [PLAZO, GESTION, "Máximo 2 intentos de entrega.", "Punto Blue Express: 7 días para retirar, solo guías SIN recaudo.", "Indemnización: 48 horas desde la recepción."],
+    plazos: [PLAZO, GESTION, "Máximo 2 intentos de entrega.", "Punto Blue Express: 7 días para retirar, solo guías SIN recaudo."],
     estados: [
       ["Retirado / admitida en sucursal", "Recogido al proveedor o recibido en un punto."],
       ["En tránsito / arribado", "En viaje, o ya en la comuna o región de destino."],
@@ -88,7 +88,7 @@ export const DICCIONARIOS_CL: Diccionario[] = [
   },
   {
     id: "starken", transportadora: "Starken", pais: "Chile", fuente: "Dropi Chile: Novedades y estados Starken", drive: D("1M4yvF7_u5Q5dBRdfNtw9_p2HN73B5qog"),
-    plazos: [PLAZO, GESTION, "Máximo 3 intentos de entrega.", "Entrega futura: hasta 7 días calendario desde la novedad.", "Sucursal: 5 días para retirar, solo guías SIN recaudo.", "Indemnización: 12 horas desde la recepción."],
+    plazos: [PLAZO, GESTION, "Máximo 3 intentos de entrega.", "Entrega futura: hasta 7 días calendario desde la novedad.", "Sucursal: 5 días para retirar, solo guías SIN recaudo."],
     estados: [
       ["En origen", "Retirado en la bodega del proveedor."],
       ["En proceso de recepción", "En una sucursal o centro de la transportadora."],
@@ -115,7 +115,7 @@ export const DICCIONARIOS_CL: Diccionario[] = [
   },
   ...([["veloces", "Veloces", "1xg9-Qm2Br0qf3NcbdoIv5ijiCC7jjVou"], ["wiilog", "Wiilog", "1gnDLG-PexWTXlPrHeFt5VYc5-v6ZRct3"]] as const).map(([id, t, drive]): Diccionario => ({
     id, transportadora: t, pais: "Chile", fuente: `Dropi Chile: Novedades y estados ${t}`, drive: D(drive),
-    plazos: [PLAZO, GESTION, "Máximo 3 intentos de entrega.", "Sin sucursales: no hay retiro por el cliente.", "Indemnización: 3 días hábiles desde la recepción."],
+    plazos: [PLAZO, GESTION, "Máximo 3 intentos de entrega.", "Sin sucursales: no hay retiro por el cliente."],
     estados: ESTADOS_RM, novedades: NOVEDADES_RM,
   })),
 ];

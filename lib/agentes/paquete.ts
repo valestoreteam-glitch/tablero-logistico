@@ -62,6 +62,9 @@ export function paqueteMarkdown(a: AgentePais): string {
     "",
     "## 3. Reglas del país",
     ...a.reglas.map((x) => `- ${x}`),
+    ...(a.reclamos
+      ? ["", `### ${a.reclamos.titulo}`, a.reclamos.resumen, "", ...a.reclamos.pasos.map((x, i) => `${i + 1}. ${x}`), "", ...a.reclamos.motivos.map(([k, v]) => `- **${k}:** ${v}`), ...a.reclamos.ojo.map((x) => `- ${x}`)]
+      : []),
     "",
     "## 4. Reglas generales (todos los agentes)",
     ...REGLAS_GENERALES.map((r) => `- **${r.titulo}.** ${r.texto}`),

@@ -15,6 +15,8 @@ export type AgentePais = {
   tiempos: [string, string][];
   retiro: string[];
   diccionarios: string[];
+  /** Reclamos a la transportadora, paso a paso (CAS de Dropi). */
+  reclamos?: { titulo: string; resumen: string; pasos: string[]; motivos: [string, string][]; ojo: string[]; enlaces: [string, string][] };
   vendedor: string[];
   pendientes: string[];
 };
@@ -217,16 +219,36 @@ export const AGENTES: AgentePais[] = [
       "Para devolver: responder NO a “volver a ofrecer” y después SÍ a la confirmación de devolver al remitente.",
       "Cambio de dirección: Blue Express, Veloces y Wiilog dentro de la misma región; Starken, según la hoja de condiciones, solo en la misma comuna (su diccionario permite cambiar de comuna dentro de la Región Metropolitana).",
       "Semáforo de comunas: % entregado de Dropi (jul 2026) con los cortes de Colombia sobre lo no entregado: verde menos de 24 %, amarillo menos de 29 %, rojo desde 29 %.",
-      "Reclamos a la transportadora: por el CAS, en Mis Pedidos de Dropi. Orden sin movimiento, solo si pasaron más de 24 horas; corrección de estado, con foto de la guía física y del producto entregado; informar novedad, solo si la guía pasó por ese estado. No reemplaza la respuesta en el panel de novedades. Reabrir antes de 24 horas.",
-      "Indemnizaciones: reportar en 48 horas (Blue Express), 12 horas (Starken) o 3 días hábiles (Veloces y Wiilog) desde la recepción.",
-      "Retiro al proveedor: mínimo 5 bultos (Blue Express y Veloces) o 10 (Starken y Wiilog), coordinado con el ejecutivo de Dropi; Veloces hasta las 17:00.",
-      "Embalaje: caja, sobre o bolsa sellada; nunca papel kraft, film ni sacos. Etiqueta plana y visible en la cara más grande, sin cinta sobre el código. Líquidos y cremas en caja con protección contra derrames.",
+      "Reclamos a la transportadora: por el CAS, en Mis Pedidos de Dropi, solo con guías en movimiento y sin cierre. No reemplaza la respuesta en el panel de novedades.",
       "No se envían: inflamables, tóxicos, corrosivos, perecibles, cadena de frío, cortopunzantes, baterías, armas, plantas ni animales.",
-      "Feriados: en fiestas (Fiestas Patrias, Navidad y Año Nuevo) Dropi suma 1 día al tránsito. El 25 de diciembre y el 1 de enero no hay operación.",
     ],
     tiempos: [["Blue Express (referencia de su servicio Express, no de Dropi)", "De Copiapó a Puerto Montt, 2 días; Iquique, Calama y Antofagasta, 3; Arica, 4; Coyhaique, 7; Punta Arenas, 9"], ["Starken, Veloces y Wiilog", "Pendiente: confirmar en el cotizador de Dropi"], ["Nuevo intento", "Hasta 72 horas después de solucionar la novedad"], ["Meta oficial", "5 días o menos"]],
     retiro: ["En sucursal solo se entregan guías SIN recaudo. Con recaudo no se entrega y se devuelve.", "Blue Express: 7 días para retirar. Starken: 5 días.", "Veloces y Wiilog no tienen sucursales.", "Direcciones al día, en el buscador oficial: Blue Express en mapa-pickup.blue.cl y Starken en starken.cl/sucursales."],
     diccionarios: ["bluexpress", "starken", "veloces", "wiilog"],
+    reclamos: {
+      titulo: "CAS: reclamos a la transportadora",
+      resumen: "El CAS es el canal de Dropi para que la tienda le escriba directo a la transportadora por un pedido con problema.",
+      pasos: [
+        "En Dropi, entrar a Mis Pedidos y buscar el pedido con el problema.",
+        "Tocar el ícono de CAS y escoger Transportadora (Proveedor todavía no está disponible).",
+        "Escoger el motivo: orden sin movimiento, corrección de estado o informar novedad.",
+        "Describir la situación con detalle y subir las pruebas: imágenes o PDF.",
+        "Seguir la respuesta en la Bandeja del CAS, en Activas. Se puede filtrar por transportadora y por estado: activas, finalizadas, no leídas y pospuestas.",
+        "Cuando quede resuelto, tocar Finalizar conversación y calificar.",
+      ],
+      motivos: [
+        ["Orden sin movimiento", "Solo si lleva más de 24 horas sin moverse. Si se movió hoy o en las últimas 24 horas, no se puede abrir."],
+        ["Solicitar corrección de estado", "Cuando ya se entregó y el sistema no lo muestra. Obligatorio: foto de la guía física y foto del producto entregado."],
+        ["Informar novedad", "Solo si la guía pasó por el estado Novedad. Sirve para pedir detalles o reportar un error, no para solucionarla."],
+      ],
+      ojo: [
+        "El CAS no soluciona novedades: la respuesta va siempre en el panel de Novedades de Dropi, en máximo 72 horas hábiles.",
+        "Mientras la guía esté en Novedad, el reparto queda detenido hasta que la tienda responda.",
+        "Solo se atienden guías en movimiento, sin cierre logístico y con un problema puntual.",
+        "Reabrir: dentro de las 24 horas siguientes, y no aplica para Informar novedad. El video dice 48 horas; se usa el plazo del manual.",
+      ],
+      enlaces: [["Manual del CAS", "https://drive.google.com/file/d/1wwVQ5sQ8PfsFhzEc2cT8jT-UrbCLuJxT/view"], ["Video del CAS", "https://drive.google.com/file/d/1u63SoGElI4A9ishxJN9V4zv3XUN1JR04/view"]],
+    },
     vendedor: [
       ...VENDEDOR_BASE,
       "Moneda: pesos chilenos (CLP).",
