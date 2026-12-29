@@ -14,6 +14,7 @@ type Json = { transportadoras: string[]; tiempos: string[]; dias: string[]; luga
 export const cargar = (j: Json): DatosCob => ({ ...j, lugares: (j.lugares as [string, string, string[], Fila[][], [string, string][]?][]).map(([nombre, dep, alias, filas, agencias]) => ({ nombre, deps: [dep], alias, filas, agencias })) });
 
 const TIPO = /^(?:aldea|colonia|col|caserio|canton|barrio|residenciales|residencial|condominio|lotificacion|parcelamiento|finca|sector|comunidad|asentamiento) (?=\S)/;
+const TIPO_ZONA = /^(?:(?:aldea|colonia|col|caserio|canton|barrio|residencial(?:es)?|sector|comunidad|comuna|parroquia|recinto|rcto|cdla|ciudadela|coop|cooperativa|urb|urbanizacion) )+(?=\S{3})/;
 const claves = new Map<string, string[]>();
 /** Formas de reconocer un poblado dentro de una dirección. "Zonas: 1,2,3" vale por cada zona. */
 function formas(pob: string): string[] {
@@ -60,7 +61,7 @@ export function crearRespuesta(d: DatosCob, { nota, fijas = {}, listaTxt = "Luga
       const fs = l.filas[k];
       if (!fs?.length) return;
       const rojas = new Set<string>();
-      for (const f of fs) for (const z of (f[5] ?? "").split(",")) { const c = limpio(z).replace(TIPO, ""); if (c.length > 3 && t.includes(` ${c} `)) rojas.add(z.trim()); }
+      for (const f of fs) for (const z of (f[5] ?? "").split(",")) { const c = limpio(z.replace(/\(.*?\)/g, "").split(/\s[-–]\s/)[0]).replace(TIPO_ZONA, ""); if (c.length > 3 && t.includes(` ${c} `)) rojas.add(z.trim()); }
       if (rojas.size) avisosRojos.push(`${nombre} marca zona roja en ${[...rojas].join(", ")}: ofrezca un punto de encuentro o retiro en agencia.`);
       const v = mejor(fs, t, l);
       if (v.length) ubicado = true;
@@ -81,7 +82,8 @@ export function crearRespuesta(d: DatosCob, { nota, fijas = {}, listaTxt = "Luga
         if (d.tiempos[f[2]]) lineas.push(`Tarda ${d.tiempos[f[2]]}`);
         if (d.dias[f[3]]) lineas.push(`Visita: ${d.dias[f[3]]}`);
         if (f[4]) lineas.push(`Se entrega en: ${f[4]}`);
-        if (f[5]) lineas.push(`Zona roja: ${f[5]}`);
+        const zonas = f[5] ? f[5].split(",") : [];
+        if (zonas.length) lineas.push(zonas.length > 12 ? `Zona roja: ${zonas.length} sectores en la lista. Escriba el barrio en la dirección para revisarlo` : `Zona roja: ${f[5]}`);
         if (f[6]) lineas.push(f[6]);
       }
       if (generico && d.lugares.some((x) => x.filas.some((y) => y.some((z) => z[0]))) && !f?.[6]) lineas.push("La base no trae el detalle por lugar");

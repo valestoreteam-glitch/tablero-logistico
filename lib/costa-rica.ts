@@ -10,4 +10,4 @@ export const leerDireccionCR = crearLectura(DATOS_CR, {
   divisiones: [["sj", "San José"]],
 });
 
-export const responderCR = crearRespuesta(DATOS_CR, { nota: "Tiempos promedio por cantón al 20 de noviembre de 2026, de la creación a la entrega. En Effi salen Moovin y Red Logistic; en Drop, Moovin y WYN.", listaTxt: "Distritos" });
+export const responderCR = crearRespuesta(DATOS_CR, { nota: "Tiempos promedio por cantón al 20 de noviembre de 2026, de la creación a la entrega. Red Logistic trae el tiempo y los días de visita por distrito de la matriz de Effi (noviembre de 2025). En Effi salen Moovin y Red Logistic; en Drop, Moovin y WYN.", listaTxt: "Distritos" });

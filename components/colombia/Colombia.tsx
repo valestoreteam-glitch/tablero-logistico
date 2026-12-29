@@ -6,7 +6,7 @@ import { CostosPais } from "@/components/pais/costos-pais";
 import { DireccionPais, type Respuesta } from "@/components/pais/direccion-pais";
 import { NovedadPais } from "@/components/pais/novedad-pais";
 import oficinasJson from "@/data/oficinas.json";
-import { CIUDADES_CO, COLUMNAS_CO, fueraDeBase, leerDireccionCO, type CiudadCO } from "@/lib/colombia";
+import { CIUDADES_CO, COLUMNAS_CO, effiFuera, fueraDeBase, leerDireccionCO, type CiudadCO } from "@/lib/colombia";
 import { DICCIONARIOS_CO } from "@/lib/diccionarios-co";
 import { f1 } from "@/lib/formato";
 import { limpio } from "@/lib/leer-direccion";
@@ -22,6 +22,8 @@ const PAGO_TXT: Record<string, string> = {
   "COBRAR FLETE ANTICIPADO": "Forma de pago: cobrar el flete antes de despachar; el producto se paga al recibir.", "PREPAGO OBLIGATORIO": "Forma de pago: el cliente paga todo antes. No se envía contra entrega.",
 };
 
+const porEffi = (c: CiudadCO, t: string) => c.effi.filter((x) => x.nombre === t).map((x) => `Por Effi: ${x.texto[0].toLowerCase()}${x.texto.slice(1)}`);
+
 function responder(c: CiudadCO): Respuesta {
   const con = COLUMNAS_CO.map((nombre, i) => ({ nombre, v: c.dev[i] })).filter((x): x is { nombre: string; v: number } => x.v !== null).sort((a, b) => a.v - b.v);
   const sin = COLUMNAS_CO.filter((_, i) => c.dev[i] === null);
@@ -30,8 +32,11 @@ function responder(c: CiudadCO): Respuesta {
   return {
     hay: true,
     avisos: c.accion ? [{ color: PAGO[c.accion] ?? "pendiente", texto: PAGO_TXT[c.accion] ?? textoAccion(c.accion) }] : [],
-    tarjetas: con.map((x, i) => ({ nombre: x.nombre, color: colorDeTasa(x.v), titular: `${f1(x.v)} % de devolución`, lineas: i === 0 ? ["La que menos devuelve en esta ciudad"] : [] })),
-    nota: `${con.length ? "Primero la que menos devuelve en esa ciudad." : "La ciudad está en la base, pero sin % de devolución por transportadora."} Ruteo vigente: ${textoRuteo(c.ruteo)}.${con.length && sin.length ? ` Sin dato de devolución aquí: ${sin.join(", ")}.` : ""}${oficinas.length ? " Para retirar en oficina se cobra antes el anticipo de $10.000." : ""}`,
+    tarjetas: [
+      ...con.map((x, i) => ({ nombre: x.nombre, color: colorDeTasa(x.v), titular: `${f1(x.v)} % de devolución`, lineas: [...(i === 0 ? ["La que menos devuelve en esta ciudad"] : []), ...porEffi(c, x.nombre)] })),
+      ...c.effi.filter((x) => !con.some((y) => y.nombre === x.nombre)).map((x) => ({ nombre: x.nombre, color: "pendiente" as const, titular: "Sin % de devolución", lineas: porEffi(c, x.nombre) })),
+    ],
+    nota: `${con.length ? "Primero la que menos devuelve en esa ciudad." : "La ciudad está en la base, pero sin % de devolución por transportadora."} Ruteo vigente: ${textoRuteo(c.ruteo)}.${con.length && sin.length ? ` Sin dato de devolución aquí: ${sin.join(", ")}.` : ""}${oficinas.length ? " Para retirar en oficina se cobra antes el anticipo de $10.000." : ""}${c.effi.length ? " Lo que dice «Por Effi» sale de su matriz del 25 de marzo de 2026." : ""}`,
     oficinas: oficinas.map((o) => ({ nombre: `${o.transportadora}, ${o.nombre}`, texto: [o.direccion, o.semana && `Lunes a viernes: ${o.semana}`, o.sabado && `Sábado: ${o.sabado}`, o.retira && `Retiro: ${o.retira.toLowerCase()}`].filter(Boolean).join(". ") })),
   };
 }
@@ -68,6 +73,8 @@ function Semaforo() {
           <div style={{ fontWeight: 800, fontSize: 17 }}>{sel.nombre}{sel.deps.length ? ` · ${sel.deps.join(" o ")}` : ""}</div>
           <div>{textoAccion(sel.accion)}. Ruteo: {textoRuteo(sel.ruteo)}.</div>
           {COLUMNAS_CO.map((t, k) => <div key={t}><b>{t}:</b> {sel.dev[k] === null ? "sin dato" : `${f1(sel.dev[k] ?? 0)} %`}</div>)}
+          {sel.effi.length > 0 && <p className="nota" style={{ marginTop: 8 }}>Por Effi (matriz del 25 de marzo de 2026)</p>}
+          {sel.effi.map((x) => <div key={`e${x.nombre}`}><b>{x.nombre}:</b> {x.texto}</div>)}
         </div>
       )}
       <div style={{ display: "grid", gap: 6, gridTemplateColumns: "repeat(auto-fill, minmax(104px, 1fr))", maxHeight: 460, overflowY: "auto", padding: 4 }}>
@@ -94,7 +101,7 @@ export function Colombia() {
         <a className="boton" href="/" style={{ textDecoration: "none", alignSelf: "center" }}>Volver a la sala</a>
       </header>
       <div style={{ marginTop: 12 }}>
-        <DireccionPais id="direccion-colombia" lugarTxt="ciudad" ejemplo="Cra 45 # 12-30, apto 302, barrio Laureles, Medellín, Antioquia" leer={leerDireccionCO} responder={responder} fuera={fueraDeBase} sector={BARRIO} />
+        <DireccionPais id="direccion-colombia" lugarTxt="ciudad" ejemplo="Cra 45 # 12-30, apto 302, barrio Laureles, Medellín, Antioquia" leer={leerDireccionCO} responder={responder} fuera={fueraDeBase} fueraNota={effiFuera} sector={BARRIO} />
       </div>
       <NovedadPais id="novedad-colombia" ejemplo="Coordinadora: cliente no se encuentra, no cancela el recaudo" transportadoras={TRANSPORTADORAS} diccionarios={DICCIONARIOS_CO} comunes={NOVEDADES_COMUNES} />
       <CostosPais titulo="Costos en Colombia con Mastershop" costos={COSTOS} />
