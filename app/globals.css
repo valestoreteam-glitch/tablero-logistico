@@ -551,9 +551,12 @@ body.modo-tv .anillo-cuenta { width: 92px; height: 92px; }
 }
 
 .h-tableros { padding: 14px 16px; }
-.h-tableros h2 { margin: 0 0 10px; }
-.h-tableros-fila { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
-.h-tablero-pais { display: grid; gap: 4px; padding: 16px; border-radius: 16px; color: #fff; text-decoration: none; background: linear-gradient(120deg, #0e7490, #4338ca 60%, #a21caf); border: 1px solid rgba(255, 255, 255, .25); }
-.h-tablero-pais:hover, .h-tablero-pais:focus-visible { filter: brightness(1.15); }
-.h-tablero-pais b { font-size: 22px; }
-.h-tablero-pais i { justify-self: start; margin-top: 6px; padding: 5px 14px; border-radius: 999px; background: rgba(255, 255, 255, .18); font-style: normal; font-weight: 700; }
+.h-tableros h2 { margin: 0; }
+.h-tableros p { margin: 4px 0 12px; }
+.h-tableros-fila { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(46%, 170px), 1fr)); }
+.h-tablero-pais { display: grid; gap: 6px; justify-items: center; text-align: center; padding: 14px 8px; border-radius: 16px; color: #fff; text-decoration: none; background: linear-gradient(120deg, #0e7490, #4338ca 60%, #a21caf); border: 1px solid rgba(255, 255, 255, .25); }
+a.h-tablero-pais:hover, a.h-tablero-pais:focus-visible { filter: brightness(1.15); }
+.h-tablero-pais b { font-size: 17px; }
+.h-tablero-pais span { padding: 3px 14px; border-radius: 999px; background: rgba(255, 255, 255, .18); font-weight: 700; font-size: 14px; }
+.h-tablero-pronto { background: #13203a; color: #cbd5e1; }
+.h-tablero-pronto span { background: none; padding: 3px 0; font-weight: 400; }

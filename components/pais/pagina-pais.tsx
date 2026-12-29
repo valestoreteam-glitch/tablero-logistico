@@ -1,5 +1,6 @@
 "use client";
 
+import { Bandera } from "@/components/Bandera";
 import { CoberturaPais } from "@/components/pais/cobertura-pais";
 import { CostosPais } from "@/components/pais/costos-pais";
 import { DireccionPais, type Respuesta } from "@/components/pais/direccion-pais";
@@ -11,7 +12,6 @@ import { NOVEDADES_COMUNES } from "@/lib/novedades-comunes";
 export type ConfigPais = {
   id: string;
   nombre: string;
-  bandera: string;
   plataforma: string;
   moneda: string;
   /** Costos iguales para todo el país: nombre y valor. */
@@ -39,7 +39,7 @@ export function PaginaPais({ c }: { c: ConfigPais }) {
       <header className="marca">
         <div>
           <div className="ojo">VALESTORETEAM · {c.plataforma.toUpperCase()}</div>
-          <h1>{c.bandera} {c.nombre}</h1>
+          <h1><Bandera pais={c.nombre} /> {c.nombre}</h1>
           <p className="ayuda">{c.transportadoras.join(", ")}. Moneda: {c.moneda}.</p>
         </div>
         {/* Enlace normal (carga completa) para que el globo de la sala arranque limpio. */}
