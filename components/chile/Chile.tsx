@@ -1,3 +1,4 @@
+import { Bandera } from "@/components/Bandera";
 import { DireccionChile } from "@/components/chile/direccion-chile";
 import { NovedadesChile } from "@/components/chile/novedades-chile";
 import { SemaforoChile } from "@/components/chile/semaforo-chile";
@@ -10,7 +11,7 @@ export function Chile() {
       <header className="marca">
         <div>
           <div className="ojo">VALESTORETEAM · DROPI</div>
-          <h1>🇨🇱 Chile</h1>
+          <h1><Bandera pais="Chile" /> Chile</h1>
           <p className="ayuda">{COMUNAS_CL.length} comunas con {TRANSPORTADORAS_CL.join(", ")}. Moneda: pesos chilenos (CLP).</p>
         </div>
         {/* Enlace normal (carga completa) para que el globo de la sala arranque limpio. */}

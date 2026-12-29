@@ -4,7 +4,7 @@ import { PaginaPais, type ConfigPais } from "@/components/pais/pagina-pais";
 import { DATOS_GT, leerDireccionGT, responderGT } from "@/lib/guatemala";
 
 const CONFIG: ConfigPais = {
-  id: "guatemala", nombre: "Guatemala", bandera: "🇬🇹", plataforma: "Effi y Drop", moneda: "quetzales (Q)",
+  id: "guatemala", nombre: "Guatemala", plataforma: "Effi y Drop", moneda: "quetzales (Q)",
   costos: [
     ["Flete", "Q35 fijo a cualquier lugar del país"],
     ["Devolución", "Q35, después de 2 intentos de entrega. Promedio para calcular: 30 %"],
