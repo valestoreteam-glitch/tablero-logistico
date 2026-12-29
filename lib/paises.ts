@@ -254,4 +254,4 @@ export function colorDeTasa(v: number | null): Est {
 }
 
 /** Países con página propia ya publicada. Cada uno se agrega por aparte. */
-export const PAGINA_PAIS: Record<string, string> = { Chile: "/pais/chile" };
+export const PAGINA_PAIS: Record<string, string> = { Guatemala: "/pais/guatemala", Chile: "/pais/chile" };
