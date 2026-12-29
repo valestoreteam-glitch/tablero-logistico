@@ -1,5 +1,6 @@
 "use client";
 
+import { Bandera } from "@/components/Bandera";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { f1, fechaColombia, horaColombia, miles, textoDinero } from "@/lib/formato";
@@ -100,13 +101,21 @@ export function Sala() {
 
       <section className="vidrio h-tableros">
         <h2>Tableros por país</h2>
+        <p>Toque un país para pegar una dirección o una novedad y ver su cobertura.</p>
         <div className="h-tableros-fila">
           {PAISES.filter((p) => PAGINA_PAIS[p.nombre]).map((p) => (
             <a key={p.nombre} className="h-tablero-pais" href={PAGINA_PAIS[p.nombre]}>
-              <b>{p.bandera} {p.nombre}</b>
-              <span>Pegue una dirección o una novedad y vea la cobertura</span>
-              <i>Abrir</i>
+              <Bandera pais={p.nombre} alto="34px" />
+              <b>{p.nombre}</b>
+              <span>Abrir</span>
             </a>
+          ))}
+          {PAISES.filter((p) => !PAGINA_PAIS[p.nombre]).map((p) => (
+            <div key={p.nombre} className="h-tablero-pais h-tablero-pronto">
+              <Bandera pais={p.nombre} alto="34px" />
+              <b>{p.nombre}</b>
+              <span>En preparación</span>
+            </div>
           ))}
         </div>
       </section>
@@ -158,14 +167,14 @@ export function Sala() {
           <div className="h-paises">
             {PAISES.map((p) => (
               <button key={p.nombre} className={pais === p.nombre ? "h-pais h-pais-on" : "h-pais"} data-pais={p.nombre} onClick={() => elegir(p.nombre)}>
-                {p.bandera} {p.nombre}
+                <Bandera pais={p.nombre} /> {p.nombre}
               </button>
             ))}
           </div>
         </section>
 
         <aside className="vidrio h-lado">
-          <h2>{info ? `${info.bandera} VALE ${info.nombre}` : "Asesor del país"}</h2>
+          <h2>{info ? <><Bandera pais={info.nombre} /> VALE {info.nombre}</> : "Asesor del país"}</h2>
           {!pais && <p>Toque un país del globo para abrir su panel.</p>}
           {pais && PAGINA_PAIS[pais] && <a className="boton h-pagina-pais" href={PAGINA_PAIS[pais]}>Abrir el tablero de {pais}</a>}
           {pais && !encendidos.includes(pais) && <p className="h-pend">Pendiente de datos para {pais}.</p>}

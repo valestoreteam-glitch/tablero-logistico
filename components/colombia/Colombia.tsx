@@ -1,5 +1,6 @@
 "use client";
 
+import { Bandera } from "@/components/Bandera";
 import { useMemo, useState } from "react";
 import { CostosPais } from "@/components/pais/costos-pais";
 import { DireccionPais, type Respuesta } from "@/components/pais/direccion-pais";
@@ -85,7 +86,7 @@ export function Colombia() {
       <header className="marca">
         <div>
           <div className="ojo">VALESTORETEAM · MASTERSHOP Y EFFI</div>
-          <h1>🇨🇴 Colombia</h1>
+          <h1><Bandera pais="Colombia" /> Colombia</h1>
           <p className="ayuda">{TRANSPORTADORAS.join(", ")}. Moneda: pesos colombianos (COP).</p>
         </div>
         {/* Enlace normal (carga completa) para que el globo de la sala arranque limpio. */}
