@@ -17,6 +17,9 @@ const SECTORES = Object.entries(sectores as Record<string, string[]>).flatMap(([
   return lugar ? v.map((nombre) => ({ nombre, clave: ` ${limpio(nombre).replace(/^(?:ensanche|ens|urbanizacion|urb|barrio|residencial) (?=\S{4})/, "")} `, lugar })) : [];
 }).sort((a, b) => b.clave.length - a.clave.length);
 
+/** Cómo saber que la dirección ya trae el sector: la palabra, o el nombre de un sector o zona conocida. */
+export const SECTOR_RD = new RegExp(`\\b(?:sector|barrio|ens|ensanche|urb|urbanizacion|residencial|res|reparto|villa|los|las|la|el|km|kilometro|batey|paraje|plaza|${[...new Set([...SECTORES.map((x) => x.clave.trim()), ...DATOS_RD.lugares.flatMap((l) => l.filas.flat().flatMap((f) => (f[5] ?? "").split(",").map(limpio)))])].filter((x) => x.length > 3).join("|")})\\b`);
+
 export function leerDireccionRD(texto: string): LecturaLugar<LugarCob> {
   const l = leer(texto.replace(/\b(?:rep(?:[uú]blica|\.)?\s*dom(?:inicana|\.)?|r\.\s?d\.?|rd)(?=\s*(?:$|[,.;\n]))/gi, " "));
   const general = l.lugar?.nombre === "Santo Domingo" && !l.dudoso;
