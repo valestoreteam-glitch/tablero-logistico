@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CLAVE_CALCULADORA, leerGuardado, leerRespaldo, textoRespaldo, unir, type Estado } from "@/lib/respaldo-calculadora";
 import "./calculadora.css";
@@ -63,7 +62,9 @@ export function Calculadora() {
     <main className="calc">
       <header className="calc-barra">
         <nav aria-label="Secciones del tablero">
-          <Link href="/">← Logística en vivo</Link>
+          {/* Enlace normal (carga completa) para que el globo de la sala arranque limpio. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a href="/">← Volver a la sala</a>
           <b aria-current="page">Calculadora de rentabilidad</b>
         </nav>
         <div className="calc-botones">
