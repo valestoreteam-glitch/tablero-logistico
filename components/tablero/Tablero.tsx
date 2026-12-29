@@ -9,14 +9,12 @@ import { f1 } from "@/lib/formato";
 import { armarKpis, estadoKpi } from "@/lib/kpis";
 import { transportadorasVivas } from "@/lib/medir";
 import { COLOR_TR, PAISES, paisPorNombre } from "@/lib/paises";
-import { useLineaODemo } from "@/lib/demo";
-import { Navegacion } from "@/components/agentes/comun";
-import "@/components/agentes/agentes.css";
+import { useLinea } from "@/lib/use-linea";
 
 type Alerta = { id: number; texto: string; pais: string };
 
 export function Tablero() {
-  const linea = useLineaODemo();
+  const linea = useLinea();
   const [vista, setVista] = useState<Vista>("resumen");
   const [pais, setPais] = useState("Todos");
   const [tr, setTr] = useState("Todas");
@@ -30,11 +28,6 @@ export function Tablero() {
   const [pantalla, setPantalla] = useState(false);
   const firma = useRef<string | null>(null);
   const avisoId = useRef(1);
-
-  useEffect(() => {
-    const q = new URLSearchParams(window.location.search).get("pais");
-    if (q && paisPorNombre(q)) setPais(q);
-  }, []);
 
   useEffect(() => {
     const tick = () => setReloj(`${fechaColombia()} · ${horaColombia()} , hora de Colombia`);
@@ -118,7 +111,6 @@ export function Tablero() {
   return (
     <ProveedorTablero valor={valor}>
       <main className="tablero">
-        <Navegacion />
         <header className="marca">
           <div>
             <div className="ojo">VALESTORETEAM · TABLERO LOGÍSTICO</div>
@@ -196,10 +188,7 @@ export function Tablero() {
               <div>
                 <b>Alerta roja.</b> {a.texto}
               </div>
-              <div style={{ display: "flex", gap: 6 }}>
-                <button className="boton" onClick={() => { valor.elegirPais(a.pais); setAlertas((prev) => prev.filter((x) => x.id !== a.id)); }}>Ver país</button>
-                <button className="boton" aria-label="Cerrar alerta" onClick={() => setAlertas((prev) => prev.filter((x) => x.id !== a.id))}>✕</button>
-              </div>
+              <button className="boton" onClick={() => { valor.elegirPais(a.pais); setAlertas((prev) => prev.filter((x) => x.id !== a.id)); }}>Ver país</button>
             </article>
           ))}
         </div>

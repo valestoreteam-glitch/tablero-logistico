@@ -1,6 +1,6 @@
 // Lee lo que escribió la transportadora en una novedad de Chile y lo busca en el diccionario de Dropi. Corre en el navegador: el texto no se envía ni se guarda.
-import { DICCIONARIOS_CL } from "@/lib/agentes/novedades-chile";
-import type { Novedad } from "@/lib/agentes/novedades";
+import { DICCIONARIOS_CL } from "@/lib/chile-diccionarios";
+import type { Novedad } from "@/lib/novedad-tipos";
 import { sinTilde } from "@/lib/formato";
 
 export type Hallazgo = {

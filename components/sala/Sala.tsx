@@ -1,13 +1,12 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Navegacion } from "@/components/agentes/comun";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { f1, fechaColombia, horaColombia, miles, textoDinero } from "@/lib/formato";
 import { armarFlujo, type EtapaId } from "@/lib/flujo";
 import { avance, armarKpis, estadoKpi, fmtKpi, type Kpi } from "@/lib/kpis";
 import { medir } from "@/lib/medir";
-import { PAISES, type Est } from "@/lib/paises";
+import { PAGINA_PAIS, PAISES, type Est } from "@/lib/paises";
 import { barrasDiarias, desglose, pedidosPorPlataforma, etiquetaDia, novedadesUrgentes, paisTieneCifra } from "@/lib/sala-datos";
 import { useLineaODemo } from "@/lib/demo";
 import { PLATAFORMAS, resumenPlataforma, type Plataforma } from "@/lib/plataformas";
@@ -89,7 +88,6 @@ export function Sala() {
 
   return (
     <main className="sala">
-      <Navegacion />
       <header className="h-cabeza vidrio">
         <div>
           <p className="h-ojo">VALESTORETEAM · SALA DE CONTROL</p>
@@ -97,6 +95,7 @@ export function Sala() {
         </div>
         <p className={`h-vivo ${linea.estado}`}>{vivo}. {linea.nota}</p>
         <p className="h-reloj">{reloj}</p>
+        {PAISES.filter((p) => PAGINA_PAIS[p.nombre]).map((p) => <a key={p.nombre} className="boton h-pagina-pais" href={PAGINA_PAIS[p.nombre]}>{p.bandera} Direcciones y novedades de {p.nombre}</a>)}
       </header>
 
       <Plataformas bolsa={linea.bolsa} />
@@ -155,6 +154,7 @@ export function Sala() {
         <aside className="vidrio h-lado">
           <h2>{info ? `${info.bandera} VALE ${info.nombre}` : "Asesor del país"}</h2>
           {!pais && <p>Toque un país del globo para abrir su panel.</p>}
+          {pais && PAGINA_PAIS[pais] && <a className="boton h-pagina-pais" href={PAGINA_PAIS[pais]}>Direcciones y novedades de {pais}</a>}
           {pais && !encendidos.includes(pais) && <p className="h-pend">Pendiente de datos para {pais}.</p>}
           {pais && (
             <div className="h-kpis">

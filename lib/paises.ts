@@ -252,3 +252,6 @@ export function colorDeTasa(v: number | null): Est {
   if (v < 29) return "amarillo";
   return "rojo";
 }
+
+/** Países con página propia ya publicada. Cada uno se agrega por aparte. */
+export const PAGINA_PAIS: Record<string, string> = { Chile: "/pais/chile" };

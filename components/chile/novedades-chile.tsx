@@ -1,21 +1,20 @@
 "use client";
 
-import { Caja } from "@/components/tablero/piezas";
-import { LeerNovedadChile } from "@/components/tablero/leer-novedad-chile";
-import { useT } from "@/components/tablero/contexto";
-import { agentePorCodigo } from "@/lib/agentes/paises";
-import { DICCIONARIOS_CL } from "@/lib/agentes/novedades-chile";
+import { useState } from "react";
+import { LeerNovedadChile } from "@/components/chile/leer-novedad-chile";
+import { CAS_CL } from "@/lib/chile-cas";
+import { DICCIONARIOS_CL } from "@/lib/chile-diccionarios";
 
 const QUIEN = { tienda: "La resuelve la tienda", transportadora: "La resuelve la transportadora", plataforma: "Por la plataforma" } as const;
 
 /** Chile en Novedades: significado de cada novedad por transportadora y los reclamos por el CAS de Dropi. */
 export function NovedadesChile() {
-  const { tr, setTr, abrir } = useT();
+  const [tr, setTr] = useState(DICCIONARIOS_CL[0].transportadora);
   const d = DICCIONARIOS_CL.find((x) => x.transportadora === tr) ?? DICCIONARIOS_CL[0];
-  const cas = agentePorCodigo("cl")?.reclamos;
+  const cas = CAS_CL;
   return (
     <>
-      <LeerNovedadChile inicial={tr} />
+      <LeerNovedadChile />
       <div className="panel" style={{ marginTop: 12 }}>
         <h2>Significado de novedades · {d.transportadora}</h2>
         <p className="nota">{d.plazos.join(" ")}</p>
@@ -24,16 +23,16 @@ export function NovedadesChile() {
         </div>
         <div className="rejilla" style={{ marginTop: 10 }}>
           {d.novedades.map((n) => (
-            <Caja key={n.nombre} onClick={() => abrir({ titulo: `${d.transportadora}: ${n.nombre}`, texto: `${n.significa} Qué hacer: ${n.como}${n.noHacer ? ` No hacer: ${n.noHacer}` : ""}` })}>
+            <div key={n.nombre} className="caja" style={{ cursor: "default" }}>
               <div style={{ fontWeight: 800 }}>{n.nombre}</div>
               <div className="nota">{n.significa} {QUIEN[n.quien]}.</div>
               <div style={{ fontSize: 13, marginTop: 6 }}><b>Qué hacer:</b> {n.como}</div>
-            </Caja>
+              {n.noHacer && <div style={{ fontSize: 13, marginTop: 6 }}><b>No hacer:</b> {n.noHacer}</div>}
+            </div>
           ))}
         </div>
       </div>
-      {cas && (
-        <div className="panel" style={{ marginTop: 12 }}>
+      <div className="panel" style={{ marginTop: 12 }}>
           <h2>{cas.titulo}</h2>
           <p className="nota">{cas.resumen}</p>
           <div className="rejilla-2">
@@ -45,7 +44,6 @@ export function NovedadesChile() {
           </div>
           <div className="fila-controles" style={{ marginTop: 10 }}>{cas.enlaces.map(([t, u]) => <a key={u} className="chip" href={u} target="_blank" rel="noreferrer">{t}</a>)}</div>
         </div>
-      )}
     </>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { agentePorCodigo } from "@/lib/agentes/paises";
+import { CAS_CL } from "@/lib/chile-cas";
 import { TRANSPORTADORAS_CL } from "@/lib/chile";
 import { detectarTransportadora, leerNovedadCL } from "@/lib/chile-novedad";
 
@@ -18,7 +18,7 @@ export function LeerNovedadChile({ inicial = null }: { inicial?: string | null }
   const l = useMemo(() => (texto.trim().length > 3 ? leerNovedadCL(texto, tr) : null), [texto, tr]);
   const h = l?.hallazgos[cual] ?? l?.hallazgos[0] ?? null;
   const n = h?.novedad ?? null;
-  const motivos = agentePorCodigo("cl")?.reclamos?.motivos ?? [];
+  const motivos = CAS_CL.motivos;
   const motivo = motivos.find(([m]) => m === l?.cas);
   const informar = motivos.find(([m]) => m === "Informar novedad");
 

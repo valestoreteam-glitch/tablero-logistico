@@ -1,5 +1,5 @@
 // Diccionarios de Chile: "Novedades y estados" de Blue Express, Starken, Veloces y Wiilog (carpeta pública de Dropi Chile).
-import type { Diccionario, Novedad } from "@/lib/agentes/novedades";
+import type { Diccionario, Novedad } from "@/lib/novedad-tipos";
 
 const D = (id: string) => `https://drive.google.com/file/d/${id}/view`;
 const SIN_CONTACTO = "Responder sin contactar al cliente ni mandar solo coordenadas o un enlace de mapa.";

@@ -1,14 +1,12 @@
 "use client";
 
-import { DireccionChile } from "@/components/tablero/direccion-chile";
-import { NovedadesChile } from "@/components/tablero/novedades-chile";
 import { useState } from "react";
 import bodegasCo from "@/data/bodegas-co.json";
 import oficinasJson from "@/data/oficinas.json";
 import { useT } from "@/components/tablero/contexto";
 import { FlujoProceso } from "@/components/tablero/flujo";
 import { Anillo, Barras, Caja, Pastilla, Pendiente } from "@/components/tablero/piezas";
-import { diasCR, entregaTile, filtrarTiles, GRUPOS, grupoTile, infoTransportadora, PROMESA_TXT, PROMESAS, REGISTROS, TILES, TRANSPORTADORAS_CR, diasTile } from "@/lib/cobertura";
+import { diasCR, filtrarTiles, GRUPOS, grupoTile, infoTransportadora, PROMESA_TXT, PROMESAS, REGISTROS, TILES, TRANSPORTADORAS_CR, diasTile } from "@/lib/cobertura";
 import { f1, fechaCorta, miles, sinTilde, textoDinero } from "@/lib/formato";
 import {
   ALERTAS_UNM,
@@ -285,7 +283,6 @@ export function VistaNovedades() {
           </Caja>
         ))}
       </div>
-      {pais === "Chile" && <NovedadesChile />}
     </div>
   );
 }
@@ -401,9 +398,8 @@ export function VistaSemaforo() {
     const elegido = tiles.find((t) => sinTilde(t.nombre) === sinTilde(ciudad)) ?? visibles[0];
     return (
       <div className="seccion">
-        {pais === "Chile" && <DireccionChile />}
         <h2>Cobertura de {pais}</h2>
-        <p className="ayuda">{REGISTROS[pais]} registros. {pais === "Chile" ? "Los colores son el % entregado del semáforo de Dropi (jul 2026) con los mismos cortes de Colombia. Con todas las transportadoras se muestra la que mejor entrega en cada comuna." : "El semáforo de devolución por ciudad no existe aquí y no se usan las tasas de Colombia."} {pais === "Chile" ? "" : pais === "Costa Rica" ? "Los colores son los días del mapa de tiempos." : "Los colores son la cobertura documentada."}</p>
+        <p className="ayuda">{REGISTROS[pais]} registros. El semáforo de devolución por ciudad no existe aquí y no se usan las tasas de Colombia. {pais === "Costa Rica" ? "Los colores son los días del mapa de tiempos." : "Los colores son la cobertura documentada."}</p>
         <div className="rejilla">
           {(GRUPOS[pais] ?? []).map((g) => {
             const n = tiles.filter((x) => (tr === "Todas" || x.trs.includes(tr)) && grupoTile(pais, x, tr) === g.k).length;
@@ -421,7 +417,7 @@ export function VistaSemaforo() {
               const d = pais === "Costa Rica" ? diasTile(x, tr) : null;
               return (
                 <button key={x.id} className="baldosa" style={{ background: g?.c ?? "#64748b" }} onClick={() => { setCiudad(x.nombre); abrir({ titulo: x.nombre, texto: x.lineas.map((l) => `${l[0]}: ${l[1]}`).join("\n") + `\nTransportadoras: ${x.trs.join(", ") || "ninguna"}` }); }}>
-                  {x.nombre}<b>{pais === "Costa Rica" ? (d == null ? "sin dato" : `${f1(d)} d`) : pais === "Chile" ? (entregaTile(x, tr) == null ? "—" : `${f1(entregaTile(x, tr) ?? 0)} %`) : x.trs[0] ?? "—"}</b>
+                  {x.nombre}<b>{pais === "Costa Rica" ? (d == null ? "sin dato" : `${f1(d)} d`) : x.trs[0] ?? "—"}</b>
                 </button>
               );
             })}

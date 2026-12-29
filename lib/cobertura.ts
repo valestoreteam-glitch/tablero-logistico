@@ -1,5 +1,4 @@
 import cobertura from "@/data/cobertura.json";
-import { COMUNAS_CL, CONDICIONES_CL, colorEntregaCL, entregaCL, lineaCL, pct, TRANSPORTADORAS_CL, type ComunaCL } from "@/lib/chile";
 import { sinTilde } from "@/lib/formato";
 
 export type Tile = {
@@ -10,7 +9,6 @@ export type Tile = {
   trs: string[];
   lineas: [string, string][];
   tiempos?: ([number, number] | null)[];
-  cl?: ComunaCL;
 };
 
 export type Grupo = { k: string; n: string; c: string };
@@ -105,30 +103,12 @@ function parseCr(): Tile[] {
   });
 }
 
-function parseCl(): Tile[] {
-  return COMUNAS_CL.map((c, i) => ({
-    id: `cl${i}`,
-    nombre: c.comuna,
-    dep: c.region,
-    grupo: "cl",
-    trs: TRANSPORTADORAS_CL.filter((_, j) => c.cobertura[j] !== "N"),
-    lineas: [["Región", c.region], ...TRANSPORTADORAS_CL.map((t, j): [string, string] => [t, lineaCL(c, j)])],
-    cl: c,
-  }));
-}
-
-/** % entregado que se muestra en la baldosa de una comuna de Chile. */
-export function entregaTile(t: Tile, tr: string): number | null {
-  return t.cl ? entregaCL(t.cl, tr) : null;
-}
-
 export const TILES: Record<string, Tile[]> = {
   Guatemala: parseGtHn(cobertura.TXT_GT, cobertura.DEP_GT, "gt"),
   Honduras: parseGtHn(cobertura.TXT_HN, cobertura.DEP_HN, "hn"),
   Perú: parsePe(),
   Nicaragua: parseNi(),
   "Costa Rica": parseCr(),
-  Chile: parseCl(),
 };
 
 export const REGISTROS: Record<string, number> = {
@@ -137,7 +117,6 @@ export const REGISTROS: Record<string, number> = {
   Perú: 118,
   Nicaragua: 74,
   "Costa Rica": 84,
-  Chile: COMUNAS_CL.length,
 };
 
 export const GRUPOS: Record<string, Grupo[]> = {
@@ -166,13 +145,6 @@ export const GRUPOS: Record<string, Grupo[]> = {
     { k: "fuera", n: "Más de 7 días", c: "#fb7185" },
     { k: "sin", n: "Sin entregas en el período", c: "#64748b" },
   ],
-  Chile: [
-    { k: "verde", n: "76 % entregado o más", c: "#34d399" },
-    { k: "amarillo", n: "De 71 % a 76 % entregado", c: "#fbbf24" },
-    { k: "rojo", n: "71 % entregado o menos", c: "#fb7185" },
-    { k: "pendiente", n: "Llega, sin dato de entregas", c: "#94a3b8" },
-    { k: "sin", n: "Sin cobertura", c: "#475569" },
-  ],
 };
 
 export function diasTile(t: Tile, tr: string): number | null {
@@ -189,7 +161,6 @@ export function diasTile(t: Tile, tr: string): number | null {
 }
 
 export function grupoTile(pais: string, t: Tile, tr: string): string {
-  if (t.cl) return t.trs.length === 0 || (tr !== "Todas" && !t.trs.includes(tr)) ? "sin" : colorEntregaCL(entregaCL(t.cl, tr));
   if (pais !== "Costa Rica") return t.grupo;
   const d = diasTile(t, tr);
   return d === null ? "sin" : d <= 5 ? "ok" : d <= 7 ? "alerta" : "fuera";
@@ -249,10 +220,6 @@ export const PROMESA_TXT: Record<string, [string, string][]> = {
   "Costa Rica": [
     ["Mapa de tiempos", "Promedio en días por cantón al 20 de noviembre de 2026, de la creación en el sistema a entregado. No hay tiempo por distrito. Un cantón sin entregas no afirma que no lleguen: solo que no hay promedio en el período."],
   ],
-  Chile: [
-    ["Blue Express, Starken, Veloces y Wiilog", "Tiempos por comuna pendientes: la matriz de tránsito de Dropi no está en la carpeta. Se confirman en el cotizador."],
-    ["Fiestas", "Dropi suma 1 día al tránsito en Fiestas Patrias, Navidad y Año Nuevo."],
-  ],
   Ecuador: [["Gintracom, Servientrega y Laarcourier", "Tiempos pendientes: falta la cobertura real."]],
   "República Dominicana": [["Gintracom", "Tiempos pendientes: falta la cobertura real."]],
   Guatemala: [["Meta oficial", "5 días o menos. Los tiempos de las barras son lo que promete cada transportadora, no lo medido."]],
@@ -290,14 +257,6 @@ export function infoTransportadora(pais: string, n: string): string[] {
     const lineas = [`${con.length} de ${tl.length} cantones con entregas en el mapa`, d ? `${d.dias.toFixed(1).replace(".", ",")} días promedio (${Math.round(d.n).toLocaleString("es-CO")} entregas, mapa al 20 de noviembre de 2026)` : "Sin entregas en el mapa"];
     lineas.push(j < 2 ? "Cobertura en todos los distritos válidos (491), confirmado por el dueño el 2 de diciembre de 2026" : "Solo tiempos por cantón: sin cobertura por distrito");
     return lineas;
-  }
-  if (pais === "Chile") {
-    const v = tl.filter((x) => x.trs.includes(n)).map((x) => entregaTile(x, n)).filter((x): x is number => x !== null);
-    return [
-      `Llega a ${nCiu} de ${tl.length} comunas`,
-      v.length ? `${pct(v.reduce((a, x) => a + x, 0) / v.length)} entregado en promedio de ${v.length} comunas (semáforo de Dropi, jul 2026; promedio simple, sin peso por volumen)` : "Sin dato de entregas en el semáforo de Dropi",
-      ...(CONDICIONES_CL[n] ?? []),
-    ];
   }
   if (pais === "Ecuador" || pais === "República Dominicana") return ["Transportadora válida del catálogo de Effi (se trabaja solo con Effi)", "Cobertura real: pendiente de datos"];
   return ["Sin datos de cobertura cargados"];
