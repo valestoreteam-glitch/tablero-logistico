@@ -19,7 +19,7 @@ const CONF: Conf[] = [
   { pais: "Ecuador", peso: 3, moneda: "USD", plataformas: ["effi"], transp: ["Servientrega", "Laar"], ciudades: ["Quito", "Guayaquil", "Cuenca"], ticket: 35 },
   { pais: "República Dominicana", peso: 4, moneda: "RD$", plataformas: ["effi"], transp: ["Vimenpaq", "Caribe Pack"], ciudades: ["Santo Domingo", "Santiago", "La Romana"], ticket: 2100 },
   { pais: "Venezuela", peso: 6, moneda: "USD", plataformas: ["dropanas"], transp: ["MRW", "Zoom", "Tealca"], ciudades: ["Caracas", "Maracaibo", "Valencia", "Barquisimeto"], ticket: 32 },
-  { pais: "Chile", peso: 3, moneda: "CLP", plataformas: ["dropi"], transp: ["Chilexpress", "Starken"], ciudades: ["Santiago", "Valparaíso", "Concepción"], ticket: 25000 },
+  { pais: "Chile", peso: 3, moneda: "CLP", plataformas: ["dropi"], transp: ["Blue Express", "Starken"], ciudades: ["Santiago", "Valparaíso", "Concepción"], ticket: 25000 },
 ];
 
 function azar(semilla: number) {

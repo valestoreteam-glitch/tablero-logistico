@@ -160,15 +160,15 @@ export const PAISES: Pais[] = [
     bandera: "🇨🇱",
     moneda: "CLP",
     plataforma: "Dropi",
-    transp: [],
-    pendTransp: true,
-    estado: "Transportadoras pendientes: las pasará el dueño; ventas de Unmerco",
-    falta: "Transportadoras (las pasará el dueño cuando se las entreguen), cobertura, oficinas y diccionarios de novedades.",
-    fuenteTr: "Sin fuente: no hay transportadoras cargadas",
+    transp: ["Blue Express", "Starken", "Veloces", "Wiilog"],
+    estado: "Cobertura, semáforo y novedades de Dropi cargados; ventas de Unmerco",
+    falta: "Flete por zona, costo de retirar el dinero, tiempos por comuna y token de Dropi para ver pedidos en vivo.",
+    fuenteTr: "Carpeta pública de transportadoras de Dropi Chile (28 dic 2026)",
     corte: SIN_CORTE,
     anticipo: SIN_ANTICIPO,
     mismoDia: SIN_MISMO_DIA,
     bodegas: "El plan de junio de 2026 anota 1.365 unidades. No es un recuento de hoy.",
+    direcciones: "calle y número, departamento y torre, comuna y región (354 comunas de Dropi).",
   },
 ];
 
@@ -216,6 +216,10 @@ export const COLOR_TR: Record<string, string> = {
   Gintracom: "#94a3b8",
   "Servientrega (Ecuador)": "#34d399",
   Laarcourier: "#38bdf8",
+  "Blue Express": "#38bdf8",
+  Starken: "#4ade80",
+  Veloces: "#f472b6",
+  Wiilog: "#a78bfa",
 };
 
 export const RUTEO_ES: Record<string, string> = {
@@ -248,3 +252,6 @@ export function colorDeTasa(v: number | null): Est {
   if (v < 29) return "amarillo";
   return "rojo";
 }
+
+/** Países con página propia ya publicada. Cada uno se agrega por aparte. */
+export const PAGINA_PAIS: Record<string, string> = { Chile: "/pais/chile" };
