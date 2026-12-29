@@ -162,7 +162,7 @@ export const PAISES: Pais[] = [
     plataforma: "Dropi",
     transp: ["Blue Express", "Starken", "Veloces", "Wiilog"],
     estado: "Cobertura, semáforo y novedades de Dropi cargados; ventas de Unmerco",
-    falta: "Flete sin recaudo y por zona, comisión de recaudo, costo de retirar el dinero, tiempos por comuna, direcciones de sucursales y token de Dropi para ver pedidos en vivo.",
+    falta: "Flete por zona, costo de retirar el dinero, tiempos por comuna y token de Dropi para ver pedidos en vivo.",
     fuenteTr: "Carpeta pública de transportadoras de Dropi Chile (28 dic 2026)",
     corte: SIN_CORTE,
     anticipo: SIN_ANTICIPO,

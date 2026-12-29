@@ -32,6 +32,12 @@ export function entregaCL(c: ComunaCL, tr: string): number | null {
   return v.length ? Math.max(...v) : null;
 }
 
+/** Días de Blue Express (servicio Express) por región. Referencia de sus condiciones generales, no de Dropi. */
+export function tiempoBlueCL(region: string): string {
+  const dias: Record<string, number> = { "Arica y Parinacota": 4, "Tarapacá": 3, Antofagasta: 3, "Aysén": 7, Magallanes: 9 };
+  return `Blue Express: ${dias[region] ?? 2} días hacia la capital regional (referencia). El exacto, en el cotizador de Dropi`;
+}
+
 export const pct = (n: number) => `${n.toFixed(1).replace(".", ",")} %`;
 
 export function lineaCL(c: ComunaCL, i: number): string {

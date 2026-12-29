@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import base from "@/data/cobertura-agentes.json";
 import dropi from "@/data/dropi-cobertura.json";
 import { TILES, TRANSPORTADORAS_CR } from "@/lib/cobertura";
-import { COMUNAS_CL, CONDICIONES_CL, colorEntregaCL, entregaCL, FUENTE_SEMAFORO_CL, lineaCL, TRANSPORTADORAS_CL } from "@/lib/chile";
+import { COMUNAS_CL, CONDICIONES_CL, tiempoBlueCL, colorEntregaCL, entregaCL, FUENTE_SEMAFORO_CL, lineaCL, TRANSPORTADORAS_CL } from "@/lib/chile";
 import { sinTilde } from "@/lib/formato";
 
 type Resultado = { titulo: string; sub: string; transportadora: string; datos: [string, string][]; tono: "ok" | "medio" | "no" | "info" };
@@ -65,7 +65,7 @@ export function GET(req: NextRequest) {
         tono: !llegan.length ? "no" : color === "verde" ? "ok" : color === "pendiente" ? "info" : color === "amarillo" ? "medio" : "no",
         datos: [
           ...TRANSPORTADORAS_CL.map((t, i): [string, string] => [t, c.cobertura[i] === "N" ? "no llega" : `${lineaCL(c, i)} · ${CONDICIONES_CL[t].filter((x) => /Recaudo|Hasta/.test(x)).join(" · ")}`]),
-          ["Tiempo", "Pendiente: confirmar en el cotizador de Dropi"],
+          ["Tiempo", c.cobertura[0] === "N" ? "Pendiente: confirmar en el cotizador de Dropi" : tiempoBlueCL(c.region)],
           ["Fuente", `Cobertura de Dropi Chile (2 sep 2026) y ${FUENTE_SEMAFORO_CL}`],
         ],
       });
