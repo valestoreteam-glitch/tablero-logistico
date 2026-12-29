@@ -1,6 +1,7 @@
 "use client";
 
 import { CoberturaPais } from "@/components/pais/cobertura-pais";
+import { CostosPais } from "@/components/pais/costos-pais";
 import { DireccionPais, type Respuesta } from "@/components/pais/direccion-pais";
 import { NovedadPais } from "@/components/pais/novedad-pais";
 import type { DatosCob, LugarCob } from "@/lib/cobertura-lugares";
@@ -49,12 +50,7 @@ export function PaginaPais({ c }: { c: ConfigPais }) {
         <DireccionPais id={`direccion-${c.id}`} lugarTxt={c.lugar[0]} division={c.division} ejemplo={c.ejemploDireccion} leer={c.leer} responder={c.responder} sector={c.sector} numeroTxt={c.numeroTxt} sinTxt={c.sinTxt} />
       </div>
       <NovedadPais id={`novedad-${c.id}`} ejemplo={c.ejemploNovedad} transportadoras={c.transportadoras} diccionarios={[]} comunes={NOVEDADES_COMUNES} palabras={c.palabras} />
-      {c.costos && (
-        <div className="panel" style={{ marginTop: 12 }}>
-          <h2>Costos en {c.nombre}</h2>
-          {c.costos.map(([n, v]) => <div key={n} style={{ marginTop: 4 }}><b>{n}:</b> {v}</div>)}
-        </div>
-      )}
+      {c.costos && <CostosPais titulo={`Costos en ${c.nombre}`} costos={c.costos} />}
       <CoberturaPais datos={c.datos} pais={c.nombre} uno={c.lugar[0]} varios={c.lugar[1]} division={c.division} />
     </main>
   );
