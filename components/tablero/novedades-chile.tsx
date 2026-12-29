@@ -1,6 +1,7 @@
 "use client";
 
 import { Caja } from "@/components/tablero/piezas";
+import { LeerNovedadChile } from "@/components/tablero/leer-novedad-chile";
 import { useT } from "@/components/tablero/contexto";
 import { agentePorCodigo } from "@/lib/agentes/paises";
 import { DICCIONARIOS_CL } from "@/lib/agentes/novedades-chile";
@@ -14,6 +15,7 @@ export function NovedadesChile() {
   const cas = agentePorCodigo("cl")?.reclamos;
   return (
     <>
+      <LeerNovedadChile inicial={tr} />
       <div className="panel" style={{ marginTop: 12 }}>
         <h2>Significado de novedades · {d.transportadora}</h2>
         <p className="nota">{d.plazos.join(" ")}</p>

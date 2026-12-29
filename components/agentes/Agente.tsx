@@ -1,5 +1,7 @@
 "use client";
 
+import { LeerNovedadChile } from "@/components/tablero/leer-novedad-chile";
+import { DireccionChile } from "@/components/tablero/direccion-chile";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import "@/components/agentes/agentes.css";
@@ -171,7 +173,9 @@ export function Agente({ agente }: { agente: AgentePais }) {
         <section className="ag-panel"><h2>KPI oficiales, planilla y bono</h2><p>Las mismas metas para todos los países; el color de {a.pais} está en «Resumen y KPI».</p><SeccionKpisOficiales /></section>
       )}
 
+      {pestana === "diccionario" && a.codigo === "CL" && <LeerNovedadChile />}
       {pestana === "diccionario" && <Diccionario agente={a} />}
+      {pestana === "cobertura" && a.codigo === "CL" && <DireccionChile />}
       {pestana === "cobertura" && <Cobertura agente={a} />}
 
       {pestana === "documentos" && (

@@ -1,5 +1,6 @@
 "use client";
 
+import { DireccionChile } from "@/components/tablero/direccion-chile";
 import { NovedadesChile } from "@/components/tablero/novedades-chile";
 import { useState } from "react";
 import bodegasCo from "@/data/bodegas-co.json";
@@ -400,6 +401,7 @@ export function VistaSemaforo() {
     const elegido = tiles.find((t) => sinTilde(t.nombre) === sinTilde(ciudad)) ?? visibles[0];
     return (
       <div className="seccion">
+        {pais === "Chile" && <DireccionChile />}
         <h2>Cobertura de {pais}</h2>
         <p className="ayuda">{REGISTROS[pais]} registros. {pais === "Chile" ? "Los colores son el % entregado del semáforo de Dropi (jul 2026) con los mismos cortes de Colombia. Con todas las transportadoras se muestra la que mejor entrega en cada comuna." : "El semáforo de devolución por ciudad no existe aquí y no se usan las tasas de Colombia."} {pais === "Chile" ? "" : pais === "Costa Rica" ? "Los colores son los días del mapa de tiempos." : "Los colores son la cobertura documentada."}</p>
         <div className="rejilla">
