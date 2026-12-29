@@ -27,7 +27,7 @@ export type Territorio<L extends Lugar> = {
 
 export const limpio = (s: string) => sinTilde(s).replace(/['’`´]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 
-const VIA = /(?:^| )(?:av|avda|avenida|ak|calle|cll|cl|clle|carrera|cra|kra|kr|cr|diagonal|diag|dg|transversal|transv|tv|autopista|via|camino|carretera|barrio|br|urbanizacion|urb|conjunto|cjto|conj|edificio|edif|ed|torre|sector|vereda|vda|finca|manzana|mz|colonia|col|residencial|res|villa|condominio|parque|iglesia|colegio|hospital|centro comercial|cc|hotel|almacen|tienda|drogueria)(?: (?:de|del|la|las|los|el))*$/;
+const VIA = /(?:^| )(?:av|avda|avenida|ak|calle|cll|cl|clle|carrera|cra|kra|kr|cr|diagonal|diag|dg|transversal|transv|tv|autopista|via|camino|carretera|barrio|br|urbanizacion|urb|conjunto|cjto|conj|edificio|edif|ed|torre|sector|vereda|vda|finca|manzana|mz|colonia|col|residencial|res|villa|condominio|parque|iglesia|colegio|hospital|centro comercial|cc|hotel|almacen|tienda|drogueria|aldea|caserio|canton|lotificacion|parcelamiento)(?: (?:de|del|la|las|los|el))*$/;
 
 function distancia(a: string, b: string): number {
   let f = Array.from({ length: b.length + 1 }, (_, i) => i);
@@ -45,6 +45,7 @@ export function crearLector<L extends Lugar>(t: Territorio<L>): (texto: string) 
     .map(([a, d]): [string, string] => [limpio(a), d]).sort((x, y) => y[0].length - x[0].length);
   const esLugar = new Set(nombres.map((x) => x.n));
   const pais = limpio(t.pais);
+  const seLlama = (l: L, n: string) => [l.nombre, ...(l.alias ?? [])].some((x) => limpio(x) === n);
 
   return (texto) => {
     const sinTel = texto.replace(t.telefono, " ");
@@ -54,7 +55,8 @@ export function crearLector<L extends Lugar>(t: Territorio<L>): (texto: string) 
     const quizas: { parte: string; dep: string }[] = [];
     const partes: string[] = [];
     for (const cruda of sinTel.split(/[,;\n|()]|\.\s|\s[-–]\s/)) {
-      let p = limpio(cruda).replace(/^(?:ciudad|municipio|localidad|direccion|destino)(?: de)? /, "");
+      const cr = limpio(cruda);
+      let p = esLugar.has(cr) ? cr : cr.replace(/^(?:ciudad|municipio|localidad|direccion|destino)(?: de)? /, "");
       if (p.endsWith(` ${pais}`)) p = p.slice(0, -pais.length - 1);
       const m = p.match(/(?:^| )(?:departamento|depto|dpto|dep|provincia|prov|estado)(?: del| de la| de los| de)? ([a-z ]+)$/);
       const conPalabra = m && divs.find(([a]) => m[1] === a);
@@ -84,7 +86,7 @@ export function crearLector<L extends Lugar>(t: Territorio<L>): (texto: string) 
         if (vistos.some((o) => o.a <= v.a && o.b >= v.b && o.b - o.a > v.b - v.a)) continue;
         const antes = p.slice(0, v.a).trim(), resto = p.slice(v.b).trim();
         let x = 15;
-        if (VIA.test(antes) || /^(?:n |no |nro |numero |sur |norte |este |oeste )?\d/.test(resto)) x = 5;
+        if ((VIA.test(antes) && !/\d[a-z]{0,2} (?:calle|cll|avenida|ave|av)$/.test(antes)) || /^(?:n |no |nro |numero |sur |norte |este |oeste )?\d/.test(resto)) x = 5;
         else if (!antes && !resto) x = 60;
         else if (!resto) x = /\d/.test(antes) ? 45 : 20;
         else if (!antes) x = 25;
@@ -94,10 +96,14 @@ export function crearLector<L extends Lugar>(t: Territorio<L>): (texto: string) 
     if (!dep) {
       const q = quizas.at(-1);
       // "Nariño, Nariño": ciudad y departamento se llaman igual.
-      if (q && quizas.filter((x) => x.parte === q.parte).length > 1) dep = q.dep;
-      if (q && !dep && [...puntos].some(([l, x]) => x >= 15 && limpio(l.nombre) !== q.parte)) {
+      if (q && quizas.filter((x) => x.parte === q.parte).length > 1) {
         dep = q.dep;
-        for (const l of [...puntos.keys()]) if (limpio(l.nombre) === q.parte) puntos.delete(l);
+        // "Siguatepeque, Comayagua, Comayagua": si además hay otra ciudad de ahí, manda esa.
+        if ([...puntos].some(([l, x]) => x >= 45 && !seLlama(l, q.parte) && l.deps.includes(q.dep))) for (const l of [...puntos.keys()]) if (seLlama(l, q.parte)) puntos.delete(l);
+      }
+      if (q && !dep && [...puntos].some(([l, x]) => x >= 15 && !seLlama(l, q.parte))) {
+        dep = q.dep;
+        for (const l of [...puntos.keys()]) if (seLlama(l, q.parte)) puntos.delete(l);
       }
     }
     const cuadra = (l: L) => !dep || !l.deps.length || l.deps.includes(dep);

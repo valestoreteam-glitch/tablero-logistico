@@ -8,16 +8,17 @@ const VERDE = "#34d399", AMARILLO = "#fbbf24", CIELO = "#38bdf8";
 const QUIEN = { tienda: "La resuelve la tienda", transportadora: "La resuelve la transportadora", plataforma: "Por la plataforma" } as const;
 
 /** Pegar lo que escribió la transportadora y saber qué significa, y el diccionario completo debajo. */
-export function NovedadPais({ id, ejemplo, transportadoras, diccionarios, comunes }: { id: string; ejemplo: string; transportadoras: string[]; diccionarios: Diccionario[]; comunes: Novedad[] }) {
+export function NovedadPais({ id, ejemplo, transportadoras, diccionarios, comunes, palabras = [] }: { id: string; ejemplo: string; transportadoras: string[]; diccionarios: Diccionario[]; comunes: Novedad[]; /** Cambios de palabras en la respuesta para copiar: ["barrio", "colonia"]. */ palabras?: [string, string][] }) {
   const [texto, setTexto] = useState("");
   const [manual, setManual] = useState<string | null>(null);
   const [cual, setCual] = useState(0);
   const [copiado, setCopiado] = useState("");
-  const tr = detectar(texto, transportadoras) ?? manual;
+  const tr = detectar(texto, transportadoras) ?? manual ?? (transportadoras.length === 1 ? transportadoras[0] : null);
   const dic = diccionarios.find((d) => d.transportadora === tr) ?? null;
   const l = useMemo(() => (texto.trim().length > 3 ? leerNovedad(texto, dic, comunes) : null), [texto, dic, comunes]);
   const h = l?.hallazgos[cual] ?? l?.hallazgos[0] ?? null;
   const n = h?.novedad ?? null;
+  const borrador = palabras.reduce((t, [a, b]) => t.replaceAll(a, b), h?.borrador ?? "");
   const verDic = dic ?? (tr ? null : diccionarios[0] ?? null);
   const lista = verDic?.novedades ?? comunes;
   const copiar = async (t: string) => {
@@ -58,8 +59,8 @@ export function NovedadPais({ id, ejemplo, transportadoras, diccionarios, comune
               {h.borrador && n?.quien !== "transportadora" && (
                 <div style={{ marginTop: 12 }}>
                   <p><b>Respuesta para copiar.</b> Complete lo que está entre corchetes después de hablar con el cliente:</p>
-                  <p className="nota" style={{ userSelect: "all", margin: "6px 0 8px", fontSize: 14 }}>{h.borrador}</p>
-                  <div className="fila-controles"><button className="chip" onClick={() => void copiar(h.borrador)}>Copiar respuesta</button><span className="nota">{copiado}</span></div>
+                  <p className="nota" style={{ userSelect: "all", margin: "6px 0 8px", fontSize: 14 }}>{borrador}</p>
+                  <div className="fila-controles"><button className="chip" onClick={() => void copiar(borrador)}>Copiar respuesta</button><span className="nota">{copiado}</span></div>
                 </div>
               )}
               {l.hallazgos.length > 1 && (

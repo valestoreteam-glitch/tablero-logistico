@@ -53,7 +53,9 @@ const IDEAS: { re: RegExp; dic: RegExp | RegExp[]; dice: string; borrador: strin
 export function detectar(texto: string, nombres: string[]): string | null {
   const t = ` ${limpio(texto)} `;
   const v = nombres.filter((n) => {
-    const c = limpio(n.replace(/\(.*\)/, ""));
+    const c = limpio(n.replace(/\(.*\)/, "")), sigla = limpio(n.match(/\((.*)\)/)?.[1] ?? "");
+    if (sigla && t.includes(` ${sigla} `)) return true;
+    if (/^[a-z]+\d/.test(c) && t.includes(` ${c.split(" ")[0]} `)) return true;
     // "envia" también es un verbo: solo cuenta si nombra a la transportadora.
     return c === "envia" ? /transportadora envia|envia colvanes|^ envia /.test(t) : t.includes(` ${c} `);
   });
