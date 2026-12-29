@@ -6,7 +6,7 @@ import { f1, fechaColombia, horaColombia, miles, textoDinero } from "@/lib/forma
 import { armarFlujo, type EtapaId } from "@/lib/flujo";
 import { avance, armarKpis, estadoKpi, fmtKpi, type Kpi } from "@/lib/kpis";
 import { medir } from "@/lib/medir";
-import { PAISES, type Est } from "@/lib/paises";
+import { PAGINA_PAIS, PAISES, type Est } from "@/lib/paises";
 import { barrasDiarias, desglose, pedidosPorPlataforma, etiquetaDia, novedadesUrgentes, paisTieneCifra } from "@/lib/sala-datos";
 import { useLineaODemo } from "@/lib/demo";
 import { PLATAFORMAS, resumenPlataforma, type Plataforma } from "@/lib/plataformas";
@@ -98,6 +98,19 @@ export function Sala() {
         <a className="h-ir" href="/calculadora">Calculadora de rentabilidad</a>
       </header>
 
+      <section className="vidrio h-tableros">
+        <h2>Tableros por país</h2>
+        <div className="h-tableros-fila">
+          {PAISES.filter((p) => PAGINA_PAIS[p.nombre]).map((p) => (
+            <a key={p.nombre} className="h-tablero-pais" href={PAGINA_PAIS[p.nombre]}>
+              <b>{p.bandera} {p.nombre}</b>
+              <span>Pegue una dirección o una novedad y vea la cobertura</span>
+              <i>Abrir</i>
+            </a>
+          ))}
+        </div>
+      </section>
+
       <Plataformas bolsa={linea.bolsa} />
       <Movimientos bolsa={linea.bolsa} demo={linea.demo} pais={pais} />
 
@@ -154,6 +167,7 @@ export function Sala() {
         <aside className="vidrio h-lado">
           <h2>{info ? `${info.bandera} VALE ${info.nombre}` : "Asesor del país"}</h2>
           {!pais && <p>Toque un país del globo para abrir su panel.</p>}
+          {pais && PAGINA_PAIS[pais] && <a className="boton h-pagina-pais" href={PAGINA_PAIS[pais]}>Abrir el tablero de {pais}</a>}
           {pais && !encendidos.includes(pais) && <p className="h-pend">Pendiente de datos para {pais}.</p>}
           {pais && (
             <div className="h-kpis">
