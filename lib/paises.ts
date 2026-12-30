@@ -41,7 +41,7 @@ export const PAISES: Pais[] = [
     nombre: "Guatemala",
     bandera: "🇬🇹",
     moneda: "Q",
-    plataforma: "Effi (principal) y Drop (secundaria)",
+    plataforma: "Effi, Dropi y Drop",
     transp: ["Forza", "Cargo Expreso (CAEX)"],
     estado: "Cobertura cargada; ventas de Unmerco",
     falta: "Banderas de Forza y Cargo Expreso; el catálogo de Effi solo trae Cargo Expreso; recaudo en agencias; diccionarios de novedades.",
@@ -86,7 +86,7 @@ export const PAISES: Pais[] = [
     nombre: "Costa Rica",
     bandera: "🇨🇷",
     moneda: "₡",
-    plataforma: "Effi",
+    plataforma: "Effi y Drop",
     transp: ["Moovin", "WYN (Wyn Mail America)", "Correos Costa Rica", "Puerta a Puerta", "Red Logistic"],
     estado: "Cobertura y tiempos por cantón; ventas de Unmerco",
     falta: "Al montar en Effi el catálogo trae Moovin y Red Logistic, no WYN; cobertura por distrito de Correos y Puerta a Puerta; oficinas de las demás (Red Logistic ya tiene 3); diccionarios de novedades.",
@@ -116,7 +116,7 @@ export const PAISES: Pais[] = [
     nombre: "Ecuador",
     bandera: "🇪🇨",
     moneda: "dólar",
-    plataforma: "Effi",
+    plataforma: "Effi y Dropi",
     transp: ["Gintracom", "Servientrega (Ecuador)", "Laarcourier"],
     estado: "Cobertura de Effi por ciudad, zonas de riesgo y agencias cargadas",
     falta: "Tarifa de Dropi y diccionarios de novedades.",
@@ -144,12 +144,12 @@ export const PAISES: Pais[] = [
   {
     nombre: "Venezuela",
     bandera: "🇻🇪",
-    moneda: "pendiente (falta moneda)",
+    moneda: "dólares y bolívares (Bs), a la tasa del BCV del día",
     plataforma: "DroPanas",
     transp: [],
     pendTransp: true,
-    estado: "Transportadoras pendientes: las pasará el dueño",
-    falta: "Transportadoras (las pasará el dueño cuando se las entreguen), cobertura, oficinas, moneda y diccionarios de novedades.",
+    estado: "DroPanas reparte con Pídelo, Punto, Tealca, ZOOM y MRW",
+    falta: "Lista de ciudades con cobertura, oficinas y diccionarios de novedades.",
     fuenteTr: "Sin fuente: no hay transportadoras cargadas",
     corte: SIN_CORTE,
     anticipo: SIN_ANTICIPO,
@@ -255,4 +255,4 @@ export function colorDeTasa(v: number | null): Est {
 }
 
 /** Países con página propia ya publicada. Cada uno se agrega por aparte. */
-export const PAGINA_PAIS: Record<string, string> = { Colombia: "/pais/colombia", Guatemala: "/pais/guatemala", Honduras: "/pais/honduras", Nicaragua: "/pais/nicaragua", "Costa Rica": "/pais/costa-rica", "Perú": "/pais/peru", Ecuador: "/pais/ecuador", "República Dominicana": "/pais/republica-dominicana", Chile: "/pais/chile" };
+export const PAGINA_PAIS: Record<string, string> = { Colombia: "/pais/colombia", Guatemala: "/pais/guatemala", Honduras: "/pais/honduras", Nicaragua: "/pais/nicaragua", "Costa Rica": "/pais/costa-rica", "Perú": "/pais/peru", Ecuador: "/pais/ecuador", "República Dominicana": "/pais/republica-dominicana", Chile: "/pais/chile", Venezuela: "/pais/venezuela" };

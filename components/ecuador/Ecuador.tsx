@@ -4,7 +4,7 @@ import { PaginaPais, type ConfigPais } from "@/components/pais/pagina-pais";
 import { DATOS_EC, leerDireccionEC, responderEC } from "@/lib/ecuador";
 
 const CONFIG: ConfigPais = {
-  id: "ecuador", nombre: "Ecuador", plataforma: "Dropi y Effi", moneda: "dólares",
+  id: "ecuador", nombre: "Ecuador", plataforma: "Effi y Dropi", moneda: "dólares",
   costosCon: "Effi",
   costos: [
     ["Flete con Gintracom, de 1 a 5 kg", "local US$2,74 (especial 3,46); provincial 4,04 (especial 4,76); nacional 4,76 (especial 5,48). La tarifa no aclara si incluye IVA"],
