@@ -83,7 +83,7 @@ export function crearRespuesta(d: DatosCob, { nota, fijas = {}, listaTxt = "Luga
         if (d.dias[f[3]]) lineas.push(`Visita: ${d.dias[f[3]]}`);
         if (f[4]) lineas.push(`Se entrega en: ${f[4]}`);
         const zonas = f[5] ? f[5].split(",") : [];
-        if (zonas.length) lineas.push(zonas.length > 12 ? `Zona roja: ${zonas.length} sectores en la lista. Escriba el barrio en la dirección para revisarlo` : `Zona roja: ${f[5]}`);
+        if (zonas.length) lineas.push(zonas.length > 12 ? `Zona roja: ${zonas.length} sectores en la lista. Escriba el barrio en la dirección para revisarlo` : `Zona roja: ${zonas.join(", ")}`);
         if (f[6]) lineas.push(f[6]);
       }
       if (generico && d.lugares.some((x) => x.filas.some((y) => y.some((z) => z[0]))) && !f?.[6]) lineas.push("La base no trae el detalle por lugar");
@@ -121,6 +121,18 @@ export function porPoblado(d: DatosCob, texto: string): { lugares: LugarCob[]; n
     if (!lugares.includes(l)) lugares.push(l);
   }
   return { lugares, nombre };
+}
+
+/** "Bolívar y Sucre, Loja": si la dirección termina en una ciudad y el lector tomó el nombre de una calle, manda la ciudad. */
+export function ciudadAlFinal(d: DatosCob, leer: (texto: string) => LecturaLugar<LugarCob>) {
+  return (texto: string): LecturaLugar<LugarCob> => {
+    const l = leer(texto), partes = texto.split(/[,;\n]/).map(limpio).filter(Boolean), fin = partes.at(-1);
+    const llama = (x: LugarCob, n?: string) => [x.nombre, ...(x.alias ?? [])].some((y) => limpio(y) === n);
+    if (!l.lugar || partes.length < 2 || llama(l.lugar, fin) || partes.some((p) => llama(l.lugar as LugarCob, p))) return l;
+    const ciudad = d.lugares.find((x) => llama(x, fin) && x.deps.some((y) => limpio(y) === fin));
+    if (!ciudad) return l;
+    return { ...l, lugar: ciudad, otros: [l.lugar, ...l.otros.filter((x) => x !== ciudad)].slice(0, 5), dudoso: true, aviso: `${l.lugar.nombre} también es un lugar de ${l.lugar.deps[0]}. Confirme la ciudad con el cliente.` };
+  };
 }
 
 /** Lector de direcciones de un país: si no aparece el municipio, lo sugiere por el poblado que nombra la dirección. */
