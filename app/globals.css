@@ -572,6 +572,8 @@ a.h-tablero-pais:hover, a.h-tablero-pais:focus-visible { filter: brightness(1.15
 .h-reflexion p { margin: 0; min-height: 2.7em; font-size: clamp(19px, 2vw, 23px); font-weight: 600; line-height: 1.35; text-wrap: balance; }
 
 /* Tarjetas de desempeño por transportadora */
+.te-plataforma { display: flex; align-items: center; gap: 10px; margin: 10px 0 0; font-weight: 700; }
+.te-plataforma img { height: 32px; width: auto; padding: 4px 8px; border-radius: 8px; background: #f8fafc; }
 .te-rejilla { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(max(250px, 30%), 1fr)); }
 .te-tarjeta:only-child { width: min(100%, 440px); justify-self: center; }
 .te-tarjeta {
@@ -591,4 +593,4 @@ a.h-tablero-pais:hover, a.h-tablero-pais:focus-visible { filter: brightness(1.15
 .te-cifra dt { font-size: 15px; font-weight: 600; }
 .te-cifra small { display: block; font-size: 13px; font-weight: 400; color: var(--suave); }
 .te-tarjeta ul { list-style: none; margin: 0; padding: 12px 0; width: 100%; border-top: 1px solid rgba(148, 163, 184, .2); color: #cfe0f3; font-size: 14px; line-height: 1.45; }
-.te-fuente { margin: auto 0 0; font-size: 13px; color: var(--suave); }
+.te-fuente { margin: auto 0 0; font-size: 12px; color: var(--suave); }

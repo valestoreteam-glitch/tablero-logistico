@@ -1,16 +1,12 @@
-"use client";
-
-import { useState, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
+import { Bandera } from "@/components/Bandera";
 import { EFFI_PAIS, FECHA_EFFI, type TransportadoraEffi } from "@/lib/effi-datos";
 
 function Logo({ x }: { x: TransportadoraEffi }) {
-  const [falla, setFalla] = useState(false);
   return (
     <div className="te-logo" aria-hidden="true">
-      {falla
-        ? <b>{x.nombre}</b>
-        // eslint-disable-next-line @next/next/no-img-element
-        : <img src={`/api/logo/${x.logo}`} alt="" ref={(i) => { if (i?.complete && !i.naturalWidth) setFalla(true); }} onError={() => setFalla(true)} />}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {x.logo ? <img src={`/transportadoras/${x.logo}.webp`} alt="" /> : <b>{x.nombre}</b>}
     </div>
   );
 }
@@ -30,7 +26,11 @@ export function EffiPais({ pais }: { pais: string }) {
   if (!v) return null;
   return (
     <div className="panel" style={{ marginTop: 12 }}>
-      <h2>Desempeño por transportadora</h2>
+      <h2><Bandera pais={pais} /> Desempeño por transportadora en {pais}</h2>
+      <p className="te-plataforma">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <span>Datos de Effi</span><img src="/transportadoras/plataforma-effi.webp" alt="" width={372} height={56} />
+      </p>
       <p className="ayuda">Cifras que publica Effi, con los envíos de todos sus clientes. Incluyen envíos sin contra entrega: sirven para comparar transportadoras, no como la devolución que va a tener su tienda.</p>
       <div className="te-rejilla">
         {v.map((x) => (
