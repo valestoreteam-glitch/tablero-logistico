@@ -1,4 +1,4 @@
-// Ecuador: ciudades y trayecto de Dropi, y lectura de la dirección del cliente.
+// Ecuador: cobertura por Effi (Laarcourier, Servientrega y Gintracom), trayecto de Dropi, y lectura de la dirección del cliente.
 import datos from "@/data/ecuador.json";
 import { cargar, crearLectura, crearRespuesta } from "@/lib/cobertura-lugares";
 
@@ -9,4 +9,6 @@ export const leerDireccionEC = crearLectura(DATOS_EC, {
   divisiones: [["santo domingo de los colorados", "Santo Domingo de los Tsáchilas"], ["tsachilas", "Santo Domingo de los Tsáchilas"], ["sto domingo", "Santo Domingo de los Tsáchilas"]],
 });
 
-export const responderEC = crearRespuesta(DATOS_EC, { nota: "Ciudades de Dropi, con y sin contra entrega. La base no dice qué transportadora llega a cada ciudad (Laarcourier, Servientrega, Veloces, Gintracom, Urbano o Rocket): eso y el tiempo los da el cotizador de Dropi." });
+export const responderEC = crearRespuesta(DATOS_EC, {
+  nota: "Laarcourier, Servientrega y Gintracom son por Effi: matriz de agosto de 2026 (Gintracom, enero de 2025), con tiempos aproximados. Dropi trae la lista de ciudades sin decir qué transportadora llega (Laarcourier, Servientrega, Veloces, Gintracom, Urbano o Rocket): eso lo da su cotizador.",
+});

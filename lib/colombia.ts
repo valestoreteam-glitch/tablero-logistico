@@ -1,8 +1,11 @@
 // Colombia: ciudades del semáforo, % de devolución por transportadora, forma de pago y oficinas.
 import datos from "@/data/colombia.json";
+import effi from "@/data/effi-colombia.json";
 import { crearLector, limpio, type Lugar } from "@/lib/leer-direccion";
 
-export type CiudadCO = Lugar & { tasa: number | null; accion: string | null; ruteo: string | null; dev: (number | null)[] };
+export type CiudadCO = Lugar & { tasa: number | null; accion: string | null; ruteo: string | null; dev: (number | null)[]; /** Lo que dice la matriz de Effi, por transportadora. */ effi: Effi };
+export type Effi = { nombre: string; texto: string }[];
+const leerEffi = (v: number[]): Effi => effi.transportadoras.map((nombre, i) => ({ nombre, texto: effi.textos[v[i]] })).filter((x) => x.texto);
 export const COLUMNAS_CO = datos.columnas;
 
 // Otras formas de escribir la misma ciudad.
@@ -16,7 +19,7 @@ const ALIAS: Record<string, string[]> = {
 };
 
 export const CIUDADES_CO: CiudadCO[] = (datos.ciudades as [string, string[], number | null, string | null, string | null, (number | null)[]][])
-  .map(([nombre, deps, tasa, accion, ruteo, dev]) => ({ nombre, deps, tasa, accion, ruteo, dev, alias: ALIAS[limpio(nombre)] }));
+  .map(([nombre, deps, tasa, accion, ruteo, dev], i) => ({ nombre, deps, tasa, accion, ruteo, dev, alias: ALIAS[limpio(nombre)], effi: leerEffi(effi.ciudades[i]) }));
 
 /** Municipios que existen y no están en la base: destino sin cobertura. */
 const FUERA = datos.fuera as [string, string][];
@@ -31,4 +34,11 @@ const leerFuera = crearLector({ pais: "Colombia", division: "departamento", tele
 export function fueraDeBase(texto: string): string | null {
   const l = leerFuera(texto);
   return l.lugar && !l.dudoso ? `${l.lugar.nombre} (${l.lugar.deps[0]})` : null;
+}
+
+/** Lo que dice la matriz de Effi de un municipio que no está en la base propia. */
+export function effiFuera(texto: string): string | null {
+  const l = leerFuera(texto), i = l.lugar ? FUERA.findIndex(([n, d]) => n === l.lugar?.nombre && d === l.lugar.deps[0]) : -1;
+  const v = i < 0 ? [] : leerEffi(effi.fuera[i]);
+  return v.length ? `La matriz de Effi (25 de marzo de 2026) sí lo trae. Confirme antes de despachar. ${v.map((x) => `${x.nombre}: ${x.texto[0].toLowerCase()}${x.texto.slice(1)}`).join(". ")}.` : null;
 }

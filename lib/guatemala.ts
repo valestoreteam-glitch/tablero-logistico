@@ -28,4 +28,4 @@ export function leerDireccionGT(texto: string): LecturaLugar<LugarCob> {
   return { ...l, lugar: v[0], otros: v.slice(1, 6), dudoso: true, aviso: p.lugares.length ? `La dirección no trae el municipio, pero nombra ${p.nombre}. Confirme el municipio con el cliente.` : l.aviso || "La dirección solo dice Guatemala. Confirme el municipio o la zona con el cliente." };
 }
 
-export const responderGT = crearRespuesta(DATOS_GT, { nota: "Primero la que entrega a domicilio. El flete es de Q35 con cualquiera de las dos, sin importar la distancia." });
+export const responderGT = crearRespuesta(DATOS_GT, { nota: "Primero la que entrega a domicilio. El flete es de Q35 con cualquiera de las dos, sin importar la distancia. Las agencias son de Cargo Expreso, de la lista de Effi." });

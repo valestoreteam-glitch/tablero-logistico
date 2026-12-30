@@ -89,7 +89,7 @@ export const PAISES: Pais[] = [
     plataforma: "Effi",
     transp: ["Moovin", "WYN (Wyn Mail America)", "Correos Costa Rica", "Puerta a Puerta", "Red Logistic"],
     estado: "Cobertura y tiempos por cantón; ventas de Unmerco",
-    falta: "Al montar en Effi el catálogo trae Moovin y Red Logistic, no WYN; cobertura por distrito de Correos, Puerta a Puerta y Red Logistic; oficinas; diccionarios de novedades.",
+    falta: "Al montar en Effi el catálogo trae Moovin y Red Logistic, no WYN; cobertura por distrito de Correos y Puerta a Puerta; oficinas de las demás (Red Logistic ya tiene 3); diccionarios de novedades.",
     fuenteTr: "Guía de Costa Rica, coberturas de Moovin y WYN, y mapa de tiempos",
     corte: SIN_CORTE,
     anticipo: SIN_ANTICIPO,
@@ -118,9 +118,9 @@ export const PAISES: Pais[] = [
     moneda: "dólar",
     plataforma: "Effi",
     transp: ["Gintracom", "Servientrega (Ecuador)", "Laarcourier"],
-    estado: "Transportadoras válidas de Effi; cobertura real pendiente",
-    falta: "Cobertura real, oficinas y diccionarios de novedades. Las tres son del catálogo de Effi; se trabaja solo con Effi.",
-    fuenteTr: "Catálogo de transportadoras de Effi",
+    estado: "Cobertura de Effi por ciudad, zonas de riesgo y agencias cargadas",
+    falta: "Costos y diccionarios de novedades.",
+    fuenteTr: "Matriz de cobertura de Effi (agosto de 2026) y ciudades de Dropi",
     corte: SIN_CORTE,
     anticipo: SIN_ANTICIPO,
     mismoDia: SIN_MISMO_DIA,
@@ -132,13 +132,14 @@ export const PAISES: Pais[] = [
     moneda: "RD$",
     plataforma: "Effi",
     transp: ["Gintracom"],
-    estado: "Transportadora válida de Effi; cobertura real pendiente; ventas de Unmerco",
-    falta: "Cobertura real, oficinas y diccionarios de novedades. Gintracom es del catálogo de Effi; se trabaja solo con Effi.",
-    fuenteTr: "Catálogo de transportadoras de Effi",
+    estado: "Cobertura, tarifas y zonas de alto riesgo de Gintracom cargadas; ventas de Unmerco",
+    falta: "Diccionario de novedades de Gintracom y confirmar cuánto cobra Effi por girar a un banco de otro país.",
+    fuenteTr: "Matriz de cobertura de Effi (27 ene 2026) y propuesta comercial de Efficommerce (12 jun 2026)",
     corte: SIN_CORTE,
     anticipo: SIN_ANTICIPO,
     mismoDia: SIN_MISMO_DIA,
     bodegas: "El plan de junio de 2026 anota 1.355 unidades. No es un recuento de hoy.",
+    direcciones: "calle y número, sector o ensanche, ciudad y provincia (base de cobertura).",
   },
   {
     nombre: "Venezuela",
@@ -254,4 +255,4 @@ export function colorDeTasa(v: number | null): Est {
 }
 
 /** Países con página propia ya publicada. Cada uno se agrega por aparte. */
-export const PAGINA_PAIS: Record<string, string> = { Colombia: "/pais/colombia", Guatemala: "/pais/guatemala", Honduras: "/pais/honduras", Nicaragua: "/pais/nicaragua", "Costa Rica": "/pais/costa-rica", "Perú": "/pais/peru", Ecuador: "/pais/ecuador", Chile: "/pais/chile" };
+export const PAGINA_PAIS: Record<string, string> = { Colombia: "/pais/colombia", Guatemala: "/pais/guatemala", Honduras: "/pais/honduras", Nicaragua: "/pais/nicaragua", "Costa Rica": "/pais/costa-rica", "Perú": "/pais/peru", Ecuador: "/pais/ecuador", "República Dominicana": "/pais/republica-dominicana", Chile: "/pais/chile" };
