@@ -11,6 +11,7 @@ const CONFIG: ConfigPais = {
     ["Recaudo", "4 %"],
     ["Retiro en cripto", "3,39 % (3 % más el 13 % de esa comisión)"],
     ["Días de pago", "igual que Honduras. Cripto: miércoles y viernes (antes del mediodía, el mismo día; después, en 24 horas). Transferencia: lunes a viernes, en 2 a 3 días hábiles"],
+    ["Si vende con Effi, el retiro es aparte", "Q8 a un banco de un país donde opera Effi, como Colombia; Q280 a un país donde no opera. De lunes a sábado. También puede pagar por Payoneer y PayPal"],
   ],
   transportadoras: DATOS_GT.transportadoras, datos: DATOS_GT, leer: leerDireccionGT, responder: responderGT,
   lugar: ["municipio", "municipios"], division: "departamento",
