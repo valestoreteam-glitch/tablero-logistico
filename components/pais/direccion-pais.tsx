@@ -10,7 +10,7 @@ export type Respuesta = { hay: boolean; avisos: { color: Est; texto: string }[];
 const campo = { width: "100%", marginTop: 8, padding: "12px 14px", borderRadius: 14, border: "1px solid rgba(34,211,238,.45)", background: "rgba(2,8,23,.7)", color: "inherit", font: "inherit", fontSize: 16, resize: "vertical" } as const;
 
 /** Pegar una dirección y saber si hay cobertura y con qué transportadoras se puede despachar. Cada país pasa su lector y su respuesta. */
-export function DireccionPais<L extends Lugar>({ id, lugarTxt, ejemplo, leer, responder, fuera, sector, numeroTxt = "la dirección con número", sinTxt = "Si está bien escrito y no aparece, es destino sin cobertura.", division = "departamento" }: {
+export function DireccionPais<L extends Lugar>({ id, lugarTxt, ejemplo, leer, responder, fuera, fueraNota, sector, numeroTxt = "la dirección con número", sinTxt = "Si está bien escrito y no aparece, es destino sin cobertura.", division = "departamento" }: {
   id: string;
   /** Cómo se llama el lugar que decide la cobertura: ciudad, municipio, comuna. */
   lugarTxt: string;
@@ -18,6 +18,8 @@ export function DireccionPais<L extends Lugar>({ id, lugarTxt, ejemplo, leer, re
   leer: (texto: string) => LecturaLugar<L>;
   responder: (lugar: L, texto: string) => Respuesta;
   fuera?: (texto: string) => string | null;
+  /** Otra fuente que sí trae ese destino de fuera de la base. */
+  fueraNota?: (texto: string) => string | null;
   /** Dato del sector que siempre hay que pedir: barrio, zona, colonia. */
   sector?: { re: RegExp; txt: string };
   numeroTxt?: string;
@@ -53,6 +55,7 @@ export function DireccionPais<L extends Lugar>({ id, lugarTxt, ejemplo, leer, re
       <textarea id={id} aria-label="Dirección del cliente" rows={3} value={texto} placeholder={`Ejemplo: ${ejemplo}`} style={campo} onChange={(e) => { setTexto(e.target.value); setElegido(null); setCopiado(""); }} />
       <div aria-live="polite">
         {sinBase && !elegido && <h3 style={{ margin: "14px 0 4px", fontSize: 20, color: COL.rojo }}>{sinBase} no está en la base: destino sin cobertura</h3>}
+        {sinBase && !elegido && fueraNota?.(texto) && <p style={{ margin: "8px 0", color: COL.amarillo }}>{fueraNota(texto)}</p>}
         {l && !lugar && !sinBase && <p style={{ marginTop: 10 }}><b style={{ color: COL.amarillo }}>No se reconoce {["ciudad", "localidad"].includes(lugarTxt) ? `la ${lugarTxt}` : `el ${lugarTxt}`}.</b> Escriba el nombre después de la dirección. {sinTxt}</p>}
         {lugar && r && (
           <>

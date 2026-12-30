@@ -341,10 +341,10 @@ export function VistaTransportadoras() {
       {pais === "Colombia" && (
         <div className="panel" style={{ marginTop: 12 }}>
           <h2>Oficinas de Colombia</h2>
-          <p className="ayuda">Listado del 20 de marzo de 2024. Hay que verificar si siguen vigentes. {oficinas.length} oficinas coinciden con el filtro.</p>
+          <p className="ayuda">Dos listados: uno del 20 de marzo de 2024, por verificar, y el de Effi de marzo de 2026 (así lo dice el tipo de cada oficina). {oficinas.length} oficinas coinciden con el filtro.</p>
           <input className="buscador" value={busca} placeholder="Buscar oficina, ciudad o dirección" onChange={(e) => { setBusca(e.target.value); setLimite(40); }} />
           {oficinas.slice(0, limite).map((o) => (
-            <button key={`${o.transportadora}-${o.nombre}-${o.direccion}`} className="fila" onClick={() => abrir({ titulo: o.nombre, texto: `${o.transportadora} · ${o.tipo}\n${o.direccion}\n${o.ciudad}, ${o.departamento}\nRecibe: ${o.recibe || "sin dato"}. Retira: ${o.retira || "sin dato"}.\nLunes a viernes: ${o.semana || "sin horario"}. Sábados: ${o.sabado || "sin horario"}.\nFuente: archivo de oficinas del 20 de marzo de 2024.` })}>
+            <button key={`${o.transportadora}-${o.nombre}-${o.direccion}`} className="fila" onClick={() => abrir({ titulo: o.nombre, texto: `${o.transportadora} · ${o.tipo}\n${o.direccion}\n${o.ciudad}, ${o.departamento}\nRecibe: ${o.recibe || "sin dato"}. Retira: ${o.retira || "sin dato"}.\nLunes a viernes: ${o.semana || "sin horario"}. Sábados: ${o.sabado || "sin horario"}.${o.tipo.includes("Effi") ? "" : "\nFuente: archivo de oficinas del 20 de marzo de 2024."}` })}>
               <span>{o.nombre}<br /><small style={{ color: "var(--tenue)" }}>{o.ciudad}</small></span>
               <b>{o.transportadora}</b>
             </button>
