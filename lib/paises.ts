@@ -119,7 +119,7 @@ export const PAISES: Pais[] = [
     plataforma: "Effi",
     transp: ["Gintracom", "Servientrega (Ecuador)", "Laarcourier"],
     estado: "Cobertura de Effi por ciudad, zonas de riesgo y agencias cargadas",
-    falta: "Costos y diccionarios de novedades.",
+    falta: "Tarifa de Dropi y diccionarios de novedades.",
     fuenteTr: "Matriz de cobertura de Effi (agosto de 2026) y ciudades de Dropi",
     corte: SIN_CORTE,
     anticipo: SIN_ANTICIPO,
