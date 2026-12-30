@@ -1,6 +1,7 @@
 "use client";
 
 import { PaginaPais, type ConfigPais } from "@/components/pais/pagina-pais";
+import { DICCIONARIOS_CR } from "@/lib/diccionarios-effi";
 import { DATOS_CR, leerDireccionCR, responderCR } from "@/lib/costa-rica";
 
 const CONFIG: ConfigPais = {
@@ -12,6 +13,7 @@ const CONFIG: ConfigPais = {
   sector: { re: /\b(distrito|barrio|urbanizacion|residencial|condominio|sector|calle|avenida|iglesia|escuela|parque|metros|m|mts|km)\b/, txt: "una seña con la distancia en metros" },
   numeroTxt: "el número de casa o la distancia en metros",
   palabras: [["barrio [barrio], [ciudad]", "[distrito y barrio], [cantón]"], ["con barrio y ciudad", "con distrito y barrio y cantón"], ["la misma ciudad", "la misma zona"], ["en la oficina [nombre de la oficina]", "en la agencia [nombre de la agencia]"], ["en la oficina", "en la agencia"]],
+  diccionarios: DICCIONARIOS_CR, effi: "costa-rica",
 };
 
 export function CostaRica() {

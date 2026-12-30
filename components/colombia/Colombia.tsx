@@ -2,12 +2,14 @@
 
 import { Bandera } from "@/components/Bandera";
 import { useMemo, useState } from "react";
+import { PanelEffi } from "@/components/effi/PanelEffi";
 import { CostosPais } from "@/components/pais/costos-pais";
 import { DireccionPais, type Respuesta } from "@/components/pais/direccion-pais";
 import { NovedadPais } from "@/components/pais/novedad-pais";
 import oficinasJson from "@/data/oficinas.json";
 import { BODEGAS_CO, bodegasDe, CIUDADES_CO, COBERTURA_CO, COLUMNAS_CO, fueraDeBase, leerDireccionCO, recaudanEffi, SOLO_EFFI_CO, type CiudadCO } from "@/lib/colombia";
 import { DICCIONARIOS_CO } from "@/lib/diccionarios-co";
+import { DICCIONARIOS_EFFI_CO } from "@/lib/diccionarios-effi";
 import { f1 } from "@/lib/formato";
 import { limpio } from "@/lib/leer-direccion";
 import { NOVEDADES_COMUNES } from "@/lib/novedades-comunes";
@@ -16,6 +18,7 @@ import { COL, colorDeTasa, paisPorNombre, textoAccion, textoRuteo, type Est } fr
 type Oficina = { transportadora: string; nombre: string; direccion: string; ciudad: string; departamento: string; retira: string; semana: string; sabado: string };
 const OFICINAS = oficinasJson as Oficina[];
 const TRANSPORTADORAS = paisPorNombre("Colombia")?.transp ?? COLUMNAS_CO;
+const DICCIONARIOS = [...DICCIONARIOS_CO, ...DICCIONARIOS_EFFI_CO];
 const PAGO: Record<string, Est> = { "COD NORMAL": "verde", "ULTIMA MILLA - COD OK": "verde", "COBRAR FLETE ANTICIPADO": "amarillo", "PREPAGO OBLIGATORIO": "rojo" };
 const PAGO_TXT: Record<string, string> = {
   "COD NORMAL": "Forma de pago: contra entrega normal.", "ULTIMA MILLA - COD OK": "Forma de pago: contra entrega permitida, con última milla.",
@@ -138,7 +141,8 @@ export function Colombia() {
       <div style={{ marginTop: 12 }}>
         <DireccionPais id="direccion-colombia" lugarTxt="ciudad" ejemplo="Cra 45 # 12-30, apto 302, barrio Laureles, Medellín, Antioquia" leer={leerDireccionCO} responder={responder} fuera={fueraDeBase} sector={BARRIO} />
       </div>
-      <NovedadPais id="novedad-colombia" ejemplo="Coordinadora: cliente no se encuentra, no cancela el recaudo" transportadoras={TRANSPORTADORAS} diccionarios={DICCIONARIOS_CO} comunes={NOVEDADES_COMUNES} />
+      <PanelEffi pais="colombia" />
+      <NovedadPais id="novedad-colombia" ejemplo="Coordinadora: cliente no se encuentra, no cancela el recaudo" transportadoras={TRANSPORTADORAS} diccionarios={DICCIONARIOS} comunes={NOVEDADES_COMUNES} />
       <CostosPais titulo="Costos en Colombia con Mastershop" costos={COSTOS} />
       <CoberturaTotal />
       <Semaforo />

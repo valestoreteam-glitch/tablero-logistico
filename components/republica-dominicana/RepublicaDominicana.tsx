@@ -1,6 +1,7 @@
 "use client";
 
 import { PaginaPais, type ConfigPais } from "@/components/pais/pagina-pais";
+import { DICCIONARIOS_RD } from "@/lib/diccionarios-effi";
 import { DATOS_RD, leerDireccionRD, responderRD, SECTOR_RD } from "@/lib/republica-dominicana";
 
 const CONFIG: ConfigPais = {
@@ -25,6 +26,7 @@ const CONFIG: ConfigPais = {
   numeroTxt: "la calle con número o una referencia",
   sinTxt: "Si está bien escrito y no aparece, Gintracom no lo tiene en su lista.",
   palabras: [["barrio [barrio], [ciudad]", "[sector o ensanche], [ciudad]"], ["con barrio y ciudad", "con sector y ciudad"], ["la misma ciudad", "la misma zona"], ["en la oficina [nombre de la oficina]", "en la agencia [nombre de la agencia]"], ["en la oficina", "en la agencia"]],
+  diccionarios: DICCIONARIOS_RD, effi: "republica-dominicana",
 };
 
 export function RepublicaDominicana() {

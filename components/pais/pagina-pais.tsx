@@ -1,12 +1,15 @@
 "use client";
 
 import { Bandera } from "@/components/Bandera";
+import { PanelEffi } from "@/components/effi/PanelEffi";
 import { CoberturaPais } from "@/components/pais/cobertura-pais";
 import { CostosPais } from "@/components/pais/costos-pais";
 import { DireccionPais, type Respuesta } from "@/components/pais/direccion-pais";
 import { NovedadPais } from "@/components/pais/novedad-pais";
 import type { DatosCob, LugarCob } from "@/lib/cobertura-lugares";
+import type { PaisEffi } from "@/lib/effi-avisos";
 import type { LecturaLugar } from "@/lib/leer-direccion";
+import type { Diccionario } from "@/lib/novedad-tipos";
 import { NOVEDADES_COMUNES } from "@/lib/novedades-comunes";
 
 export type ConfigPais = {
@@ -30,6 +33,10 @@ export type ConfigPais = {
   numeroTxt?: string;
   sinTxt?: string;
   palabras: [string, string][];
+  /** Diccionarios propios de sus transportadoras; las que no tienen usan la regla común. */
+  diccionarios?: Diccionario[];
+  /** País en la página de Effi, si Effi opera allí. */
+  effi?: PaisEffi;
 };
 
 /** Página de un país con cobertura por lugar. Cada país va en la suya, independiente de los demás. */
@@ -49,7 +56,8 @@ export function PaginaPais({ c }: { c: ConfigPais }) {
       <div style={{ marginTop: 12 }}>
         <DireccionPais id={`direccion-${c.id}`} lugarTxt={c.lugar[0]} division={c.division} ejemplo={c.ejemploDireccion} leer={c.leer} responder={c.responder} sector={c.sector} numeroTxt={c.numeroTxt} sinTxt={c.sinTxt} />
       </div>
-      <NovedadPais id={`novedad-${c.id}`} ejemplo={c.ejemploNovedad} transportadoras={c.transportadoras} diccionarios={[]} comunes={NOVEDADES_COMUNES} palabras={c.palabras} />
+      {c.effi && <PanelEffi pais={c.effi} />}
+      <NovedadPais id={`novedad-${c.id}`} ejemplo={c.ejemploNovedad} transportadoras={c.transportadoras} diccionarios={c.diccionarios ?? []} comunes={NOVEDADES_COMUNES} palabras={c.palabras} />
       {c.costos && <CostosPais titulo={`Costos en ${c.nombre}`} costos={c.costos} />}
       <CoberturaPais datos={c.datos} pais={c.nombre} uno={c.lugar[0]} varios={c.lugar[1]} division={c.division} />
     </main>
