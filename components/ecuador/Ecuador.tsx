@@ -17,7 +17,7 @@ const CONFIG: ConfigPais = {
     ["Devolución con Laarcourier", "paga la ida, el manejo y US$1 más IVA por el regreso, sin recaudo"],
     ["Alistamiento", "US$1,10 más IVA hasta 5 unidades, solo si sale de la bodega de Effi"],
     ["Descuento por volumen al mes", "10 % desde 120 guías, 15 % desde 600, 20 % desde 1.200 y 25 % desde 1.800"],
-    ["Retiro del dinero", "US$1 a un banco de un país donde opera Effi, como Colombia; US$35 a otro país. De lunes a sábado"],
+    ["Retiro del dinero", "US$1 a un banco de un país donde opera Effi, como Colombia; US$35 a un país donde no opera. De lunes a sábado. También puede pagar por Payoneer y PayPal"],
     ["Con Dropi es aparte", "falta su tarifa"],
     ["Fuente", "propuesta comercial de Effi del 5 de diciembre de 2026"],
   ],
