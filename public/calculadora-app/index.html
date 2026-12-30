@@ -793,7 +793,7 @@ function nomK(c){var p=c.slice(0,2);return nomP(p)+(PLAT[p]?" con "+PNOM[c.slice
 var CPLAT=["flete","fx","fleteDev","xDev","retFijo","otros"],CPCT=["cancel","dev","comPct","plat","retiro","retMes"];
 function costosAhora(){var k=tasaBill($("cap").value),o={};CPLAT.forEach(function(c){o[c]=Math.round(val(c)/k*1e7)/1e7;});CPCT.forEach(function(c){o[c]=val(c);});return o;}
 function costosDe(it,p,k){var c=claveP(p,k);return (it.costosPlat||{})[k]||(k==="propio"?null:presetDe(c));}
-function enCap(x){var k=tasaBill($("cap").value),o={};CPLAT.forEach(function(c){if(c!=="otros"||x.otros!==undefined)o[c]=Math.round((x[c]||0)*k*100)/100;});CPCT.forEach(function(c){o[c]=x[c]||0;});return o;}
+function enCap(x){var k=tasaBill($("cap").value),qm=Math.pow(10,(MON[$("cap").value]||MON.USD).dec),o={};CPLAT.forEach(function(c){if(c!=="otros"||x.otros!==undefined)o[c]=Math.round((x[c]||0)*k*qm)/qm;});CPCT.forEach(function(c){o[c]=x[c]||0;});return o;}
 function elegirPlat(k){
   var a=activo(),p=$("pais").value,ant; if(!PLAT[p])return; ant=platDe({pais:p,plataforma:a.plataforma}); if(ant===k)return;
   a.costosPlat=a.costosPlat||{};
@@ -806,7 +806,7 @@ function elegirPlat(k){
 }
 function platVis(p){var k=platDe({pais:p,plataforma:activo().plataforma});$("crBox").style.display=p==="CR"&&k!=="drop"?"":"none";$("gtBox").style.display=p==="GT"&&k==="effi"?"":"none";}
 /* Tarjeta «así le sale con cada plataforma»: el mismo producto, precio y CPA, con los costos de cada una. */
-function platRender(i,ok){
+function platRender(i,ok,nRef){
   var D=PLAT[i.pais],C=$("platCard"); C.style.display=D?"":"none"; if(!D)return;
   var act=platDe(i),L=(act==="propio"||(i.costosPlat||{}).propio?["propio"]:[]).concat(D.l),R={},mejor=[];
   L.forEach(function(k){
@@ -827,11 +827,21 @@ function platRender(i,ok){
     (ok?fila("Le queda por entregado",function(q){return money(q.r.unit);},"tot")+fila("Margen neto",function(q){return pct(q.r.margen);})+fila("Ganancia del mes",function(q){return corto(q.r.util);},"tot"):"");
   var fal=D.l.filter(function(k){return !R[k];}),t="";
   if(mejor.length>1){mejor.sort(function(a,b){return R[b].r.util-R[a].r.util;});var df=R[mejor[0]].r.util-R[mejor[1]].r.util;t=Math.abs(df)<0.005?"Le sale igual con las dos. ":"<b>Con estos números le sale mejor con "+PNOM[mejor[0]]+":</b> "+money(df)+" más al mes que con "+PNOM[mejor[1]]+". ";}
-  t+="Se compara el mismo producto, con el mismo precio y el mismo CPA; solo cambian los costos de la plataforma.";
+  t+="Se compara el mismo producto, con el mismo precio y el mismo CPA; solo cambian los costos de la plataforma."+(i.auto?" El CPA es el proyectado con "+nRef+".":"");
   fal.forEach(function(k){var f=FALTA[claveP(i.pais,k)];t+="<br><b>"+PNOM[k]+":</b> falta "+(f?f.que:"escribir sus costos")+".";});
   if(act==="propio")t+="<br>Este producto sigue con los costos que usted ya tenía. Toque una plataforma para usar los de ella; los suyos quedan guardados en «"+PNOM.propio+"».";
   $("platNote").innerHTML=t;
 }
+/* CPA proyectado: en países con varias plataformas sale siempre de la misma (los costos propios si los tenía; si no, la primera del país).
+   Así tocar una pestaña no cambia lo que gana con las demás. Necesita setConv(it) antes. */
+function refK(it){return !PLAT[it.pais]?"":platDe(it)==="propio"||(it.costosPlat||{}).propio?"propio":PLAT[it.pais].def;}
+function refIt(it){
+  var k=refK(it); if(!k||k===platDe(it))return it; var c=costosDe(it,it.pais,k); if(!c)return it;
+  var x=Object.assign({},it),u=deUSD(1,CONV.cap),qm=Math.pow(10,(MON[CONV.cap]||MON.USD).dec); x.plataforma=k;
+  CPLAT.forEach(function(f){if(f!=="otros"||c.otros!==undefined)x[f]=Math.round((c[f]||0)*u*qm)/qm;}); CPCT.forEach(function(f){x[f]=c[f]||0;});
+  if(c.otros===undefined&&it.otros>0&&it.otros===it.xDev)x.otros=0; return x;
+}
+function cpaProy(it){var q=calc(Object.assign({},refIt(it),{cpa:0})),s=q.A-Math.min(0.8,(it.margenObj||0)/100)*q.e*q.ticket*q.q;return {sug:s,v:s>0?s:(q.A>0?q.A:0)};}
 var DEVREF={PE:28};
 function refDe(p){var x=REF[p],t=x&&x.usd?1:(PAISES[p.slice(0,2)]||{}).tasa;return x&&t?{flete:x.flete/t,fleteDev:(x.fleteDev===undefined?x.flete:x.fleteDev)/t,fx:0,xDev:(x.xDev||0)/t,cancel:5,dev:x.dev,comPct:x.comPct,plat:0,retiro:x.retiro,retFijo:x.retFijo/t,retMes:x.retMes===undefined?4:x.retMes}:null;}
 function esRef(p){return !!REF[p]&&!(state.presets&&state.presets[p]);}
@@ -935,15 +945,15 @@ function utilCon(i,dc){
 function render(){
   if(document.activeElement!==$("efec"))$("efec").value=Math.max(0,100-val("dev"));
   var i=leer(), orig=i; setConv(i); convTxt(); formatInputs();
-  var r0=calc(Object.assign({},i,{cpa:0})), mObj=Math.min(0.8,(i.margenObj||0)/100), cpaSug=r0.A-mObj*r0.e*r0.ticket*r0.q;
-  if(!(i.cpa>0)){i=Object.assign({},i,{cpa:cpaSug>0?cpaSug:(r0.A>0?r0.A:0),auto:true});}
+  var r0=cpaProy(i), mObj=Math.min(0.8,(i.margenObj||0)/100), cpaSug=r0.sug, kRef=refK(i), otraRef=!!kRef&&kRef!==platDe(i), nRef=kRef==="propio"?"los costos que usted ya tenía":"los costos de "+PNOM[kRef];
+  if(!(i.cpa>0)){i=Object.assign({},i,{cpa:r0.v,auto:true});}
   var pmA=$("pmon").value||"COP", qA=Math.pow(10,(MON[pmA]||MON.COP).dec);
   if(i.auto&&document.activeElement!==$("cpa"))$("cpa").value=i.cpa>0?Math.round(cvF(i.cpa,$("cap").value,pmA)*qA)/qA:"";
-  $("cpaSmall").innerHTML=i.auto?"Proyectado por la calculadora para ganar el "+(+(mObj*100).toFixed(0))+"%. Puede cambiarlo para probar otros escenarios.":"Escrito a mano. <a href='#' id='cpaAuto'>Volver al proyectado</a>";
+  $("cpaSmall").innerHTML=i.auto?"Proyectado por la calculadora para ganar el "+(+(mObj*100).toFixed(0))+"%"+(otraRef?" con "+nRef+"; es el mismo en todas las plataformas":"")+". Puede cambiarlo para probar otros escenarios.":"Escrito a mano. <a href='#' id='cpaAuto'>Volver al proyectado</a>";
   var ca=$("cpaAuto"); if(ca)ca.onclick=function(ev){ev.preventDefault();$("cpa").dataset.auto="1";$("cpaCop").value="";guardar();};
   $("pedidos").value=i.cpa>0?Math.round(i.inversion/i.cpa):0;
   var r=calc(i), pierde=r.util<0, lv=pierde?"bad":nivel(r.margen), hay=r.filas.length>0, sinP=faltaP(i), ok=hay&&!sinP, KP=claveP(i.pais||"CO",platDe(i)), NK=nomK(KP); if(sinP){pierde=false;lv="warn";}
-  document.body.classList.toggle("sincosto",sinP); platRender(i,hay);
+  document.body.classList.toggle("sincosto",sinP); platRender(i,hay,nRef);
   $("hName").textContent=i.nombre;
   $("stageImg").innerHTML=imgDe(i); $("fotoTxt").textContent=i.img?"Cambiar foto":"Subir foto del producto";
   $("hEyebrow").textContent=(pierde?"Resultado del mes con estos números":"Utilidad proyectada del mes")+(platDe(i)&&platDe(i)!=="propio"?" con "+PNOM[platDe(i)]:"");
@@ -953,11 +963,11 @@ function render(){
   if(est!==ultimoEstado){void st.offsetWidth; st.classList.add("hit"); ultimoEstado=est;}
   $("hLead").innerHTML=sinP?"Todavía no hay costos de <b>"+esc(NK)+"</b>, así que no se calcula nada. Falta "+queFalta(i)+". Si ya los sabe, escríbalos en Logística; si no, escoja otra plataforma abajo.":!ok?"Ponga al menos una oferta con precio y porcentaje de pedidos."
     :(r.pauta>i.inversion+1?"Empieza con <b>"+moneyM(i.inversion)+"</b> de pauta y, reinvirtiendo cada "+i.ciclo+" días, termina pautando <b>"+moneyM(r.pauta)+"</b>. ":"Con <b>"+moneyM(i.inversion)+"</b> de pauta en el mes. ")+
-     "Se generan <b>"+num(r.P)+"</b> pedidos y se entregan <b>"+num(r.ent)+"</b>, con ventas de <b>"+money(r.ingresos)+"</b>."+(i.auto&&r.A>0?" <b>CPA proyectado: "+moneyM(i.cpa)+"</b> por pedido generado"+(cpaSug>0?" (deja "+(+(mObj*100).toFixed(0))+"% de margen). No pague más que eso en Meta; por encima de <b>"+moneyM(r.A)+"</b> pierde plata.":"; con este precio no alcanza el margen buscado."):"")+(pierde?" <b>¿Por qué da pérdida?</b> "+(i.cpa>r.A?"Porque el CPA escrito (<b>"+moneyM(i.cpa)+"</b>) es más alto de lo que deja cada pedido (<b>"+moneyM(r.A)+"</b>). Baje el CPA en 'Pauta del mes' al que espera conseguir.":(function(){var g=r.A-i.cpa;if(!(g>0))return "Por los costos fijos del mes (<b>"+moneyM(i.fijos)+"</b>).";var nP=i.fijos/g;return "La pauta da ganancia, pero no alcanza a cubrir los costos fijos del mes (<b>"+moneyM(i.fijos)+"</b>). Con este CPA, para cubrirlos necesita unos <b>"+num(nP)+"</b> pedidos generados al mes, o sea pautar unos <b>"+moneyM(nP*i.cpa)+"</b> (o reinvertir hasta llegar ahí).";})())+(i.cpa>r.A?" Con este producto, para no perder necesita un CPA de <b>"+moneyM(r.cpaMax)+"</b> o menos.":""):"")+(r.h>0?" Está costeado con cada dólar a <b>$ "+i.dcost.toLocaleString("es-CO")+"</b> y no a $ "+i.trm.toLocaleString("es-CO",{maximumFractionDigits:0})+". Con el dólar de hoy quedaría en <b>"+fmt(utilCon(i,0).util*utilCon(i,0).k,CONV.disp)+"</b>.":"")+(r.sup?" <i>Sin % de pedidos por oferta: se supone reparto parejo (prueba).</i>":"");
+     "Se generan <b>"+num(r.P)+"</b> pedidos y se entregan <b>"+num(r.ent)+"</b>, con ventas de <b>"+money(r.ingresos)+"</b>."+(i.auto&&r.A>0?" <b>CPA proyectado: "+moneyM(i.cpa)+"</b> por pedido generado"+(cpaSug>0&&otraRef?", calculado con "+nRef+" y el mismo para todas las plataformas"+(r.A>i.cpa?". Con "+PNOM[platDe(i)]+" deja "+pct((r.A-i.cpa)/(r.e*r.ticket*r.q))+" de margen; por encima de <b>"+moneyM(r.A)+"</b> pierde plata.":"."):cpaSug>0?" (deja "+(+(mObj*100).toFixed(0))+"% de margen). No pague más que eso en Meta; por encima de <b>"+moneyM(r.A)+"</b> pierde plata.":"; con este precio no alcanza el margen buscado."):"")+(pierde?" <b>¿Por qué da pérdida?</b> "+(i.cpa>r.A?"Porque el CPA "+(i.auto?"proyectado":"escrito")+" (<b>"+moneyM(i.cpa)+"</b>) es más alto de lo que deja cada pedido (<b>"+moneyM(r.A)+"</b>). Baje el CPA en 'Pauta del mes' al que espera conseguir.":(function(){var g=r.A-i.cpa;if(!(g>0))return "Por los costos fijos del mes (<b>"+moneyM(i.fijos)+"</b>).";var nP=i.fijos/g;return "La pauta da ganancia, pero no alcanza a cubrir los costos fijos del mes (<b>"+moneyM(i.fijos)+"</b>). Con este CPA, para cubrirlos necesita unos <b>"+num(nP)+"</b> pedidos generados al mes, o sea pautar unos <b>"+moneyM(nP*i.cpa)+"</b> (o reinvertir hasta llegar ahí).";})())+(i.cpa>r.A?" Con este producto, para no perder necesita un CPA de <b>"+moneyM(r.cpaMax)+"</b> o menos.":""):"")+(r.h>0?" Está costeado con cada dólar a <b>$ "+i.dcost.toLocaleString("es-CO")+"</b> y no a $ "+i.trm.toLocaleString("es-CO",{maximumFractionDigits:0})+". Con el dólar de hoy quedaría en <b>"+fmt(utilCon(i,0).util*utilCon(i,0).k,CONV.disp)+"</b>.":"")+(r.sup?" <i>Sin % de pedidos por oferta: se supone reparto parejo (prueba).</i>":"");
   $("sinCostos").innerHTML=sinP?"":platDe(i)==="propio"?"":esRef(KP)?"<b>Costos de referencia de "+esc(NK)+".</b> "+refTxt(KP)+" Cámbielos por los suyos y toque \"Guardar estos costos como los de "+esc(NK)+"\".":presetDe(KP)?(i.flete>0&&i.dev>0&&!(i.fleteDev>0)?"<b>Ojo: los devueltos están sin costo.</b> \"Flete por devolución\" está en 0, así que la ganancia sale más alta de lo real. Si por un devuelto le cobran el flete de ida, repita ahí el mismo flete.":""):"<b>Ojo: aún no hay costos de logística de "+esc(NK)+".</b> "+(i.flete>0?"Revise que el flete, lo que paga un devuelto y el recaudo sean los de allá":"El flete está en 0, así que la ganancia sale más alta de lo real. Escriba flete, devolución y recaudo")+(DEVREF[i.pais]?" (como guía, la devolución real de enero a mayo de 2026 fue del "+DEVREF[i.pais]+"%)":"")+" y toque \"Guardar estos costos como los de "+esc(NK)+"\".";
   (function(){var C=$("camino");if(!ok||!(pierde||r.margen<mObj)){C.innerHTML="";return;}
     var base0=Object.assign({},orig), opts=[];
-    function res(x){var ii=Object.assign({},base0,x),q=calc(Object.assign({},ii,{cpa:0})),cs=q.A-mObj*q.e*q.ticket*q.q;if(!(ii.cpa>0))ii.cpa=cs>0?cs:(q.A>0?q.A:0);return calc(ii);}
+    function res(x){var ii=Object.assign({},base0,x);if(!(ii.cpa>0))ii.cpa=cpaProy(ii).v;return calc(ii);}
     var manual=orig.cpa>0&&cpaSug>0&&orig.cpa>cpaSug, combos=!r.sup&&r.filas.length>1&&r.filas.some(function(f){return !(f.mix>0);});
     var parejo=orig.ofertas.map(function(o){return {unid:o.unid,precio:o.precio,mix:0};});
     if(manual){var a=res({cpa:0});opts.push("Usar el <b>CPA proyectado de "+moneyM(cpaSug)+"</b> en lugar del escrito a mano ("+moneyM(orig.cpa)+"): el mes queda en <b>"+money(a.util)+"</b>. <button type='button' data-c='cpa'>Aplicar</button>");}
@@ -1102,7 +1112,7 @@ function render(){
 }
 function rail(){
   $("rail").innerHTML=state.items.map(function(it){
-    setConv(it); var x=it; if(!(it.cpa>0)){var q0=calc(Object.assign({},it,{cpa:0})),m0=Math.min(0.8,(it.margenObj||0)/100),c0=q0.A-m0*q0.e*q0.ticket*q0.q;x=Object.assign({},it,{cpa:c0>0?c0:(q0.A>0?q0.A:0)});}
+    setConv(it); var x=it; if(!(it.cpa>0))x=Object.assign({},it,{cpa:cpaProy(it).v});
     var r=calc(x), l=r.util<0?"bad":nivel(r.margen), fp=faltaP(it); if(fp)l="warn";
     return "<button type='button' class='chip"+(it.id===state.activo?" on":"")+"' data-id='"+it.id+"'><span class='th'>"+imgDe(it)+"</span><span><b>"+esc(it.nombre)+"</b><span style='color:var(--"+l+")'>"+(fp?"Faltan costos":pct(r.margen)+" · "+corto(r.util))+"</span></span></button>";
   }).join("")+"<button type='button' class='chip add' id='nuevo'>+ Crear producto</button>";
@@ -1336,6 +1346,7 @@ Array.prototype.forEach.call(document.querySelectorAll(".iaGo"),function(a){a.ad
 function productoBot(it){var inv={};for(var k in CAMPOS)inv[CAMPOS[k]]=k;var o={nombre:it.nombre,pais:it.pais||"CO",moneda:capOf(it)};if(PLAT[it.pais]&&platDe(it)!=="propio")o.plataforma=PNOM[platDe(it)];
   o.costo_unidad=+it.costo||0;o.ofertas=(it.ofertas||[]).filter(function(x){return x&&x.precio>0;}).map(function(x){return {unidades:x.unid,precio:x.precio,porcentaje_pedidos:x.mix||0};});
   ["flete","fx","fleteDev","cancel","dev","comPct","plat","retiro","otros","retFijo","retMes","fijos","inversion","cpa","ciclo","reinv","margenObj","dcost","xDev","metaDia","pComp"].forEach(function(k){o[inv[k]]=+(+it[k]||0).toFixed(4);});
+  if(PLAT[it.pais]&&!(it.cpa>0)){var cv0=CONV;setConv(it);o.cpa_proyectado=+cpaProy(it).v.toFixed(4);CONV=cv0;}
   if(it.fmon&&it.fmon!==o.moneda)o.nota_moneda="costos_fijos_mes guardado en "+o.moneda;return o;}
 function promptBot(){var a=activo();try{var cur=leer();a=Object.assign({},a,cur);}catch(e){}
   var lista=state.items.map(function(it){return productoBot(it.id===a.id?a:it);});
@@ -1345,7 +1356,7 @@ function promptBot(){var a=activo();try{var cur=leer();a=Object.assign({},a,cur)
   "- c = cancelacion_pct/100 (no se despachan). d = devolucion_pct/100 × (1−c) (la devolución es sobre lo despachado). e = 1 − c − d (entregados por cada pedido generado).\n"+
   "- Por oferta: flete = flete + (unidades−1) × flete_extra_por_unidad. Llega a la wallet por pedido generado = e × (precio × (1 − recaudo% − plataforma%) − costo_unidad × unidades − flete − otros_costos_pedido) − d × (flete_devolucion + cargo_extra_devolucion). Solo se paga flete de ida; los devueltos pagan flete_devolucion más cargo_extra_devolucion.\n"+
   "- Retiro = retiro_pct de lo que llega a la wallet. Dólar para costear: solo fuera de Colombia y si es mayor que 0 y menor que la TRM; la pauta se paga en pesos, así que cada dólar de Meta cuesta TRM ÷ dolar_para_costear_cop dólares de la billetera, y la ganancia pasa a pesos a dolar_para_costear_cop. Si no aplica, use 1. A (margen por pedido generado antes de pauta) = wallet − retiro, promediado por porcentaje_pedidos (si todos están en 0, reparto parejo entre las ofertas con precio).\n"+
-  "- CPA proyectado (tope por pedido generado para ganar el margen buscado, en dólares de Meta) = (A − margen_buscado_pct/100 × e × ticket promedio) ÷ (TRM ÷ dólar para costear). Si cpa viene en 0 es porque es producto nuevo: use el proyectado.\n"+
+  "- CPA proyectado (tope por pedido generado para ganar el margen buscado, en dólares de Meta) = (A − margen_buscado_pct/100 × e × ticket promedio) ÷ (TRM ÷ dólar para costear). Si cpa viene en 0 es porque es producto nuevo: use el proyectado. Si el producto trae \"cpa_proyectado\", use ese: es el mismo para todas las plataformas del país.\n"+
   "- Pedidos al mes = inversion_pauta_mes ÷ CPA. Utilidad del mes = pedidos × A − (pauta + costos_fijos_mes) × (TRM ÷ dólar para costear) − cobro_fijo_por_retiro × retiros_al_mes.\n"+
   "- Semáforo de margen neto: rojo menor a 10%, naranja 10-20%, verde 20% o más.\n"+
   "- Tasas: 1 USD = "+[TRM0+" COP (TRM)",PAISES.NI.tasa+" NIO",PAISES.GT.tasa+" GTQ",PAISES.HN.tasa+" HNL",PAISES.VE.tasa+" VES (BCV)",PAISES.CR.tasa+" CRC",PAISES.PE.tasa+" PEN",PAISES.RD.tasa+" DOP",PAISES.CL.tasa+" CLP"].join(", ")+". En Venezuela cada dólar recibido se costea a 2600 COP. Si le doy una tasa más nueva, use la mía.\n\n"+
