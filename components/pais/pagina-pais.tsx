@@ -22,6 +22,8 @@ export type ConfigPais = {
   costos?: [string, string][];
   /** Con qué plataforma son esos costos, si no aplican a todas. */
   costosCon?: string;
+  /** Costos con otra plataforma del mismo país, en su propio cuadro. */
+  otrosCostos?: { con: string; costos: [string, string][] };
   /** Las que escriben novedades; casi siempre las mismas de la cobertura. */
   transportadoras: string[];
   datos: DatosCob;
@@ -62,6 +64,7 @@ export function PaginaPais({ c }: { c: ConfigPais }) {
       {c.effi && <PanelEffi pais={c.effi} />}
       <NovedadPais id={`novedad-${c.id}`} ejemplo={c.ejemploNovedad} transportadoras={c.transportadoras} diccionarios={c.diccionarios ?? []} comunes={NOVEDADES_COMUNES} palabras={c.palabras} />
       {c.costos && <CostosPais titulo={`Costos en ${c.nombre}${c.costosCon ? ` con ${c.costosCon}` : ""}`} costos={c.costos} />}
+      {c.otrosCostos && <CostosPais titulo={`Costos en ${c.nombre} con ${c.otrosCostos.con}`} costos={c.otrosCostos.costos} />}
       <EffiPais pais={c.nombre} />
       <CoberturaPais datos={c.datos} pais={c.nombre} uno={c.lugar[0]} varios={c.lugar[1]} division={c.division} />
     </main>
