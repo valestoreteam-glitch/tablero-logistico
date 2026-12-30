@@ -8,7 +8,7 @@ export type Propuesta = {
   plataforma: string;
   logo: string;
   fuente: string;
-  /** Lo que se decide de un vistazo; con dos plataformas sirve para compararlas. */
+  /** Lo principal de esta plataforma, de un vistazo. Cada plataforma va por su lado: no se enfrentan. */
   resumen: Fila[];
   impuestos?: string;
   transportadoras: Transporta[];
@@ -16,7 +16,7 @@ export type Propuesta = {
   bodega?: Fila[];
   pagos: Fila[];
 };
-export type PropuestaPais = { pais: string; moneda: string; propuestas: Propuesta[]; pendientes: string[]; ejemplo?: { titulo: string; columnas: string[]; filas: string[][]; nota: string }; prohibidoExtra?: { texto: string; enlaces: [string, string][] } };
+export type PropuestaPais = { pais: string; moneda: string; propuestas: Propuesta[]; pendientes: string[]; prohibidoExtra?: { texto: string; enlaces: [string, string][] } };
 
 const LOGO = (x: string) => `/transportadoras/${x}.webp`;
 const EFFI = { id: "effi", plataforma: "Effi", logo: LOGO("plataforma-effi") } as const;
@@ -126,9 +126,6 @@ export const PROPUESTAS: Record<string, PropuestaPais> = {
   },
   guatemala: {
     pais: "Guatemala", moneda: "quetzales", pendientes: ["Dropi"],
-    ejemplo: { titulo: "Un pedido de Q300 contra entrega, con menos de 600 guías al mes", columnas: ["", "Effi", "Drop"], filas: [
-      ["Entregado en la capital: flete más recaudo", "Q41,50", "Q47"], ["Entregado fuera de la capital: flete más recaudo", "Q47,50", "Q47"], ["Devuelto de la capital", "Q29,50", "Q35"], ["Devuelto de fuera de la capital", "Q35,50", "Q35"], ["Retirar Q3.000", "Q8 a un banco", "Q101,70 en cripto"],
-    ], nota: "No incluye bodega ni publicidad. En Drop también hay retiro por transferencia, y lo que cobra depende del banco." },
     propuestas: [
       { ...EFFI, fuente: "propuesta comercial de Effi del 18 de septiembre de 2026", impuestos: "El flete ya incluye impuestos.",
         resumen: [["Transportadora", "Cargo Expreso"], ["Flete", "Q29,50 en la capital y Q35,50 fuera, de 1 a 22 kg"], ["Recaudo", "4 %"], ["Seguro", "gratis hasta Q700; por encima, 2 % de todo el valor declarado"], ["Si el pedido se devuelve", "paga la ida y el seguro, si aplica, después de 3 visitas"], ["Descuento por volumen", "10 % desde la primera guía"], ["Retiro del dinero", "Q8 a Guatemala o Colombia"]],
