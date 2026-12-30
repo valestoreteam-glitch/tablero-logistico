@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { PAGINAS_EFFI, type AvisoEffi, type PaisEffi, type RespuestaAvisos, type TipoAviso } from "@/lib/effi-avisos";
 import { limpio } from "@/lib/leer-direccion";
-import { CARTELERA, CASOS, consultaPqr, plazoDe, plazoTxt, pruebasDe, RECLAMOS, sinPlazoTxt, ultimoDia, type Caso } from "@/lib/pqr-effi";
+import { CASOS, consultaPqr, plazoDe, plazoTxt, pruebasDe, RECLAMOS, sinPlazoTxt, ultimoDia, type Caso } from "@/lib/pqr-effi";
 
 const AMARILLO = "#fbbf24", CIELO = "#38bdf8", ROJO = "#fb7185", VERDE = "#34d399";
 const TIPO: Record<TipoAviso, { txt: string; color: string }> = {
@@ -11,7 +11,6 @@ const TIPO: Record<TipoAviso, { txt: string; color: string }> = {
   oficina: { txt: "Solo en oficina", color: CIELO }, informa: { txt: "Información", color: VERDE }, normal: { txt: "Normal", color: VERDE },
 };
 const CAMPO = { padding: "10px 12px", borderRadius: 12, border: "1px solid rgba(34,211,238,.45)", background: "#06122a", color: "inherit", font: "inherit", fontSize: 16, width: "min(100%, 320px)" } as const;
-const num = (v: number) => `${v.toLocaleString("es-CO")} %`;
 const enlace = { color: CIELO, fontWeight: 700 } as const;
 
 function Aviso({ a, nuevo, abierto }: { a: AvisoEffi; nuevo: boolean; abierto: boolean }) {
@@ -155,40 +154,16 @@ function Reclamos({ pais }: { pais: PaisEffi }) {
   );
 }
 
-function Comparar({ pais }: { pais: PaisEffi }) {
-  return (
-    <div>
-      <p className="nota">Cartelera de Effi del mes de junio. Es el promedio de todos los clientes de Effi, con y sin recaudo: no son los datos de la tienda.</p>
-      <div className="rejilla-2" style={{ marginTop: 10 }}>
-        {CARTELERA[pais]?.map((x) => (
-          <div key={x.transportadora} className="caja" style={{ cursor: "default", fontSize: 14 }}>
-            <div style={{ fontWeight: 800, fontSize: 17 }}>{x.transportadora}</div>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 18px", margin: "8px 0" }}>
-              {[[num(x.devuelve), "devuelve"], [num(x.aTiempo), "llega a tiempo"], [num(x.siniestros), "se daña o se pierde"]].map(([v, t]) => <div key={t}><b style={{ fontSize: 18 }}>{v}</b><div className="nota" style={{ margin: 0 }}>{t}</div></div>)}
-            </div>
-            <div><b>Intentos de entrega:</b> {x.intentos}</div>
-            <div><b>Responder la novedad:</b> {x.novedad}</div>
-            <div><b>Cambiar de dirección:</b> {x.redirige}</div>
-            <div><b>Le va mejor en:</b> {x.mejor}</div>
-            <div><b>Le va peor en:</b> {x.peor}</div>
-            <div><b>Oficinas para retirar:</b> {x.oficinas.toLocaleString("es-CO")}</div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
+const VISTAS = [["avisos", "Novedades de hoy"], ["reclamos", "Reclamos (PQR)"]] as const;
 
-const VISTAS = [["avisos", "Novedades de hoy"], ["reclamos", "Reclamos (PQR)"], ["comparar", "Comparar transportadoras"]] as const;
-
-/** Lo que Effi publica de un país: avisos al día, reclamos y cartelera. */
+/** Lo que Effi publica de un país: avisos al día y reclamos. */
 export function PanelEffi({ pais }: { pais: PaisEffi }) {
   const [vista, setVista] = useState<(typeof VISTAS)[number][0]>("avisos");
   return (
     <div className="panel" style={{ marginTop: 12 }} id="effi">
-      <h2>Transportadoras con Effi</h2>
-      <div className="fila-controles" style={{ marginBottom: 10 }}>{VISTAS.filter(([v]) => v !== "comparar" || CARTELERA[pais]).map(([v, t]) => <button key={v} className={`chip ${v === vista ? "activo" : ""}`} aria-pressed={v === vista} onClick={() => setVista(v)}>{t}</button>)}</div>
-      {vista === "avisos" ? <Avisos pais={pais} /> : vista === "reclamos" ? <Reclamos pais={pais} /> : <Comparar pais={pais} />}
+      <h2>Novedades y reclamos con Effi</h2>
+      <div className="fila-controles" style={{ marginBottom: 10 }}>{VISTAS.map(([v, t]) => <button key={v} className={`chip ${v === vista ? "activo" : ""}`} aria-pressed={v === vista} onClick={() => setVista(v)}>{t}</button>)}</div>
+      {vista === "avisos" ? <Avisos pais={pais} /> : <Reclamos pais={pais} />}
     </div>
   );
 }

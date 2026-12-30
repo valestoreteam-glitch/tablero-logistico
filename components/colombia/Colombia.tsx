@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { PanelEffi } from "@/components/effi/PanelEffi";
 import { CostosPais } from "@/components/pais/costos-pais";
 import { DireccionPais, type Respuesta } from "@/components/pais/direccion-pais";
+import { EffiPais } from "@/components/pais/effi-pais";
 import { NovedadPais } from "@/components/pais/novedad-pais";
 import oficinasJson from "@/data/oficinas.json";
 import { BODEGAS_CO, bodegasDe, CIUDADES_CO, COBERTURA_CO, COLUMNAS_CO, fueraDeBase, leerDireccionCO, recaudanEffi, SOLO_EFFI_CO, type CiudadCO } from "@/lib/colombia";
@@ -144,6 +145,7 @@ export function Colombia() {
       <PanelEffi pais="colombia" />
       <NovedadPais id="novedad-colombia" ejemplo="Coordinadora: cliente no se encuentra, no cancela el recaudo" transportadoras={TRANSPORTADORAS} diccionarios={DICCIONARIOS} comunes={NOVEDADES_COMUNES} />
       <CostosPais titulo="Costos en Colombia con Mastershop" costos={COSTOS} />
+      <EffiPais pais="Colombia" />
       <CoberturaTotal />
       <Semaforo />
     </main>
