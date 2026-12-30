@@ -1,9 +1,10 @@
 // Colombia: ciudades del semáforo, % de devolución por transportadora, forma de pago y oficinas.
+import bodegas from "@/data/bodegas-co.json";
 import datos from "@/data/colombia.json";
 import effi from "@/data/effi-colombia.json";
-import { crearLector, limpio, type Lugar } from "@/lib/leer-direccion";
+import { crearLector, limpio, type LecturaLugar, type Lugar } from "@/lib/leer-direccion";
 
-export type CiudadCO = Lugar & { tasa: number | null; accion: string | null; ruteo: string | null; dev: (number | null)[]; /** Lo que dice la matriz de Effi, por transportadora. */ effi: Effi };
+export type CiudadCO = Lugar & { tasa: number | null; accion: string | null; ruteo: string | null; dev: (number | null)[]; /** Lo que dice la matriz de Effi, por transportadora. */ effi: Effi; /** No está en la base propia: llega Effi. */ soloEffi?: boolean };
 export type Effi = { nombre: string; texto: string }[];
 const leerEffi = (v: number[]): Effi => effi.transportadoras.map((nombre, i) => ({ nombre, texto: effi.textos[v[i]] })).filter((x) => x.texto);
 export const COLUMNAS_CO = datos.columnas;
@@ -21,24 +22,41 @@ const ALIAS: Record<string, string[]> = {
 export const CIUDADES_CO: CiudadCO[] = (datos.ciudades as [string, string[], number | null, string | null, string | null, (number | null)[]][])
   .map(([nombre, deps, tasa, accion, ruteo, dev], i) => ({ nombre, deps, tasa, accion, ruteo, dev, alias: ALIAS[limpio(nombre)], effi: leerEffi(effi.ciudades[i]) }));
 
-/** Municipios que existen y no están en la base: destino sin cobertura. */
-const FUERA = datos.fuera as [string, string][];
+/** Municipios que no están en la base propia. Se dan por cubiertos los que trae la matriz de Effi (decisión del dueño, 29 de diciembre de 2026). */
+const FUERA: CiudadCO[] = (datos.fuera as [string, string][]).map(([nombre, d], i) => ({ nombre, deps: [d], tasa: null, accion: null, ruteo: null, dev: datos.columnas.map(() => null), effi: leerEffi(effi.fuera[i]), soloEffi: true }));
+export const SOLO_EFFI_CO = FUERA.filter((c) => c.effi.length);
+/** Todos los destinos con cobertura: la base propia y los que solo llegan por Effi. */
+export const COBERTURA_CO = [...CIUDADES_CO, ...SOLO_EFFI_CO];
 
-export const leerDireccionCO = crearLector<CiudadCO>({
+export type BodegaCO = (typeof bodegas)[number];
+export const BODEGAS_CO = bodegas;
+const clave = (s: string) => limpio(s).replace(/ islas$/, "");
+/** Bodegas de Unmerco que cubren esa ciudad. El departamento evita confundir nombres repetidos (La Paz, Florencia, Candelaria). */
+export const bodegasDe = (c: CiudadCO): BodegaCO[] => {
+  const nombres = [c.nombre, ...(c.alias ?? [])].map(clave);
+  return BODEGAS_CO.filter((b) => c.deps.includes(b.departamento) && b.poblados.some((p) => nombres.includes(clave(p.nombre))));
+};
+/** Trae alguna transportadora de Effi que recauda en ese municipio. */
+export const recaudanEffi = (c: CiudadCO) => c.effi.filter((x) => x.texto.startsWith("Con contra entrega")).map((x) => x.nombre);
+
+const leerBase = crearLector<CiudadCO>({
   pais: "Colombia", division: "departamento", lugares: CIUDADES_CO, telefono: /(?:\+?\s*57[\s-]*)?\b3\d{2}[\s-]*\d{3}[\s-]*\d{2}[\s-]*\d{2}\b/g,
   divisiones: [["valle", "Valle del Cauca"], ["guajira", "La Guajira"], ["n de santander", "Norte de Santander"], ["norte santander", "Norte de Santander"], ["cundi", "Cundinamarca"], ["sur de bolivar", "Bolívar"], ["dc", "Cundinamarca"], ["d c", "Cundinamarca"], ["bogota dc", "Cundinamarca"], ["amazonas", "Amazonas"], ["san andres islas", "San Andrés y Providencia"]],
 });
-const leerFuera = crearLector({ pais: "Colombia", division: "departamento", telefono: /\b3\d{9}\b/g, divisiones: [["valle", "Valle del Cauca"]], lugares: FUERA.map(([nombre, d]) => ({ nombre, deps: [d] })) });
+const leerFuera = crearLector<CiudadCO>({ pais: "Colombia", division: "departamento", telefono: /\b3\d{9}\b/g, divisiones: [["valle", "Valle del Cauca"]], lugares: FUERA });
 
-/** Municipio de Colombia que no está en la base, si la dirección lo nombra con claridad. */
-export function fueraDeBase(texto: string): string | null {
-  const l = leerFuera(texto);
-  return l.lugar && !l.dudoso ? `${l.lugar.nombre} (${l.lugar.deps[0]})` : null;
+/** Primero la base propia. Si no reconoce la ciudad con claridad, los municipios a los que solo llega Effi. */
+export function leerDireccionCO(texto: string): LecturaLugar<CiudadCO> {
+  const l = leerBase(texto);
+  // "Paya, Boyacá": hay un municipio Boyacá, pero ahí Boyacá es el departamento.
+  const esDep = !!l.lugar && l.lugar.deps.some((d) => limpio(d) === limpio(l.lugar!.nombre));
+  if (l.lugar && !l.dudoso && !esDep) return l;
+  const f = leerFuera(texto);
+  return f.lugar?.effi.length && !f.dudoso ? f : l;
 }
 
-/** Lo que dice la matriz de Effi de un municipio que no está en la base propia. */
-export function effiFuera(texto: string): string | null {
-  const l = leerFuera(texto), i = l.lugar ? FUERA.findIndex(([n, d]) => n === l.lugar?.nombre && d === l.lugar.deps[0]) : -1;
-  const v = i < 0 ? [] : leerEffi(effi.fuera[i]);
-  return v.length ? `La matriz de Effi (25 de marzo de 2026) sí lo trae. Confirme antes de despachar. ${v.map((x) => `${x.nombre}: ${x.texto[0].toLowerCase()}${x.texto.slice(1)}`).join(". ")}.` : null;
+/** Municipio de Colombia al que no llega nadie, si la dirección lo nombra con claridad. */
+export function fueraDeBase(texto: string): string | null {
+  const l = leerFuera(texto);
+  return l.lugar && !l.dudoso && !l.lugar.effi.length ? `${l.lugar.nombre} (${l.lugar.deps[0]})` : null;
 }

@@ -35,7 +35,7 @@ export const PAISES: Pais[] = [
     corte: "Horas de corte de las bodegas de Unmerco.",
     anticipo: "10.000 pesos colombianos antes de crear la guía de un pedido a oficina.",
     mismoDia: "Solo Unmerco con corte, y proveedores de Bogotá y Medellín que ese día confirmen que despachan a tiempo.",
-    bodegas: "45 bodegas Unmerco (115 poblados cubiertos), plataforma Mastershop, transportadora Swayp.",
+    bodegas: "46 bodegas Unmerco (115 poblados cubiertos), plataforma Mastershop, transportadora Swayp.",
   },
   {
     nombre: "Guatemala",
