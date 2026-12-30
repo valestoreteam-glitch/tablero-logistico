@@ -77,7 +77,7 @@ export const PROPUESTAS: Record<string, PropuestaPais> = {
     }],
   },
   ecuador: {
-    pais: "Ecuador", moneda: "dólares", pendientes: ["Dropi"],
+    pais: "Ecuador", moneda: "dólares", pendientes: [],
     propuestas: [{
       ...EFFI, fuente: "propuesta comercial de Effi del 5 de diciembre de 2026",
       impuestos: "A todos estos precios se les suma el IVA.",

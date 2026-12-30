@@ -39,5 +39,5 @@ export function Ecuador({ inicial = "effi" }: { inicial?: LadoEC }) {
     </div>
   );
   if (lado === "dropi") return <DropiEcuador pestanas={pestanas} textos={CONFIG} />;
-  return <PaginaPais c={{ ...CONFIG, plataforma: "Effi", transportadoras: DATOS_EC.transportadoras, costos: CONFIG.costos?.filter(([n]) => n !== "Con Dropi es aparte"), pestanas }} />;
+  return <PaginaPais c={{ ...CONFIG, plataforma: "Effi", transportadoras: DATOS_EC.transportadoras, pestanas }} />;
 }
