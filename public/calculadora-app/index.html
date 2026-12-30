@@ -470,6 +470,11 @@ textarea{font:inherit;font-family:var(--mono);font-size:12.5px;color:var(--ink);
           <div class="veg"><span>¿Despacha desde la bodega de Effi?</span><div class="btns"><button type="button" class="b" data-gt="bodega:0">No</button><button type="button" class="b" data-gt="bodega:8">Sí, Q 8 por envío</button></div></div>
           <span class="hint">Si vende en las dos zonas, escriba un promedio. <b>Con más guías al mes el flete baja:</b> desde 600, Q 28 y Q 33,50; desde 1.800, Q 26 y Q 31,50; desde 4.200, Q 24,50 y Q 29,50 (dentro y fuera de la capital).<br><b>Bodega:</b> hasta 5 unidades por paquete. El botón la cobra también en los devueltos, como hace Effi en los otros países, y reemplaza lo que tenga en "Otros costos por pedido" y en "Cargo extra por devolución".<br>Fuente: tarifa de Effi del 18 sep 2026.</span>
         </div>
+        <div class="veq" id="ecBox" style="display:none">
+          <b>Ajustes rápidos de Ecuador (Dropi)</b>
+          <div class="veg"><span>¿Por dónde saca la plata?</span><div class="btns"><button type="button" class="b" data-ec="retiro:0:0">Banco Pichincha, sin costo</button><button type="button" class="b" data-ec="retiro:0:0.6">Otro banco de Ecuador, US$ 0,60</button><button type="button" class="b" data-ec="retiro:3.5:5">USDT, US$ 5 + 3,50%</button><button type="button" class="b" data-ec="retiro:4.9:0">Dropi Pay Colombia, 4,5% + 0,4%</button></div></div>
+          <span class="hint"><b>Escoja su canal:</b> mientras no toque uno, el retiro va en 0, que es lo que cuesta por Banco Pichincha. Los cobros fijos se cuentan con 4 retiros al mes; cámbielo si retira más o menos veces.<br>Fuente: tabla de retiros de Dropi Ecuador, 30 dic 2026.</span>
+        </div>
         <div class="veq" id="clBox" style="display:none">
           <b>¿Por dónde saca la plata de Dropi Chile?</b>
           <div class="veg"><div class="btns"><button type="button" class="b" data-ret="3">Binance (USDT) 3%</button><button type="button" class="b" data-ret="4">Payoneer a banco colombiano 4%</button></div></div>
@@ -783,7 +788,7 @@ REF["GT:effi"]={v:"18 sep 2026",flete:35.5,dev:30,comPct:4,retiro:0,retFijo:8,t:
    Si una plataforma no está en REF, sus costos faltan: FALTA dice cuáles y cuáles ya se saben. */
 var PNOM={effi:"Effi",drop:"Drop",dropi:"Dropi",propio:"Los que ya tenía"};
 var PLAT={GT:{def:"drop",l:["drop","effi","dropi"]},CR:{def:"effi",l:["effi","drop"]},EC:{def:"effi",l:["effi","dropi"]}};
-var FALTA={"GT:dropi":{que:"el flete, lo que cobra un devuelto, el recaudo y el retiro",dev:30,comPct:0,retiro:0},"CR:drop":{que:"el flete y lo que cobra un devuelto. Ya están puestos el recaudo (4%) y el retiro en cripto (3,39%)",dev:38,comPct:4,retiro:3.39},"EC:dropi":{que:"el flete, lo que cobra un devuelto, el recaudo y el retiro",dev:30,comPct:0,retiro:0}};
+var FALTA={"GT:dropi":{que:"el flete, lo que cobra un devuelto, el recaudo y el retiro",dev:30,comPct:0,retiro:0},"CR:drop":{que:"el flete y lo que cobra un devuelto. Ya están puestos el recaudo (4%) y el retiro en cripto (3,39%)",dev:38,comPct:4,retiro:3.39},"EC:dropi":{que:"el flete, el recaudo y si un pedido devuelto paga el flete de ida (Dropi indica que el regreso no se cobra). El retiro ya está: escójalo en Otros costos",dev:30,comPct:0,retiro:0}};
 function claveP(p,k){return !PLAT[p]||!k||k==="propio"||k===PLAT[p].def?p:p+":"+k;}
 function platDe(it){return PLAT[it.pais]?(PLAT[it.pais].l.indexOf(it.plataforma)>=0?it.plataforma:"propio"):"";}
 function faltaP(it){var k=platDe(it);return !!k&&k!=="propio"&&!presetDe(claveP(it.pais,k))&&!(it.flete>0&&it.fleteDev>0);}
@@ -797,14 +802,14 @@ function enCap(x){var k=tasaBill($("cap").value),qm=Math.pow(10,(MON[$("cap").va
 function elegirPlat(k){
   var a=activo(),p=$("pais").value,ant; if(!PLAT[p])return; ant=platDe({pais:p,plataforma:a.plataforma}); if(ant===k)return;
   a.costosPlat=a.costosPlat||{};
-  if(faltaP({pais:p,plataforma:ant,flete:val("flete"),fleteDev:val("fleteDev")})&&!(val("flete")>0))delete a.costosPlat[ant];else a.costosPlat[ant]=costosAhora();
+  if(faltaP({pais:p,plataforma:ant,flete:val("flete"),fleteDev:val("fleteDev")})&&!(val("flete")>0||val("retMes")>0))delete a.costosPlat[ant];else a.costosPlat[ant]=costosAhora();
   var x=costosDe(a,p,k),f=FALTA[claveP(p,k)]||{},v=enCap(x||{cancel:5,dev:f.dev||0,comPct:f.comPct||0,retiro:f.retiro||0});
   if(v.otros===undefined&&val("otros")>0&&val("otros")===val("xDev"))v.otros=0; /* era la bodega de la otra plataforma */
   Object.keys(v).forEach(function(c){$(c).value=v[c];});
   a.plataforma=k; platVis(p); presetUI(); guardar();
-  $("msg").textContent=x?(k==="propio"?"Sus costos de antes":"Costos de "+PNOM[k])+" puestos en este producto.":"Faltan los costos de "+PNOM[k]+" en "+nomP(p)+".";
+  $("msg").textContent=x&&!faltaP(activo())?(k==="propio"?"Sus costos de antes":"Costos de "+PNOM[k])+" puestos en este producto.":"Faltan los costos de "+PNOM[k]+" en "+nomP(p)+".";
 }
-function platVis(p){var k=platDe({pais:p,plataforma:activo().plataforma});$("crBox").style.display=p==="CR"&&k!=="drop"?"":"none";$("gtBox").style.display=p==="GT"&&k==="effi"?"":"none";}
+function platVis(p){var k=platDe({pais:p,plataforma:activo().plataforma});$("crBox").style.display=p==="CR"&&k!=="drop"?"":"none";$("gtBox").style.display=p==="GT"&&k==="effi"?"":"none";$("ecBox").style.display=p==="EC"&&k==="dropi"?"":"none";}
 /* Tarjeta de la plataforma abierta: solo sus costos y su resultado. Las plataformas no se comparan entre sí (pedido del usuario, 30 dic). */
 function platRender(i,ok){
   var D=PLAT[i.pais],C=$("platCard"); C.style.display=D?"":"none"; if(!D)return;
@@ -1199,7 +1204,7 @@ $("presetPais").addEventListener("change",presetUI);
 $("platTabs").addEventListener("click",function(ev){var b=ev.target.closest("button");if(b)elegirPlat(b.getAttribute("data-pl"));});
 /* Drop: cripto (% sobre lo retirado) o transferencia (cobro fijo del banco, en dólares). */
 [["hnBox",3.39,37.5],["nicBox",3.39,20]].forEach(function(d){$(d[0]).addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;var c=b.getAttribute("data-ret")==="cripto";$("retiro").value=c?d[1]:0;$("retFijo").value=c?0:Math.round(d[2]*tasaBill($("cap").value)*100)/100;$("retMes").value=1;guardar();$("msg").textContent="Retiro cambiado en este producto.";});});
-[["rdBox","data-rd","RD"],["crBox","data-cr","CR"],["gtBox","data-gt","GT"]].forEach(function(d){$(d[0]).addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;var a=b.getAttribute(d[1]).split(":"),k=tasaBill($("cap").value)/PAISES[d[2]].tasa,m=function(x){return Math.round(x*k*100)/100;};if(a[0]==="flete"){$("flete").value=$("fleteDev").value=m(+a[1]);}else if(a[0]==="bodega"){$("otros").value=$("xDev").value=m(+a[1]);}else{$("retiro").value=+a[1];$("retFijo").value=m(+a[2]);$("retMes").value=4;}guardar();$("msg").textContent="Costo cambiado en este producto.";});});
+[["rdBox","data-rd","RD"],["crBox","data-cr","CR"],["gtBox","data-gt","GT"],["ecBox","data-ec","EC"]].forEach(function(d){$(d[0]).addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;var a=b.getAttribute(d[1]).split(":"),k=tasaBill($("cap").value)/PAISES[d[2]].tasa,m=function(x){return Math.round(x*k*100)/100;};if(a[0]==="flete"){$("flete").value=$("fleteDev").value=m(+a[1]);}else if(a[0]==="bodega"){$("otros").value=$("xDev").value=m(+a[1]);}else{$("retiro").value=+a[1];$("retFijo").value=m(+a[2]);$("retMes").value=4;}guardar();$("msg").textContent="Costo cambiado en este producto.";});});
 $("clBox").addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;$("retiro").value=b.getAttribute("data-ret");$("retFijo").value=0;guardar();$("msg").textContent="Retiro cambiado en este producto.";});
 $("veBox").addEventListener("click",function(ev){
   var b=ev.target.closest("button"); if(!b)return;
