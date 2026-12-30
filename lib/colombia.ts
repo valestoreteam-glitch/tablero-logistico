@@ -34,7 +34,7 @@ const clave = (s: string) => limpio(s).replace(/ islas$/, "");
 /** Bodegas de Unmerco que cubren esa ciudad. El departamento evita confundir nombres repetidos (La Paz, Florencia, Candelaria). */
 export const bodegasDe = (c: CiudadCO): BodegaCO[] => {
   const nombres = [c.nombre, ...(c.alias ?? [])].map(clave);
-  return BODEGAS_CO.filter((b) => c.deps.includes(b.departamento) && b.poblados.some((p) => nombres.includes(clave(p.nombre))));
+  return BODEGAS_CO.filter((b) => (!c.deps.length || c.deps.includes(b.departamento)) && b.poblados.some((p) => nombres.includes(clave(p.nombre))));
 };
 /** Trae alguna transportadora de Effi que recauda en ese municipio. */
 export const recaudanEffi = (c: CiudadCO) => c.effi.filter((x) => x.texto.startsWith("Con contra entrega")).map((x) => x.nombre);
