@@ -56,6 +56,8 @@ export function detectar(texto: string, nombres: string[]): string | null {
     const c = limpio(n.replace(/\(.*\)/, "")), sigla = limpio(n.match(/\((.*)\)/)?.[1] ?? "");
     if (sigla && t.includes(` ${sigla} `)) return true;
     if (/^[a-z]+\d/.test(c) && t.includes(` ${c.split(" ")[0]} `)) return true;
+    // "punto" también es "punto de encuentro".
+    if (c === "punto") return /transportadora punto|^ punto (?!de )/.test(t);
     // "envia" también es un verbo: solo cuenta si nombra a la transportadora.
     return c === "envia" ? /transportadora envia|envia colvanes|^ envia /.test(t) : t.includes(` ${c} `);
   });
