@@ -98,6 +98,39 @@ export const ZONAS: Partial<Record<PaisEffi, Zona[]>> = {
   ],
 };
 
+/** Lo que tiene que saber quien nunca ha montado un reclamo. */
+export const APRENDER = {
+  que: "PQR quiere decir petición, queja o reclamo. Es el pedido formal para que la transportadora investigue qué pasó con un paquete y responda por él. Con Effi se le envía al asesor de logística y novedades, y él lo pasa a la transportadora.",
+  porQue: [
+    "El paquete nunca entró a la transportadora, lleva días quieto o se perdió.",
+    "Llegó dañado, abierto, incompleto o con otro producto.",
+    "Figura entregado y el cliente dice que no lo recibió.",
+    "Figura devuelto y a la tienda no le llegó.",
+    "La transportadora prestó mal el servicio y cobró el flete.",
+  ],
+  paraQue: [
+    "Que busquen el paquete y digan dónde está.",
+    "Que paguen el producto si se perdió o se dañó.",
+    "Que muestren la prueba de entrega: quién recibió y firmó.",
+    "Que devuelvan el flete, con las transportadoras que lo reconocen.",
+  ],
+  noEs: [
+    "Si es una novedad, como cliente ausente o dirección errada, se responde la novedad. No se monta un PQR.",
+    "Si el cliente no quiso el pedido o no tenía dinero, la devolución es normal: no hay reclamo.",
+    "Si el plazo ya pasó, la transportadora puede rechazarlo. Por eso se reclama apenas se nota el problema.",
+  ],
+  pasos: [
+    "Revise la guía: qué dice el último movimiento y de qué día es.",
+    "Mire el plazo de esa transportadora en este país.",
+    "Junte las pruebas antes de escribir. Pídale las fotos al cliente el mismo día que recibe.",
+    "Envíe el reclamo al asesor de Effi con el número de guía y las pruebas.",
+    "Si le piden más documentos, envíelos antes de 5 días hábiles. Si no, lo dan por desistido.",
+    "Consulte la respuesta: tienen 15 días hábiles, y pueden tomarse 15 más si avisan.",
+  ],
+};
+/** Devoluciones que Effi da por justificadas en Colombia: no se pueden reclamar. */
+export const DEVOLUCION_NORMAL_CO = "En Colombia tampoco se reclama la devolución si se cumplieron los intentos de entrega, si la novedad no se resolvió en 72 horas, si nadie recogió en la oficina en 5 días hábiles o si la tienda pidió devolver.";
+
 /** Hoja de Effi donde se busca el reclamo por número de guía. */
 export const consultaPqr = (p: PaisEffi) => p === "colombia"
   ? "https://docs.google.com/spreadsheets/d/1ktGGGzeYRQEUvFjeCBmY4iqJXb9RCsBBfg_WSQcxIU0/edit?gid=1387409996"

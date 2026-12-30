@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { PAGINAS_EFFI, type AvisoEffi, type PaisEffi, type RespuestaAvisos, type TipoAviso } from "@/lib/effi-avisos";
 import { limpio } from "@/lib/leer-direccion";
-import { CASOS, consultaPqr, plazoDe, plazoTxt, pruebasDe, RECLAMOS, sinPlazoTxt, ultimoDia, ZONAS, type Caso } from "@/lib/pqr-effi";
+import { APRENDER, CASOS, DEVOLUCION_NORMAL_CO, consultaPqr, plazoDe, plazoTxt, pruebasDe, RECLAMOS, sinPlazoTxt, ultimoDia, ZONAS, type Caso } from "@/lib/pqr-effi";
 
 const AMARILLO = "#fbbf24", CIELO = "#38bdf8", ROJO = "#fb7185", VERDE = "#34d399";
 const TIPO: Record<TipoAviso, { txt: string; color: string }> = {
@@ -154,6 +154,44 @@ function Reclamos({ pais }: { pais: PaisEffi }) {
   );
 }
 
+function Lista({ titulo, color, puntos }: { titulo: string; color: string; puntos: string[] }) {
+  return (
+    <div className="caja" style={{ cursor: "default" }}>
+      <div style={{ fontWeight: 800, fontSize: 17, color }}>{titulo}</div>
+      <ul style={{ margin: "6px 0 0", paddingLeft: 18, listStyle: "disc", fontSize: 14 }}>{puntos.map((x) => <li key={x} style={{ margin: "5px 0" }}>{x}</li>)}</ul>
+    </div>
+  );
+}
+
+function Aprender({ pais, montar }: { pais: PaisEffi; montar: () => void }) {
+  const lista = RECLAMOS[pais];
+  return (
+    <div>
+      <h3 style={{ margin: "6px 0 4px", fontSize: 18 }}>¿Qué es un PQR?</h3>
+      <p>{APRENDER.que}</p>
+      <div className="rejilla-2" style={{ marginTop: 12, alignItems: "start" }}>
+        <Lista titulo="Por qué se monta" color={AMARILLO} puntos={APRENDER.porQue} />
+        <Lista titulo="Para qué se monta" color={VERDE} puntos={APRENDER.paraQue} />
+        <Lista titulo="Cuándo no se monta" color={ROJO} puntos={pais === "colombia" ? [...APRENDER.noEs, DEVOLUCION_NORMAL_CO] : APRENDER.noEs} />
+      </div>
+      <h3 style={{ margin: "18px 0 4px", fontSize: 18 }}>Cómo se monta</h3>
+      <ol style={{ margin: 0, paddingLeft: 22, listStyle: "decimal" }}>{APRENDER.pasos.map((x) => <li key={x} style={{ margin: "5px 0" }}>{x}</li>)}</ol>
+      <div className="fila-controles"><button className="chip activo" onClick={montar}>Montar un reclamo</button></div>
+      <h3 style={{ margin: "18px 0 4px", fontSize: 18 }}>Políticas en este país: cuánto tiempo hay para reclamar</h3>
+      <p className="nota">Cada país y cada transportadora tiene las suyas. Estas son las que publica Effi, solo para guías creadas en Effi.</p>
+      <div className="rejilla-2" style={{ marginTop: 10 }}>
+        {lista.map((r) => (
+          <div key={r.transportadora} className="caja" style={{ cursor: "default", fontSize: 14 }}>
+            <div style={{ fontWeight: 800, fontSize: 17, marginBottom: 6 }}>{r.transportadora}</div>
+            {CASOS.filter((c) => c.id !== "sin-ingreso").map((c) => { const p = plazoDe(r, c.id); return <div key={c.id} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "3px 0" }}><span>{c.id === "perdida" ? "Nunca entró, quieta o perdida" : c.nombre}</span><b style={{ textAlign: "right" }}>{p ? plazoTxt(p) : c.id === "flete" ? "No lo reconoce" : "Sin plazo publicado"}</b></div>; })}
+            <p style={{ marginTop: 8 }}>{r.paga}{r.extra ? ` ${r.extra}` : ""}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function Zonas({ pais }: { pais: PaisEffi }) {
   return (
     <div>
@@ -174,7 +212,7 @@ function Zonas({ pais }: { pais: PaisEffi }) {
   );
 }
 
-const VISTAS = [["avisos", "Novedades de hoy"], ["reclamos", "Reclamos (PQR)"], ["zonas", "Zonas y oficinas"]] as const;
+const VISTAS = [["avisos", "Novedades de hoy"], ["aprender", "Aprender qué es un PQR"], ["reclamos", "Montar un reclamo (PQR)"], ["zonas", "Zonas y oficinas"]] as const;
 
 /** Lo que Effi publica de un país: avisos al día, reclamos y zonas. */
 export function PanelEffi({ pais }: { pais: PaisEffi }) {
@@ -183,7 +221,7 @@ export function PanelEffi({ pais }: { pais: PaisEffi }) {
     <div className="panel" style={{ marginTop: 12 }} id="effi">
       <h2>Novedades y reclamos con Effi</h2>
       <div className="fila-controles" style={{ marginBottom: 10 }}>{VISTAS.filter(([v]) => v !== "zonas" || ZONAS[pais]).map(([v, t]) => <button key={v} className={`chip ${v === vista ? "activo" : ""}`} aria-pressed={v === vista} onClick={() => setVista(v)}>{t}</button>)}</div>
-      {vista === "avisos" ? <Avisos pais={pais} /> : vista === "reclamos" ? <Reclamos pais={pais} /> : <Zonas pais={pais} />}
+      {vista === "avisos" ? <Avisos pais={pais} /> : vista === "aprender" ? <Aprender pais={pais} montar={() => setVista("reclamos")} /> : vista === "reclamos" ? <Reclamos pais={pais} /> : <Zonas pais={pais} />}
     </div>
   );
 }
