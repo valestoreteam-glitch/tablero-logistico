@@ -6,6 +6,7 @@ import { PanelEffi } from "@/components/effi/PanelEffi";
 import { CostosPais } from "@/components/pais/costos-pais";
 import { DireccionPais, type Respuesta } from "@/components/pais/direccion-pais";
 import { EffiPais } from "@/components/pais/effi-pais";
+import { PropuestaLogistica } from "@/components/propuesta/PropuestaLogistica";
 import { NovedadPais } from "@/components/pais/novedad-pais";
 import oficinasJson from "@/data/oficinas.json";
 import { BODEGAS_CO, bodegasDe, CIUDADES_CO, COBERTURA_CO, COLUMNAS_CO, fueraDeBase, leerDireccionCO, recaudanEffi, SOLO_EFFI_CO, type CiudadCO } from "@/lib/colombia";
@@ -143,6 +144,7 @@ export function Colombia() {
       <div style={{ marginTop: 12 }}>
         <DireccionPais id="direccion-colombia" lugarTxt="ciudad" ejemplo="Cra 45 # 12-30, apto 302, barrio Laureles, Medellín, Antioquia" leer={leerDireccionCO} responder={responder} fuera={fueraDeBase} sector={BARRIO} />
       </div>
+      <PropuestaLogistica pais="colombia" />
       <PanelEffi pais="colombia" />
       <NovedadPais id="novedad-colombia" ejemplo="Coordinadora: cliente no se encuentra, no cancela el recaudo" transportadoras={TRANSPORTADORAS} diccionarios={DICCIONARIOS} comunes={NOVEDADES_COMUNES} />
       <CostosPais titulo="Costos en Colombia con Mastershop" costos={COSTOS} />

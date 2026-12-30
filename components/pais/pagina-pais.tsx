@@ -6,6 +6,7 @@ import { CoberturaPais } from "@/components/pais/cobertura-pais";
 import { CostosPais } from "@/components/pais/costos-pais";
 import { DireccionPais, type Respuesta } from "@/components/pais/direccion-pais";
 import { EffiPais } from "@/components/pais/effi-pais";
+import { PropuestaLogistica } from "@/components/propuesta/PropuestaLogistica";
 import { NovedadPais } from "@/components/pais/novedad-pais";
 import type { DatosCob, LugarCob } from "@/lib/cobertura-lugares";
 import type { PaisEffi } from "@/lib/effi-avisos";
@@ -61,6 +62,7 @@ export function PaginaPais({ c }: { c: ConfigPais }) {
       <div style={{ marginTop: 12 }}>
         <DireccionPais id={`direccion-${c.id}`} lugarTxt={c.lugar[0]} division={c.division} ejemplo={c.ejemploDireccion} leer={c.leer} responder={c.responder} sector={c.sector} numeroTxt={c.numeroTxt} sinTxt={c.sinTxt} />
       </div>
+      <PropuestaLogistica pais={c.id} />
       {c.effi && <PanelEffi pais={c.effi} />}
       <NovedadPais id={`novedad-${c.id}`} ejemplo={c.ejemploNovedad} transportadoras={c.transportadoras} diccionarios={c.diccionarios ?? []} comunes={NOVEDADES_COMUNES} palabras={c.palabras} />
       {c.costos && <CostosPais titulo={`Costos en ${c.nombre}${c.costosCon ? ` con ${c.costosCon}` : ""}`} costos={c.costos} />}
