@@ -63,3 +63,7 @@ Está en `/calculadora`, detrás de la misma clave del tablero. Es la calculador
 
 - Para actualizarla: `node scripts/traer-calculadora.mjs /ruta/a/index.html`. No acepta la copia que trae el catálogo propio, porque este repositorio es público.
 - Los productos se guardan en el navegador de cada persona y por dirección web. Para pasarlos desde la otra calculadora: allá «Descargar respaldo» (`scripts/boton-respaldo-calculadora.js`), aquí «Traer mis productos». Solo agrega; nunca borra ni reemplaza.
+
+## Ciudades sin cobertura
+
+Está en `/sin-cobertura`: los lugares que marketing descarta de la publicidad, por país, con botón para copiarlos. Sale de los mismos datos de las páginas de país. Si cambia una cobertura, se vuelve a armar con `python3 scripts/generar-sin-cobertura.py <municipios-nicaragua.json>`.
