@@ -14,7 +14,7 @@ const CONFIG: ConfigPais = {
     ["Devolución", "paga el flete de ida, el manejo y el alistamiento. No paga recaudo ni el viaje de regreso"],
     ["Alistamiento", "RD$66 más ITBIS del 18 % (RD$77,88), solo si sale de la bodega de Effi. Se cobra también si el pedido se devuelve"],
     ["Descuento por volumen al mes", "10 % desde 120 guías, 15 % desde 600, 20 % desde 1.200 y 25 % desde 1.800. Se pide a Effi al mes siguiente"],
-    ["Retiro del dinero", "entre billeteras de Effi, sin costo. A un banco de un país donde opera Effi, RD$62 más 0,18 %; a otro país, RD$2.170 más 0,18 %. A banco de otro país Effi también habló de 3 %: está por confirmar con su tesorería"],
+    ["Retiro del dinero", "entre billeteras de Effi, sin costo. A un banco de un país donde opera Effi, como Colombia, RD$62 más 0,18 % del valor retirado; a un país donde no opera, RD$2.170 más 0,18 %. También puede pagar por Payoneer y PayPal"],
     ["Días de pago", "el saldo queda disponible al entregar la guía. Si pide el retiro antes de las 9 a. m. sale ese día; después, al día siguiente. De lunes a sábado"],
     ["Tamaño máximo", "5 kg, y 45 × 35 × 35 cm"],
   ],

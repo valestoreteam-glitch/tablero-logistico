@@ -15,7 +15,7 @@ const CONFIG: ConfigPais = {
     ["Devolución", "paga el flete de ida y el manejo. No paga recaudo ni el regreso. Moovin hace 2 intentos y Red Logistic 3"],
     ["Alistamiento", "₡1.100 por envío, solo si sale de la bodega de Effi. Se cobra también si el pedido se devuelve"],
     ["Descuento por volumen al mes", "10 % desde 90 guías, 15 % desde 600, 20 % desde 1.800 y 25 % desde 3.000"],
-    ["Retiro del dinero", "₡600 a un banco de un país donde opera Effi, como Colombia; ₡18.000 a otro país. De lunes a sábado"],
+    ["Retiro del dinero", "₡600 a un banco de un país donde opera Effi, como Colombia; ₡18.000 a un país donde no opera. De lunes a sábado. También puede pagar por Payoneer y PayPal"],
     ["Tiempos según Effi", "24 a 48 horas en el Gran Área Metropolitana. Fuera, 48 a 72 horas; zona especial de Red Logistic, 72 a 96"],
     ["Con Drop es aparte", "recaudo del 4 % y retiro en cripto del 3,39 %. Faltan el flete y el cobro por devuelto"],
     ["Fuente", "propuesta comercial de Effi del 13 de septiembre de 2026"],

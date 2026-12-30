@@ -63,6 +63,7 @@ const COSTOS: [string, string][] = [
   ["Devolución", "no tiene cobro extra: solo se paga el flete de ida"],
   ["Recaudo", "4 %, lo cobra la transportadora. Mastershop no cobra"],
   ["Retiro", "llega entre 20 minutos y 1 hora después de solicitarlo, si la cuenta es de Bancolombia"],
+  ["Si vende con Effi, el retiro es aparte", "$4.400 a un banco de un país donde opera Effi; $154.000 a un país donde no opera. De lunes a sábado. También puede pagar por Payoneer y PayPal"],
 ];
 
 const BARRIO = { re: /\b(barrio|brr|urb|urbanizacion|conjunto|sector|vereda|br)\b/, txt: "el barrio" };
