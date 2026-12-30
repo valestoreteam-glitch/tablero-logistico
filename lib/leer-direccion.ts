@@ -138,7 +138,7 @@ export function crearLector<L extends Lugar>(t: Territorio<L>): (texto: string) 
     return {
       lugar: mejor, otros, faltaNumero, dudoso: empate || x < 25 || varios || mal,
       aviso: mal ? `La dirección dice ${dep}, y ${mejor.nombre} en la base es de ${mejor.deps.join(" o ")}. Confirme con el cliente.`
-        : igual.length || varios ? `Hay más de un lugar con ese nombre. Confirme el ${t.division} con el cliente.`
+        : igual.length || varios ? `Hay más de un lugar con ese nombre. Confirme ${/^(?:provincia|regi)/.test(t.division) ? "la" : "el"} ${t.division} con el cliente.`
           : empate ? "La dirección nombra más de un lugar. Escoja el correcto." : x < 25 ? "Confirme que este sea el lugar." : "",
     };
   };

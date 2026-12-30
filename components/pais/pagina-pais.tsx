@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Bandera } from "@/components/Bandera";
 import { PanelEffi } from "@/components/effi/PanelEffi";
 import { CoberturaPais } from "@/components/pais/cobertura-pais";
@@ -17,6 +18,8 @@ import { NOVEDADES_COMUNES } from "@/lib/novedades-comunes";
 export type ConfigPais = {
   id: string;
   nombre: string;
+  /** Botones para cambiar de plataforma, debajo del encabezado. */
+  pestanas?: ReactNode;
   plataforma: string;
   moneda: string;
   /** Costos iguales para todo el país: nombre y valor. */
@@ -59,6 +62,7 @@ export function PaginaPais({ c }: { c: ConfigPais }) {
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
         <a className="boton" href="/" style={{ textDecoration: "none", alignSelf: "center" }}>Volver a la sala</a>
       </header>
+      {c.pestanas}
       <div style={{ marginTop: 12 }}>
         <DireccionPais id={`direccion-${c.id}`} lugarTxt={c.lugar[0]} division={c.division} ejemplo={c.ejemploDireccion} leer={c.leer} responder={c.responder} sector={c.sector} numeroTxt={c.numeroTxt} sinTxt={c.sinTxt} />
       </div>
