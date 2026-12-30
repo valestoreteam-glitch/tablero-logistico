@@ -4,6 +4,7 @@ import { Bandera } from "@/components/Bandera";
 import { CoberturaPais } from "@/components/pais/cobertura-pais";
 import { CostosPais } from "@/components/pais/costos-pais";
 import { DireccionPais, type Respuesta } from "@/components/pais/direccion-pais";
+import { EffiPais } from "@/components/pais/effi-pais";
 import { NovedadPais } from "@/components/pais/novedad-pais";
 import type { DatosCob, LugarCob } from "@/lib/cobertura-lugares";
 import type { LecturaLugar } from "@/lib/leer-direccion";
@@ -16,6 +17,8 @@ export type ConfigPais = {
   moneda: string;
   /** Costos iguales para todo el país: nombre y valor. */
   costos?: [string, string][];
+  /** Con qué plataforma son esos costos, si no aplican a todas. */
+  costosCon?: string;
   /** Las que escriben novedades; casi siempre las mismas de la cobertura. */
   transportadoras: string[];
   datos: DatosCob;
@@ -50,7 +53,8 @@ export function PaginaPais({ c }: { c: ConfigPais }) {
         <DireccionPais id={`direccion-${c.id}`} lugarTxt={c.lugar[0]} division={c.division} ejemplo={c.ejemploDireccion} leer={c.leer} responder={c.responder} sector={c.sector} numeroTxt={c.numeroTxt} sinTxt={c.sinTxt} />
       </div>
       <NovedadPais id={`novedad-${c.id}`} ejemplo={c.ejemploNovedad} transportadoras={c.transportadoras} diccionarios={[]} comunes={NOVEDADES_COMUNES} palabras={c.palabras} />
-      {c.costos && <CostosPais titulo={`Costos en ${c.nombre}`} costos={c.costos} />}
+      {c.costos && <CostosPais titulo={`Costos en ${c.nombre}${c.costosCon ? ` con ${c.costosCon}` : ""}`} costos={c.costos} />}
+      <EffiPais pais={c.nombre} />
       <CoberturaPais datos={c.datos} pais={c.nombre} uno={c.lugar[0]} varios={c.lugar[1]} division={c.division} />
     </main>
   );
