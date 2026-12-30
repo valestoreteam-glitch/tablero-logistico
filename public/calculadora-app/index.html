@@ -165,6 +165,11 @@ td:first-child,th:first-child{text-align:left;white-space:nowrap}
 .pp td:first-child{white-space:normal}
 #sinCostos:not(:empty){margin:12px 0;padding:10px 14px;border:1px solid rgba(251,191,36,.55);border-radius:12px;background:rgba(251,191,36,.1);font-size:13.5px;line-height:1.5}
 #sinCostos b{color:#fbbf24}
+.flneg span:last-child{color:var(--bad)}
+.flbig{font-size:30px;font-weight:700;font-family:var(--mono);color:#3df5ff;margin:2px 0 8px}
+.flsub{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1)}.flsub h3{margin:0;font-size:16px}.flsub summary{cursor:pointer;font-weight:600;min-height:32px}
+#flUsarB{margin:10px 0 6px}#fmSube{width:84px}#fleteCard .kv{padding:5px 0}
+.flg{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;font-size:13.5px;margin:10px 0}.flg input{width:100%;min-width:0;text-align:right}.flg b{text-align:right;font-size:12.5px}
 .ptabs{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 14px}
 .ptab{flex:1 1 130px;min-height:48px;align-content:center;justify-items:center;padding:10px 14px;border-radius:14px;border:1px solid var(--line,#38325c);background:rgba(255,255,255,.03);color:inherit;font:inherit;text-align:left;cursor:pointer;display:grid;gap:2px}
 .ptab b{font-size:16px}.ptab span{font-size:13px;opacity:.9}.ptab span.pos{color:var(--good)}.ptab span.neg{color:var(--bad)}
@@ -515,6 +520,27 @@ textarea{font:inherit;font-family:var(--mono);font-size:12.5px;color:var(--ink);
         <div class="kpi"><div class="l">Retorno sobre la inversión inicial</div><div class="v" id="kRoi"></div><div class="s" id="kRoiS"></div></div>
       </div>
 
+      <section class="card" id="fleteCard">
+        <h2>🚚 ¿Cuánto le cuesta el flete por cada venta que sí cobra?</h2>
+        <div class="flbig" id="flBig"></div>
+        <div id="flDet"></div>
+        <div class="flsub"><div class="pnh"><h3>¿Y si el flete sube?</h3><label for="fmSube">Sube % <input id="fmSube" type="text" inputmode="decimal" data-num="1" value="10"></label></div>
+        <div id="flSube"></div></div>
+        <details class="flsub" id="flMes"><summary>Calcularlo con los totales reales de su mes</summary>
+          <p class="note" style="margin-top:8px">Use totales del mismo mes y cuente cada flete una sola vez: el de un devuelto va solo en devueltos. Montos en <b id="flMon"></b>. La segunda columna es opcional: sirve para ver cuánto subió, por ejemplo contra el mismo mes del año pasado. Estos totales no se guardan.</p>
+          <div class="flg"><span></span><b>Este mes</b><b>Otro mes</b>
+            <span>Fletes de los entregados</span><input id="fmE1" aria-label="Fletes de los entregados, este mes" type="text" inputmode="decimal" data-num="1"><input id="fmE2" aria-label="Fletes de los entregados, otro mes" type="text" inputmode="decimal" data-num="1">
+            <span>Pedidos entregados</span><input id="fmN1" aria-label="Pedidos entregados, este mes" type="text" inputmode="numeric" data-num="1"><input id="fmN2" aria-label="Pedidos entregados, otro mes" type="text" inputmode="numeric" data-num="1">
+            <span>Fletes de los devueltos, con todo lo que le cobraron por ellos</span><input id="fmD1" aria-label="Fletes de los devueltos, este mes" type="text" inputmode="decimal" data-num="1"><input id="fmD2" aria-label="Fletes de los devueltos, otro mes" type="text" inputmode="decimal" data-num="1">
+            <span>Pedidos devueltos</span><input id="fmV1" aria-label="Pedidos devueltos, este mes" type="text" inputmode="numeric" data-num="1"><input id="fmV2" aria-label="Pedidos devueltos, otro mes" type="text" inputmode="numeric" data-num="1">
+          </div>
+          <div id="flReal"></div>
+          <div class="btns" id="flUsarB" style="display:none"><button type="button" class="b" id="flUsar">Usar los números de este mes en este producto</button></div>
+          <p class="note" id="flUsarN" style="display:none">Cambia el flete, el flete por devolución y el % de devolución. Pone en 0 el flete extra por unidad y el cargo extra por devolución, porque ya van en el promedio.</p>
+        </details>
+        <p class="note">Revise este número cada mes. Si el flete subió y vende al mismo precio, la diferencia sale de su margen: vuelva a costear antes de proyectar ventas.</p>
+      </section>
+
       <section class="card">
         <h2>Rentabilidad por oferta</h2>
         <div class="offers" id="offers"></div>
@@ -684,7 +710,7 @@ function parseNum(t,id){t=String(t==null?"":t).replace(/[^0-9.,\-]/g,"");if(!t)r
   else if(id!=="tasaNio"&&/^\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,"");
   return parseFloat(t);}
 function val(id){var v=parseNum($(id).value,id);return isFinite(v)&&v>=0?v:0;}
-var MONEY_CAP=["pComp","xDev","costo","flete","fx","fleteDev","otros","retFijo","ticketMax","p1","p2","p3"],MONEY_P=["inversion","cpa"],PCT=["cancel","dev","comPct","plat","retiro","reinv","margenObj","efec","m1","m2","m3"];
+var MONEY_CAP=["fmE1","fmD1","fmE2","fmD2","pComp","xDev","costo","flete","fx","fleteDev","otros","retFijo","ticketMax","p1","p2","p3"],MONEY_P=["inversion","cpa"],PCT=["fmSube","cancel","dev","comPct","plat","retiro","reinv","margenObj","efec","m1","m2","m3"];
 function decOf(id){if(MONEY_CAP.indexOf(id)>=0)return (MON[$("cap").value]||MON.COP).dec;if(MONEY_P.indexOf(id)>=0)return (MON[$("pmon").value]||MON.COP).dec;if(id==="fijos")return (MON[$("fmon").value]||MON.COP).dec;
   if(PCT.indexOf(id)>=0)return -2;if(id==="tasaNio")return -4;if(id==="trm"||id==="costoNio")return 2;return 0;}
 function fmtNum(v,id){if(!isFinite(v))return "";var d=decOf(id),mn=d<0?0:d,mx=d<0?-d:(id==="costo"&&d>0?4:d);return v.toLocaleString("es-CO",{minimumFractionDigits:mn,maximumFractionDigits:mx});}
@@ -827,6 +853,43 @@ function platRender(i,ok){
   $("platTab").innerHTML=h;
   $("platNote").innerHTML=!q?"<b>Faltan costos de "+PNOM[act]+":</b> "+queFalta(i)+".":act==="propio"?"Este producto sigue con los costos que usted ya tenía. Toque su plataforma para usar los de ella; los suyos quedan guardados en «"+PNOM.propio+"».":"";
 }
+/* Flete por venta cobrada = (fletes de entregados + fletes de devueltos) / pedidos entregados. */
+var FLK="",FLI=null;
+function flKv(l,v,c){return "<div class='kv"+(c?" "+c:"")+"'><span>"+l+"</span><span>"+v+"</span></div>";}
+function flMes(n){
+  var E=val("fmE"+n),N=val("fmN"+n),D=val("fmD"+n),V=val("fmV"+n);
+  if(!(E>0&&N>0))return null; return {ent:E/N,dev:V>0?D/V:NaN,real:(E+D)/N,pdev:V>0?V/(N+V)*100:NaN,mal:D>0&&!(V>0),D:D,V:V};
+}
+function fleteRender(i,r){
+  i=i||FLI&&FLI.i; r=r||FLI&&FLI.r; if(!i||!r)return; FLI={i:i,r:r};
+  var k=i.id+"|"+$("cap").value+"|"+(i.pais||"")+"|"+(i.plataforma||"");
+  if(k!==FLK){if(FLK)["E","N","D","V"].forEach(function(c){$("fm"+c+"1").value="";$("fm"+c+"2").value="";});FLK=k;}
+  $("flMon").textContent=((MON[$("cap").value]||MON.COP).nom||"").toLowerCase().replace(/\(.*\)/,function(m){return m.toUpperCase();});
+  var hay=r.filas.length>0&&r.e>0;
+  if(!hay){$("flBig").textContent="—";$("flDet").innerHTML="<p class='note'>Escriba un precio y el flete para ver esta cuenta.</p>";$("flSube").innerHTML="";}
+  else{
+    var d=r.devu>0?r.devu/r.P:i.dev/100*(1-i.cancel/100),fE=r.filas.reduce(function(a,f){return a+f.w*f.flete;},0),fD=(i.fleteDev+(i.xDev||0))*d/r.e,tot=fE+fD,n10=10*(1-i.dev/100);
+    $("flBig").textContent=money(tot);
+    $("flDet").innerHTML=flKv("Flete del pedido que entrega",money(fE))+flKv("Parte que le toca de los devueltos",money(fD))+"<p class='note'>"+(fD>0?"De cada 10 pedidos que despacha se devuelven unos "+(10-n10).toLocaleString("es-CO",{maximumFractionDigits:1})+": por esos paga y no cobra nada, así que los pagan los que sí se entregan.":i.dev>0?"Los devueltos están sin costo. Si por ellos le cobran algún flete, escríbalo en Logística.":"No tiene devoluciones en este cálculo.")+" Este costo ya está restado en su ganancia.</p>";
+    var s=val("fmSube")/100;
+    if(!(s>0))$("flSube").innerHTML="<p class='note'>Escriba cuánto subió, por ejemplo 10.</p>";
+    else{
+      var x=Object.assign({},i,{flete:i.flete*(1+s),fx:(i.fx||0)*(1+s),fleteDev:i.fleteDev*(1+s)}),q=calc(x),ex=(fE+i.fleteDev*d/r.e)*s,neto=1-(i.comPct||0)/100-(i.plat||0)/100;
+      $("flSube").innerHTML=flKv("Paga de más por cada venta cobrada",money(ex))+flKv("De más en 1.000 entregas",money(ex*1000))+(i.cpa>0?flKv("Ganancia por pedido entregado",money(r.unit)+" → "+money(q.unit),q.unit<0?"flneg":"")+flKv("Margen neto",pct(r.margen)+" → "+pct(q.margen),q.unit<0?"flneg":""):"")+(neto>0?flKv("Suba al precio para ganar lo mismo",money(ex/neto)):"")+"<p class='note'>Es una prueba con el mismo precio y el mismo CPA. No cambia su producto.</p>";
+    }
+  }
+  var a=flMes(1),b=flMes(2),h="";
+  if(a){
+    var cam=function(u,v){return isFinite(u)&&isFinite(v)&&v>0?" ("+(u>=v?"+":"−")+Math.abs((u/v-1)*100).toLocaleString("es-CO",{maximumFractionDigits:1})+"%)":"";},par=function(c){return (b&&isFinite(b[c])?money(b[c])+" → ":"")+money(a[c])+(b?cam(a[c],b[c]):"");};
+    h=flKv("Flete promedio de un entregado",par("ent"))+(isFinite(a.dev)?flKv("Flete promedio de un devuelto",par("dev")):"")+flKv("<b>Flete por cada venta que sí cobró</b>","<b>"+par("real")+"</b>");
+    if(b)h+=flKv((a.real>=b.real?"De más":"De menos")+" en 1.000 entregas",money(Math.abs(a.real-b.real)*1000));
+    if(isFinite(a.pdev))h+=flKv("Devolución de este mes",a.pdev.toLocaleString("es-CO",{maximumFractionDigits:1})+"%");
+    if(hay){var df=a.real-tot;h+="<p class='note'>"+(Math.abs(df)<0.005*tot?"Coincide con lo que tiene en este producto.":"Este producto está costeado con "+money(tot)+" por venta cobrada: "+(df>0?"le faltan <b>"+money(df)+"</b>. Su ganancia real es menor que la que ve arriba.":"son "+money(-df)+" más de lo que pagó este mes."))+"</p>";}
+    if(a.mal)h+="<p class='note'><b>Falta cuántos pedidos le devolvieron</b> para usar estos números en el producto.</p>";
+    else if(!(a.D>0)&&a.V>0)h+="<p class='note'><b>Ojo:</b> hay devueltos y su flete está en 0. Si le cobraron algo por ellos, escríbalo.</p>";
+  }else if(val("fmE1")>0||val("fmN1")>0)h="<p class='note'>Escriba los fletes y la cantidad de pedidos entregados de este mes.</p>";
+  $("flReal").innerHTML=h; var u=a&&!a.mal; $("flUsarB").style.display=$("flUsarN").style.display=u?"":"none";
+}
 var DEVREF={PE:28};
 function refDe(p){var x=REF[p],t=x&&x.usd?1:(PAISES[p.slice(0,2)]||{}).tasa;return x&&t?{flete:x.flete/t,fleteDev:(x.fleteDev===undefined?x.flete:x.fleteDev)/t,fx:0,xDev:(x.xDev||0)/t,cancel:5,dev:x.dev,comPct:x.comPct,plat:0,retiro:x.retiro,retFijo:x.retFijo/t,retMes:x.retMes===undefined?4:x.retMes}:null;}
 function esRef(p){return !!REF[p]&&!(state.presets&&state.presets[p]);}
@@ -939,7 +1002,7 @@ function render(){
   var ca=$("cpaAuto"); if(ca)ca.onclick=function(ev){ev.preventDefault();$("cpa").dataset.auto="1";$("cpaCop").value="";guardar();};
   $("pedidos").value=i.cpa>0&&!(i.auto&&faltaP(i))?Math.round(i.inversion/i.cpa):0;
   var r=calc(i), pierde=r.util<0, lv=pierde?"bad":nivel(r.margen), hay=r.filas.length>0, sinP=faltaP(i), ok=hay&&!sinP, KP=claveP(i.pais||"CO",platDe(i)), NK=nomK(KP); if(sinP){pierde=false;lv="warn";}
-  document.body.classList.toggle("sincosto",sinP); platRender(i,hay);
+  document.body.classList.toggle("sincosto",sinP); platRender(i,hay); fleteRender(i,r);
   $("hName").textContent=i.nombre;
   $("stageImg").innerHTML=imgDe(i); $("fotoTxt").textContent=i.img?"Cambiar foto":"Subir foto del producto";
   $("hEyebrow").textContent=(pierde?"Resultado del mes con estos números":"Utilidad proyectada del mes")+(platDe(i)&&platDe(i)!=="propio"?" con "+PNOM[platDe(i)]:"");
@@ -1201,6 +1264,8 @@ $("pais").addEventListener("change",function(){
   if(presetDe(p))$("presetNi").click();
 });
 $("presetPais").addEventListener("change",presetUI);
+$("fleteCard").addEventListener("input",function(){fleteRender();});
+$("flUsar").addEventListener("click",function(){var a=flMes(1);if(!a||a.mal)return;$("flete").value=a.ent;$("fx").value=0;$("xDev").value=0;if(a.V>0){$("fleteDev").value=a.dev;$("dev").value=Math.round(a.pdev*100)/100;}else $("dev").value=0;guardar();$("msg").textContent="Fletes y devolución de su mes puestos en este producto.";});
 $("platTabs").addEventListener("click",function(ev){var b=ev.target.closest("button");if(b)elegirPlat(b.getAttribute("data-pl"));});
 /* Drop: cripto (% sobre lo retirado) o transferencia (cobro fijo del banco, en dólares). */
 [["hnBox",3.39,37.5],["nicBox",3.39,20]].forEach(function(d){$(d[0]).addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;var c=b.getAttribute("data-ret")==="cripto";$("retiro").value=c?d[1]:0;$("retFijo").value=c?0:Math.round(d[2]*tasaBill($("cap").value)*100)/100;$("retMes").value=1;guardar();$("msg").textContent="Retiro cambiado en este producto.";});});
