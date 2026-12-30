@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { PAGINAS_EFFI, type AvisoEffi, type PaisEffi, type RespuestaAvisos, type TipoAviso } from "@/lib/effi-avisos";
 import { limpio } from "@/lib/leer-direccion";
-import { CASOS, consultaPqr, plazoDe, plazoTxt, pruebasDe, RECLAMOS, sinPlazoTxt, ultimoDia, type Caso } from "@/lib/pqr-effi";
+import { CASOS, consultaPqr, plazoDe, plazoTxt, pruebasDe, RECLAMOS, sinPlazoTxt, ultimoDia, ZONAS, type Caso } from "@/lib/pqr-effi";
 
 const AMARILLO = "#fbbf24", CIELO = "#38bdf8", ROJO = "#fb7185", VERDE = "#34d399";
 const TIPO: Record<TipoAviso, { txt: string; color: string }> = {
@@ -154,16 +154,36 @@ function Reclamos({ pais }: { pais: PaisEffi }) {
   );
 }
 
-const VISTAS = [["avisos", "Novedades de hoy"], ["reclamos", "Reclamos (PQR)"]] as const;
+function Zonas({ pais }: { pais: PaisEffi }) {
+  return (
+    <div>
+      <p className="nota">Cartelera de Effi de junio de 2026, con los envíos de todos sus clientes.</p>
+      <div className="rejilla-2" style={{ marginTop: 10 }}>
+        {ZONAS[pais]?.map((x) => (
+          <div key={x.transportadora} className="caja" style={{ cursor: "default", fontSize: 14 }}>
+            <div style={{ fontWeight: 800, fontSize: 17, marginBottom: 6 }}>{x.transportadora}</div>
+            <div><b style={{ color: VERDE }}>Le va mejor en:</b> {x.mejor}</div>
+            <div><b style={{ color: AMARILLO }}>Le va peor en:</b> {x.peor}</div>
+            <div><b>Cambio de dirección:</b> {x.cambio}</div>
+            <div><b>Oficinas para retirar:</b> {x.oficinas.toLocaleString("es-CO")}</div>
+            <div><b>Dañados o perdidos:</b> {x.danos}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
-/** Lo que Effi publica de un país: avisos al día y reclamos. */
+const VISTAS = [["avisos", "Novedades de hoy"], ["reclamos", "Reclamos (PQR)"], ["zonas", "Zonas y oficinas"]] as const;
+
+/** Lo que Effi publica de un país: avisos al día, reclamos y zonas. */
 export function PanelEffi({ pais }: { pais: PaisEffi }) {
   const [vista, setVista] = useState<(typeof VISTAS)[number][0]>("avisos");
   return (
     <div className="panel" style={{ marginTop: 12 }} id="effi">
       <h2>Novedades y reclamos con Effi</h2>
-      <div className="fila-controles" style={{ marginBottom: 10 }}>{VISTAS.map(([v, t]) => <button key={v} className={`chip ${v === vista ? "activo" : ""}`} aria-pressed={v === vista} onClick={() => setVista(v)}>{t}</button>)}</div>
-      {vista === "avisos" ? <Avisos pais={pais} /> : <Reclamos pais={pais} />}
+      <div className="fila-controles" style={{ marginBottom: 10 }}>{VISTAS.filter(([v]) => v !== "zonas" || ZONAS[pais]).map(([v, t]) => <button key={v} className={`chip ${v === vista ? "activo" : ""}`} aria-pressed={v === vista} onClick={() => setVista(v)}>{t}</button>)}</div>
+      {vista === "avisos" ? <Avisos pais={pais} /> : vista === "reclamos" ? <Reclamos pais={pais} /> : <Zonas pais={pais} />}
     </div>
   );
 }

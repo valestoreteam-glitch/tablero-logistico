@@ -74,6 +74,30 @@ export function ultimoDia(desde: string, p: Plazo): Date | null {
   return f;
 }
 
+/** Lo que la cartelera de Effi de junio de 2026 dice además de las cifras de desempeño, que van en su propio panel. */
+export type Zona = { transportadora: string; mejor: string; peor: string; cambio: string; oficinas: number; danos: string };
+export const ZONAS: Partial<Record<PaisEffi, Zona[]>> = {
+  colombia: [
+    { transportadora: "Coordinadora", mejor: "Sucre, Cesar y Eje Cafetero", peor: "Bolívar, Valle del Cauca y Chocó", cambio: "sí, gratis, si la ciudad es de la misma terminal", oficinas: 222, danos: "0,09 %" },
+    { transportadora: "Servientrega", mejor: "Nariño, Chocó, Tolima y La Guajira", peor: "Putumayo, Magdalena, Risaralda y Antioquia", cambio: "sí, gratis, en la misma ciudad", oficinas: 965, danos: "0 %" },
+    { transportadora: "Envía", mejor: "Eje Cafetero, Tolima y Nariño", peor: "Atlántico, Medellín y Valle del Cauca", cambio: "no", oficinas: 148, danos: "0,05 %" },
+    { transportadora: "TCC", mejor: "Santander y Valle del Cauca", peor: "Nariño y Bolívar (Tolima sale en las dos listas de Effi)", cambio: "sí, gratis, al mismo cliente y en la misma ciudad", oficinas: 12, danos: "0,07 %" },
+    { transportadora: "Domina", mejor: "Bogotá, Antioquia y Meta", peor: "Sucre, Tolima y Bolívar", cambio: "sí, gratis, al mismo cliente y en la misma ciudad", oficinas: 23, danos: "0,09 %" },
+    { transportadora: "Interrapidísimo", mejor: "Nariño, Norte de Santander y Meta", peor: "Valle del Cauca, Córdoba y Bolívar", cambio: "no", oficinas: 871, danos: "0,3 %" },
+  ],
+  ecuador: [
+    { transportadora: "Laarcourier", mejor: "Bahía de Caráquez, Chaco y Macas", peor: "Pedernales, Naranjal y Atuntaqui", cambio: "sí, en la misma ciudad y al mismo cliente", oficinas: 86, danos: "0,03 %" },
+    { transportadora: "Servientrega", mejor: "Cañar, Bolívar y Esmeraldas", peor: "Carchi, Loja y Morona Santiago", cambio: "sí, a cualquier provincia, una vez y al mismo cliente", oficinas: 601, danos: "0,02 %" },
+    { transportadora: "Gintracom", mejor: "Loja, Guayas y Cotopaxi", peor: "El Oro, Sucumbíos y Manabí", cambio: "sí, en la misma ciudad y al mismo cliente", oficinas: 2, danos: "0 %" },
+  ],
+  "republica-dominicana": [
+    { transportadora: "Gintracom", mejor: "Sánchez, Pedernales y Sabaneta", peor: "Las Terrenas, Santiago de los Caballeros y Sabana Yegua", cambio: "no", oficinas: 1, danos: "0,01 %" },
+  ],
+  guatemala: [
+    { transportadora: "Cargo Expreso", mejor: "Chimaltenango, Zacapa y Retalhuleu", peor: "Huehuetenango, Sacatepéquez y Baja Verapaz", cambio: "no", oficinas: 88, danos: "1,25 %" },
+  ],
+};
+
 /** Hoja de Effi donde se busca el reclamo por número de guía. */
 export const consultaPqr = (p: PaisEffi) => p === "colombia"
   ? "https://docs.google.com/spreadsheets/d/1ktGGGzeYRQEUvFjeCBmY4iqJXb9RCsBBfg_WSQcxIU0/edit?gid=1387409996"
