@@ -314,7 +314,7 @@ body.modo-tv .anillo-cuenta { width: 92px; height: 92px; }
 .h-lado, .h-proceso { padding: 12px; }
 .h-lado { max-height: calc(100vh - 130px); overflow: auto; }
 .h-lado h2, .h-proceso h2 { margin: 0 0 8px; font-size: 16px; }
-.h-ayuda, .h-nota, .h-lado p, .h-marketing p { margin: 0 0 8px; color: #9eb4ce; font-size: 13px; line-height: 1.35; }
+.h-ayuda, .h-nota, .h-lado p { margin: 0 0 8px; color: #9eb4ce; font-size: 13px; line-height: 1.35; }
 .h-ayuda { position: absolute; left: 12px; right: 12px; bottom: 52px; text-shadow: 0 0 8px #031018; pointer-events: none; }
 .h-paises { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; gap: 6px; overflow-x: auto; }
 .h-pais, .h-etapa, .h-medidor {
@@ -355,7 +355,6 @@ body.modo-tv .anillo-cuenta { width: 92px; height: 92px; }
 .h-barra span { display: block; width: 100%; background: linear-gradient(#e0f2fe, #0284c7); border-radius: 4px 4px 0 0; box-shadow: 0 0 10px rgba(56, 189, 248, 0.6); transition: height .6s ease; }
 .h-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow: auto; }
 .h-lista li { display: flex; flex-direction: column; font-size: 12px; }
-.h-marketing { margin-top: 12px; padding-top: 8px; border-top: 1px solid rgba(125, 211, 252, 0.25); }
 .h-pend { color: #94a3b8; font-weight: 700; }
 .h-camiones { height: 150px; }
 .h-etapas { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }

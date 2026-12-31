@@ -297,7 +297,7 @@ export function Sala() {
             </div>
           ) : <p>Pendiente de datos.</p>}
         </div>
-        <div>
+        <div className="po-novedades">
           <h2>Novedades urgentes</h2>
           {urgentes == null ? <p>Pendiente de datos.</p> : urgentes.length === 0 ? <p>No hay novedades abiertas.</p> : (
             <ul className="h-lista">
@@ -305,12 +305,6 @@ export function Sala() {
             </ul>
           )}
         </div>
-          <div className="h-marketing">
-            <h2>VALE Marketing</h2>
-            <p>Asesor comercial, aparte de los asistentes de país. No entra al ranking.</p>
-            <p className="h-pend">Pendiente de datos</p>
-            <p>La meta de referencia es 20 % o más de conversión. No hay una medición cargada.</p>
-          </div>
       </section>
     </main>
   );

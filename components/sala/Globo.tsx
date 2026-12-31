@@ -2,7 +2,7 @@
 
 import { OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import puntos from "@/data/puntos-globo.json";
 
@@ -217,34 +217,75 @@ function Anclas({ nombres }: { nombres: React.RefObject<Record<string, HTMLDivEl
 /** Punto de vista fijo: caben los diez países, de República Dominicana a Chile. */
 const VISTA: [number, number] = [-8, -76];
 
-/** Mantiene el globo quieto en Suramérica, Centroamérica y el Caribe. Si lo giraron, lo devuelve despacio. */
-function Encuadre({ suelto }: { suelto: boolean }) {
+/** Mantiene la vista quieta: los países, sus nombres y las rutas nunca cambian de sitio. */
+function Encuadre() {
   const camera = useThree((s) => s.camera);
   const size = useThree((s) => s.size);
-  const puesta = useRef(false);
   const casa = useMemo(() => {
     const aspecto = size.width / Math.max(1, size.height);
     return vector(...VISTA, aspecto >= 0.95 ? 4.5 : Math.min(6.4, 4.5 * (0.95 / aspecto)));
   }, [size.width, size.height]);
-  useFrame((_, dt) => {
-    if (suelto) return;
-    if (!puesta.current || camera.position.distanceTo(casa) < 0.004) {
-      camera.position.copy(casa);
-      puesta.current = true;
-    } else {
-      const largo = camera.position.length() + (casa.length() - camera.position.length()) * Math.min(1, dt * 5);
-      camera.position.lerp(casa, Math.min(1, dt * 5));
-      if (camera.position.lengthSq() < 0.01) camera.position.copy(casa);
-      camera.position.setLength(largo);
-    }
+  useFrame(() => {
+    camera.position.copy(casa);
     camera.up.set(0, 1, 0);
     camera.lookAt(0, 0, 0);
   });
   return null;
 }
 
-/** Segundos sin tocar el globo antes de que vuelva solo a su sitio. */
-const ESPERA = 4;
+const ARRIBA = new THREE.Vector3(0, 1, 0);
+/** Eje horizontal de la vista, para inclinar el globo con el ratón. */
+const LADO = new THREE.Vector3().crossVectors(ARRIBA, vector(...VISTA, 1)).normalize();
+
+/**
+ * La esfera gira sola y también con el clic o el dedo. Solo gira ella: la información queda quieta encima.
+ * Va más despacio cuando América está de frente, que es cuando cada nombre cae sobre su país.
+ */
+function Giratorio({ children }: { children: React.ReactNode }) {
+  const grupo = useRef<THREE.Group>(null);
+  const lienzo = useThree((s) => s.gl.domElement);
+  const giro = useRef({ y: 0, x: 0, tomado: false, quieto: false });
+  const q = useMemo(() => new THREE.Quaternion(), []);
+  useEffect(() => {
+    const g = giro.current;
+    g.quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let px = 0, py = 0;
+    const mover = (e: PointerEvent) => {
+      g.y += (e.clientX - px) * 0.006;
+      // Con el dedo, arrastrar hacia arriba o abajo baja por la página.
+      if (e.pointerType === "mouse") g.x = Math.max(-0.7, Math.min(0.7, g.x + (e.clientY - py) * 0.005));
+      px = e.clientX; py = e.clientY;
+    };
+    const soltar = () => {
+      g.tomado = false;
+      lienzo.style.cursor = "grab";
+      window.removeEventListener("pointermove", mover);
+      window.removeEventListener("pointerup", soltar);
+      window.removeEventListener("pointercancel", soltar);
+    };
+    const tomar = (e: PointerEvent) => {
+      if (e.button) return;
+      g.tomado = true; px = e.clientX; py = e.clientY;
+      lienzo.style.cursor = "grabbing";
+      window.addEventListener("pointermove", mover);
+      window.addEventListener("pointerup", soltar);
+      window.addEventListener("pointercancel", soltar);
+    };
+    lienzo.style.cursor = "grab";
+    lienzo.addEventListener("pointerdown", tomar);
+    return () => { soltar(); lienzo.removeEventListener("pointerdown", tomar); };
+  }, [lienzo]);
+  useFrame((_, dt) => {
+    const g = giro.current, d = Math.min(dt, 0.1);
+    if (!g.tomado) {
+      if (!g.quieto) g.y += d * (0.1 + 0.14 * (1 - Math.cos(g.y)));
+      g.x -= g.x * Math.min(1, d * 1.5);
+    }
+    if (!grupo.current) return;
+    grupo.current.quaternion.setFromAxisAngle(LADO, g.x).multiply(q.setFromAxisAngle(ARRIBA, g.y));
+  });
+  return <group ref={grupo}>{children}</group>;
+}
 
 export default function Globo({
   pais,
@@ -265,38 +306,32 @@ export default function Globo({
   /** Protector de pantalla: gira solo y no se toca. */
   protector?: boolean;
 }) {
-  const [suelto, setSuelto] = useState(false);
-  const espera = useRef(0);
   const nombres = useRef<Record<string, HTMLDivElement | null>>({});
   const escala = movil ? 0.72 : 1;
-  const contar = () => {
-    window.clearTimeout(espera.current);
-    espera.current = window.setTimeout(() => setSuelto(false), ESPERA * 1000);
-  };
-  useEffect(() => () => window.clearTimeout(espera.current), []);
-  const alternar = () => {
-    if (suelto) { window.clearTimeout(espera.current); setSuelto(false); }
-    else { setSuelto(true); contar(); }
-  };
   const inicio = vector(...(protector ? ([8, -74] as [number, number]) : VISTA), protector ? (movil ? 3.5 : 3.15) : 4.5);
+  const tierra = (
+    <>
+      <mesh>
+        <sphereGeometry args={[RADIO * 1.002, 28, 28]} />
+        <meshBasicMaterial color="#38bdf8" wireframe transparent opacity={0.06} />
+      </mesh>
+      <Tierra paso={movil && protector ? 3 : 1} lejos={protector} />
+    </>
+  );
   return (
     <>
       <Canvas
         camera={{ position: [inicio.x, inicio.y, inicio.z], fov: movil ? 42 : 38 }}
         dpr={movil ? 1 : [1, 1.5]}
         gl={{ antialias: !movil, powerPreference: "high-performance", alpha: true }}
-        style={{ width: "100%", height: "100%", touchAction: suelto ? "none" : "pan-y" }}
+        style={{ width: "100%", height: "100%", touchAction: "pan-y" }}
       >
         <color attach="background" args={["#031018"]} />
         <mesh>
           <sphereGeometry args={[RADIO * 0.98, 48, 48]} />
           <meshBasicMaterial color={protector ? "#082033" : "#0a2a52"} />
         </mesh>
-        <mesh>
-          <sphereGeometry args={[RADIO * 1.002, 28, 28]} />
-          <meshBasicMaterial color="#38bdf8" wireframe transparent opacity={0.06} />
-        </mesh>
-        <Tierra paso={movil && protector ? 3 : 1} lejos={protector} />
+        {protector ? tierra : <Giratorio>{tierra}</Giratorio>}
         {protector && <Aros />}
         {arcos.map((destino) => <Arco key={destino} desde="Colombia" hasta={destino} tenue={!!pais && pais !== "Colombia" && pais !== destino} />)}
         {Object.keys(COORD).map((nombre) => (
@@ -305,11 +340,7 @@ export default function Globo({
         {protector ? (
           <OrbitControls makeDefault enablePan={false} enableDamping minDistance={1.9} maxDistance={6} autoRotate autoRotateSpeed={0.35} />
         ) : (
-          <>
-            <Encuadre suelto={suelto} />
-            {/* La rueda nunca mueve el globo: sirve para bajar por la página. */}
-            {suelto && <OrbitControls enablePan={false} enableZoom={false} enableDamping={false} onStart={() => window.clearTimeout(espera.current)} onEnd={contar} />}
-          </>
+          <Encuadre />
         )}
         <Anclas nombres={nombres} />
       </Canvas>
@@ -326,11 +357,6 @@ export default function Globo({
           </div>
         );
       })}
-      {!protector && (
-        <button type="button" className={`g-girar ${suelto ? "g-girar-on" : ""}`} onClick={alternar} aria-pressed={suelto}>
-          {suelto ? "Volver a Suramérica" : "Girar el globo"}
-        </button>
-      )}
     </>
   );
 }
