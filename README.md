@@ -35,6 +35,13 @@ El navegador no lee la base: pide `/api/datos` y `/api/movimientos`, que solo re
 3. Comprobar que el tablero dice **En vivo**.
 4. Ejecutar `supabase/cerrar-lectura-publica.sql` en el editor SQL de **vale-logistica**. Antes del paso 2 dejaría el tablero sin datos.
 
+## Cuentas de prueba
+
+En `/cuentas` el dueño crea una cuenta por persona. Cada una entra por `/acceso` con su clave personal y ve solo «Mi operación». Necesita `SUPABASE_SERVICE_KEY` en Vercel y ejecutar una vez `supabase/cuentas.sql`.
+
+- Effi, Dropi y DroPanas: la persona pega su llave y el tablero lee sus guías cada diez minutos mientras tiene la página abierta. La llave se guarda cifrada con `SUPABASE_SERVICE_KEY`: si esa llave cambia, hay que volver a pegarla y a entrar.
+- Mastershop y Drop: la persona pega en su plataforma el enlace que le da la página.
+
 ## SQL que debe aplicar el dueño
 
 Archivo: `supabase/politicas-lectura-y-tiempo-real.sql`

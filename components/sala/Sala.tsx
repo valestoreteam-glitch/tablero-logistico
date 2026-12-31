@@ -125,6 +125,7 @@ export function Sala() {
           <a className="h-ir" href="/calculadora">Calculadora de rentabilidad</a>
           <a className="h-ir" href="/fletes">Fletes mes a mes</a>
           <a className="h-ir" href="/mi-operacion">Mi operación</a>
+          <a className="h-ir" href="/cuentas">Cuentas de prueba</a>
         </nav>
       </header>
 
