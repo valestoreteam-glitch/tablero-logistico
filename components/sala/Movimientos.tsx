@@ -94,7 +94,7 @@ export function Movimientos({ bolsa, demo, pais, elegida, onPlataforma: setPlat 
       ) : visibles.length === 0 ? (
         <p className="ayuda">
           {estado === "cargando" ? "Cargando movimientos…"
-            : estado === "sin_tabla" ? "Falta crear el historial de movimientos en la base."
+            : estado === "sin_tabla" ? "No se pudo leer el historial de movimientos de la base."
             : plat !== "todas" ? `Todavía no llegan guías de ${nombrePlataforma(plat)}${pais ? ` en ${pais}` : ""}. Cuando entre la primera, aparece aquí.`
             : "Escuchando avisos de Mastershop, DroPanas y Drop. El próximo cambio de estado aparece aquí al instante."}
         </p>

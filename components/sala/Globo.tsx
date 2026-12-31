@@ -55,7 +55,7 @@ function punto() {
   return (_punto = new THREE.CanvasTexture(c));
 }
 
-function Tierra({ paso }: { paso: number }) {
+function Tierra({ paso, lejos }: { paso: number; lejos: boolean }) {
   const geometria = useMemo(() => {
     const lista = puntos as [number, number][];
     const datos: number[] = [];
@@ -69,7 +69,7 @@ function Tierra({ paso }: { paso: number }) {
   }, [paso]);
   return (
     <points geometry={geometria}>
-      <pointsMaterial color="#5fd4ff" map={punto()} alphaTest={0.4} size={paso > 1 ? 0.042 : 0.032} sizeAttenuation />
+      <pointsMaterial color="#5fd4ff" map={punto()} alphaTest={0.4} size={lejos ? 0.014 : 0.032} sizeAttenuation />
     </points>
   );
 }
@@ -290,13 +290,13 @@ export default function Globo({
         <color attach="background" args={["#031018"]} />
         <mesh>
           <sphereGeometry args={[RADIO * 0.98, 48, 48]} />
-          <meshBasicMaterial color="#0a2a52" />
+          <meshBasicMaterial color={protector ? "#082033" : "#0a2a52"} />
         </mesh>
         <mesh>
           <sphereGeometry args={[RADIO * 1.002, 28, 28]} />
           <meshBasicMaterial color="#38bdf8" wireframe transparent opacity={0.06} />
         </mesh>
-        <Tierra paso={movil && protector ? 3 : 1} />
+        <Tierra paso={movil && protector ? 3 : 1} lejos={protector} />
         {protector && <Aros />}
         {arcos.map((destino) => <Arco key={destino} desde="Colombia" hasta={destino} tenue={!!pais && pais !== "Colombia" && pais !== destino} />)}
         {Object.keys(COORD).map((nombre) => (
@@ -314,6 +314,7 @@ export default function Globo({
         <Anclas nombres={nombres} />
       </Canvas>
       {PUNTOS.map(({ nombre }) => {
+        if (protector) return <div key={nombre} ref={(el) => { nombres.current[nombre] = el; }} style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none", visibility: "hidden" }}><span className="g-nombre" style={{ ["--a" as string]: ACENTO[nombre] }}>{nombre === "República Dominicana" ? "Rep. Dominicana" : nombre}</span></div>;
         const x = ROTULO[nombre].x * (movil && nombre === "Guatemala" ? 0.35 : escala), y = ROTULO[nombre].y * escala;
         return (
           <div key={nombre} ref={(el) => { nombres.current[nombre] = el; }} className="g-rotulo" style={{ ["--a" as string]: ACENTO[nombre] }}>
