@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { Bolsa } from "@/lib/medir";
-import { supabase } from "@/lib/use-linea";
+import { consultaViva } from "@/lib/consulta-viva";
 
 /** Un cambio de estado de un pedido o de su guía, tal como lo avisó la plataforma. Sin datos del cliente. */
 export type Movimiento = {
@@ -32,8 +32,6 @@ export const ESTADOS: Record<string, { nombre: string; color: string }> = {
   cancelado: { nombre: "Cancelado", color: "#64748b" },
 };
 export const estadoInfo = (e: string) => ESTADOS[e] ?? { nombre: e.replace(/_/g, " "), color: "#94a3b8" };
-
-const COLUMNAS = "id,plataforma,pais,pedido_externo,numero_guia,transportadora,ciudad,estado,estado_original,detalle,ocurrio";
 
 function aMovimiento(r: Record<string, unknown>): Movimiento {
   const t = (v: unknown) => (v == null || v === "" ? null : String(v));
@@ -74,30 +72,16 @@ export function reconstruir(bolsa: Bolsa | null): Movimiento[] {
 
 export const ordenar = (m: Movimiento[]) => [...m].sort((a, b) => Date.parse(b.ocurrio) - Date.parse(a.ocurrio));
 
-/** Movimientos reales de la tabla movimientos_guia, en vivo (Realtime + lectura cada 20 s). */
+/** Movimientos reales de la tabla movimientos_guia, leídos por el servidor cada 20 s. */
 export function useMovimientos(demo: boolean, bolsa: Bolsa | null) {
   const [reales, setReales] = useState<Movimiento[]>([]);
   const [estado, setEstado] = useState<"cargando" | "listo" | "sin_tabla">("cargando");
   useEffect(() => {
     if (demo) return;
-    let vivo = true;
-    const sb = supabase();
-    const cargar = async () => {
-      const { data, error } = await sb.from("movimientos_guia").select(COLUMNAS).order("ocurrio", { ascending: false }).limit(500);
-      if (!vivo) return;
-      if (error) { setEstado("sin_tabla"); return; }
-      setReales(((data ?? []) as unknown as Record<string, unknown>[]).map(aMovimiento));
+    return consultaViva<Record<string, unknown>[]>("/api/movimientos", (filas) => {
+      setReales(filas.map(aMovimiento));
       setEstado("listo");
-    };
-    void cargar();
-    const reloj = window.setInterval(() => void cargar(), 20000);
-    const canal = sb.channel("movimientos-guia")
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "movimientos_guia" }, (p) => {
-        const m = aMovimiento(p.new as Record<string, unknown>);
-        setReales((prev) => (prev.some((x) => x.id === m.id) ? prev : ordenar([m, ...prev]).slice(0, 500)));
-      })
-      .subscribe();
-    return () => { vivo = false; window.clearInterval(reloj); void sb.removeChannel(canal); };
+    }, () => setEstado("sin_tabla"));
   }, [demo]);
   const historico = useMemo(() => reconstruir(bolsa), [bolsa]);
   if (demo) return { feed: historico.filter((m) => Date.parse(m.ocurrio) <= Date.now()).slice(0, 500), historico, estado: "listo" as const, reales: false };

@@ -3,6 +3,8 @@
 -- Ejecutar en el proyecto vale-logistica (SQL editor de la base).
 -- No borra datos. No toca los secretos de fuentes_conexion.
 --
+-- NO volver a ejecutar si ya se aplicó cerrar-lectura-publica.sql: reabre la lectura pública.
+--
 -- ADVERTENCIA: con estas políticas, quien tenga la clave pública
 -- (va dentro de la página) puede leer pedidos, guías, novedades,
 -- cierres y recaudo. Si el tablero queda en internet abierto,
