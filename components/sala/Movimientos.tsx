@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import type { Bolsa } from "@/lib/medir";
 import { PLATAFORMAS } from "@/lib/plataformas";
+import { plataformasDe } from "@/lib/plataformas-pais";
 import { estadoInfo, lineaDeTiempo, useMovimientos, type Movimiento } from "@/lib/movimientos";
 
 const nombrePlataforma = (id: string) => PLATAFORMAS.find((p) => p.id === id)?.nombre ?? id;
@@ -18,15 +19,29 @@ function cuando(iso: string) {
 }
 
 /** Movimientos en vivo: cada cambio de estado de guía o pedido que avisan Mastershop, DroPanas y Drop. */
-export function Movimientos({ bolsa, demo, pais }: { bolsa: Bolsa | null; demo: boolean; pais: string | null }) {
+export function Movimientos({ bolsa, demo, pais, elegida, onPlataforma: setPlat }: {
+  bolsa: Bolsa | null; demo: boolean; pais: string | null; elegida: string; onPlataforma: (id: string) => void;
+}) {
   const { feed, historico, estado, reales } = useMovimientos(demo, bolsa);
-  const [plat, setPlat] = useState<string>("todas");
   const [busca, setBusca] = useState("");
-  const visibles = useMemo(
-    () => feed.filter((m) => (plat === "todas" || m.plataforma === plat) && (!pais || m.pais === pais)).slice(0, 40),
-    [feed, plat, pais],
-  );
-  const plataformas = useMemo(() => [...new Set(feed.map((m) => m.plataforma))], [feed]);
+  // Un botón por cada plataforma del país, aunque todavía no tenga guías.
+  const plataformas = useMemo(() => {
+    const delPais = plataformasDe(pais);
+    return [...delPais, ...new Set(feed.filter((m) => !pais || m.pais === pais).map((m) => m.plataforma).filter((p) => !delPais.includes(p)))];
+  }, [feed, pais]);
+  const plat = plataformas.includes(elegida) ? elegida : "todas";
+  // Una fila por guía, con su último estado. Los pasos se ven al tocarla.
+  const visibles = useMemo(() => {
+    const porGuia = new Map<string, { m: Movimiento; pasos: number }>();
+    for (const m of feed) {
+      if ((plat !== "todas" && m.plataforma !== plat) || (pais && m.pais !== pais)) continue;
+      const k = `${m.plataforma}|${m.numero_guia || m.pedido_externo || m.id}`;
+      const f = porGuia.get(k);
+      if (f) f.pasos += 1;
+      else porGuia.set(k, { m, pasos: 1 });
+    }
+    return [...porGuia.values()].slice(0, 40);
+  }, [feed, plat, pais]);
   const linea = useMemo(() => lineaDeTiempo(busca, feed, historico), [busca, feed, historico]);
   const guias = useMemo(() => {
     const g = new Map<string, Movimiento[]>();
@@ -38,14 +53,14 @@ export function Movimientos({ bolsa, demo, pais }: { bolsa: Bolsa | null; demo: 
     <section className="vidrio h-mov">
       <div className="h-mov-cab">
         <h2>Movimientos de guías en vivo {pais ? `· ${pais}` : ""}</h2>
-        <div className="h-mov-filtros">
+        {plataformas.length > 1 && <div className="h-mov-filtros">
           <button className={plat === "todas" ? "on" : ""} onClick={() => setPlat("todas")}>Todas</button>
           {plataformas.map((p) => (
             <button key={p} className={plat === p ? "on" : ""} style={{ ["--c" as string]: colorPlataforma(p) }} onClick={() => setPlat(p)}>
               {nombrePlataforma(p)}
             </button>
           ))}
-        </div>
+        </div>}
         <input className="h-mov-busca" placeholder="Buscar guía o pedido…" value={busca} onChange={(e) => setBusca(e.target.value)} />
       </div>
 
@@ -79,12 +94,13 @@ export function Movimientos({ bolsa, demo, pais }: { bolsa: Bolsa | null; demo: 
       ) : visibles.length === 0 ? (
         <p className="ayuda">
           {estado === "cargando" ? "Cargando movimientos…"
-            : estado === "sin_tabla" ? "Falta crear el historial de movimientos en la base."
+            : estado === "sin_tabla" ? "No se pudo leer el historial de movimientos de la base."
+            : plat !== "todas" ? `Todavía no llegan guías de ${nombrePlataforma(plat)}${pais ? ` en ${pais}` : ""}. Cuando entre la primera, aparece aquí.`
             : "Escuchando avisos de Mastershop, DroPanas y Drop. El próximo cambio de estado aparece aquí al instante."}
         </p>
       ) : (
         <ul className="h-mov-lista">
-          {visibles.map((m) => {
+          {visibles.map(({ m, pasos }) => {
             const e = estadoInfo(m.estado);
             return (
               <li key={m.id} style={{ ["--c" as string]: e.color, ["--p" as string]: colorPlataforma(m.plataforma) }}
@@ -92,7 +108,7 @@ export function Movimientos({ bolsa, demo, pais }: { bolsa: Bolsa | null; demo: 
                 <time>{cuando(m.ocurrio)}</time>
                 <span className="h-mov-plat">{nombrePlataforma(m.plataforma)}</span>
                 <span className="h-mov-estado">{e.nombre}</span>
-                <span className="h-mov-guia-n">{m.numero_guia ? `Guía ${m.numero_guia}` : `Pedido ${m.pedido_externo ?? ""}`}</span>
+                <span className="h-mov-guia-n">{m.numero_guia ? `Guía ${m.numero_guia}` : `Pedido ${m.pedido_externo ?? ""}`}{pasos > 1 && <em> · {pasos} movimientos</em>}</span>
                 <span className="h-mov-donde">{[m.transportadora, m.ciudad, m.pais].filter(Boolean).join(" · ")}</span>
                 {m.detalle && <small>{m.detalle}</small>}
               </li>
@@ -101,7 +117,7 @@ export function Movimientos({ bolsa, demo, pais }: { bolsa: Bolsa | null; demo: 
         </ul>
       )}
       <p className="h-mov-pie">
-        {reales ? "Cada fila es un aviso real de la plataforma. Toca una fila para ver la línea de tiempo de esa guía." : "Modo demostración: movimientos ficticios."}
+        {reales ? "Cada fila es una guía con su último estado. Toque una fila para ver todos sus movimientos." : "Modo demostración: movimientos ficticios."}
       </p>
     </section>
   );
