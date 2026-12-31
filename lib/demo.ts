@@ -11,13 +11,13 @@ import { useLinea, type Linea } from "@/lib/use-linea";
 type Conf = { pais: string; peso: number; moneda: string; plataformas: string[]; transp: string[]; ciudades: string[]; ticket: number };
 const CONF: Conf[] = [
   { pais: "Colombia", peso: 10, moneda: "COP", plataformas: ["mastershop", "effi"], transp: ["Swayp", "Envía", "Coordinadora", "Interrapidísimo"], ciudades: ["Bogotá", "Medellín", "Cali", "Barranquilla", "Bucaramanga", "Cartagena"], ticket: 120000 },
-  { pais: "Guatemala", peso: 6, moneda: "Q", plataformas: ["effi", "drop"], transp: ["Cargo Expreso", "Guatex"], ciudades: ["Ciudad de Guatemala", "Quetzaltenango", "Escuintla"], ticket: 290 },
-  { pais: "Honduras", peso: 4, moneda: "L", plataformas: ["drop"], transp: ["CAEX", "Expreco"], ciudades: ["Tegucigalpa", "San Pedro Sula", "La Ceiba"], ticket: 950 },
-  { pais: "Nicaragua", peso: 3, moneda: "C$", plataformas: ["drop"], transp: ["Cargo Trans"], ciudades: ["Managua", "León", "Masaya"], ticket: 1400 },
-  { pais: "Costa Rica", peso: 4, moneda: "₡", plataformas: ["effi"], transp: ["Correos de Costa Rica", "Moovin"], ciudades: ["San José", "Alajuela", "Heredia"], ticket: 19000 },
-  { pais: "Perú", peso: 7, moneda: "S/", plataformas: ["mastershop"], transp: ["Shalom", "Olva"], ciudades: ["Lima", "Arequipa", "Trujillo"], ticket: 130 },
-  { pais: "Ecuador", peso: 3, moneda: "USD", plataformas: ["effi"], transp: ["Servientrega", "Laar"], ciudades: ["Quito", "Guayaquil", "Cuenca"], ticket: 35 },
-  { pais: "República Dominicana", peso: 4, moneda: "RD$", plataformas: ["effi"], transp: ["Vimenpaq", "Caribe Pack"], ciudades: ["Santo Domingo", "Santiago", "La Romana"], ticket: 2100 },
+  { pais: "Guatemala", peso: 6, moneda: "Q", plataformas: ["effi", "drop"], transp: ["Forza", "Cargo Expreso (CAEX)"], ciudades: ["Ciudad de Guatemala", "Quetzaltenango", "Escuintla"], ticket: 290 },
+  { pais: "Honduras", peso: 4, moneda: "L", plataformas: ["drop"], transp: ["Forza", "Cargo Expreso (CAEX)", "Moovin", "Urbanbox"], ciudades: ["Tegucigalpa", "San Pedro Sula", "La Ceiba"], ticket: 950 },
+  { pais: "Nicaragua", peso: 3, moneda: "C$", plataformas: ["drop"], transp: ["Drop / Boxful"], ciudades: ["Managua", "León", "Masaya"], ticket: 1400 },
+  { pais: "Costa Rica", peso: 4, moneda: "₡", plataformas: ["effi"], transp: ["Moovin", "Red Logistic"], ciudades: ["San José", "Alajuela", "Heredia"], ticket: 19000 },
+  { pais: "Perú", peso: 7, moneda: "S/", plataformas: ["mastershop"], transp: ["Swayp", "Alidriver", "Shalom"], ciudades: ["Lima", "Arequipa", "Trujillo"], ticket: 130 },
+  { pais: "Ecuador", peso: 3, moneda: "USD", plataformas: ["effi"], transp: ["Gintracom", "Servientrega", "Laarcourier"], ciudades: ["Quito", "Guayaquil", "Cuenca"], ticket: 35 },
+  { pais: "República Dominicana", peso: 4, moneda: "RD$", plataformas: ["effi"], transp: ["Gintracom"], ciudades: ["Santo Domingo", "Santiago", "La Romana"], ticket: 2100 },
   { pais: "Venezuela", peso: 6, moneda: "USD", plataformas: ["dropanas"], transp: ["MRW", "Zoom", "Tealca"], ciudades: ["Caracas", "Maracaibo", "Valencia", "Barquisimeto"], ticket: 32 },
   { pais: "Chile", peso: 3, moneda: "CLP", plataformas: ["dropi"], transp: ["Blue Express", "Starken"], ciudades: ["Santiago", "Valparaíso", "Concepción"], ticket: 25000 },
 ];
@@ -53,25 +53,28 @@ export function bolsaDemo(extra: number, ahora = Date.now()): Bolsa {
     const transportadora = elegir(c.transp);
     const ref = `${(31900 + n).toString(16).toUpperCase()}${c.pais.slice(0, 1)}`;
     const valor = Math.round(c.ticket * (0.7 + r() * 0.9));
-    pedidos.push({ id: n, pais: c.pais, plataforma, proveedor: null, pedido_externo: ref, fecha_pedido: hora(ms), departamento: null, ciudad, valor, moneda: c.moneda, estado: "confirmado", motivo: null });
-    if (!forzarAbierto && r() < 0.06) return;
+    pedidos.push({ id: n, pais: c.pais, plataforma, proveedor: null, pedido_externo: ref, fecha_pedido: hora(ms), departamento: null, ciudad, valor, moneda: c.moneda, estado: "despachado", motivo: null });
+    if (!forzarAbierto && r() < 0.06) {
+      pedidos[pedidos.length - 1].estado = r() < 0.5 ? "recibido" : "confirmado";
+      return;
+    }
     const guia = `G${100000 + n}`;
     const creada = ms + r() * 864e5 * 0.8;
     const edad = (ahora - creada) / 864e5;
     let final: string | null = null;
-    let estado = "en_transito";
+    let estado = edad < 0.6 ? "creada" : "en_transito";
     if (!forzarAbierto && edad > 4 + r() * 3) {
       const res = r() < 0.86 ? "entregado" : "devuelto";
       const fin = creada + (2 + r() * 4) * 864e5;
       final = hora(Math.min(fin, ahora));
-      estado = res;
+      estado = res === "entregado" ? "entregada" : "devuelta";
       entregas.push({ id: n, pais: c.pais, plataforma, transportadora, numero_guia: guia, ciudad, fecha_final: final, resultado: res, dias_entrega: (fin - creada) / 864e5, flete_ida: Math.round(c.ticket * 0.12), moneda: c.moneda });
       if (res === "entregado") recaudos.push({ id: n, pais: c.pais, plataforma, numero_guia: guia, transportadora, valor_recaudo: valor, moneda: c.moneda, fecha_entrega: final, fecha_pago: r() < 0.7 ? final : null, estado: r() < 0.7 ? "pagado" : "pendiente" });
     }
     guias.push({ id: n, pais: c.pais, plataforma, transportadora, numero_guia: guia, pedido_externo: ref, departamento: null, ciudad, fecha_creacion: hora(creada), fecha_estado_final: final, estado, flete: Math.round(c.ticket * 0.12), valor_recaudo: valor, moneda: c.moneda });
     if (r() < 0.1) {
-      const abierta = estado === "en_transito" && r() < 0.6;
-      novedades.push({ id: n, pais: c.pais, plataforma, transportadora, numero_guia: guia, ciudad, fecha_novedad: hora(creada + 864e5), motivo: elegir(["Dirección incompleta", "Cliente no contesta", "Zona de difícil acceso"]), tipo: null, resultado: abierta ? null : "solucionada", fecha_primer_contacto: null, fecha_cierre: abierta ? null : hora(creada + 2 * 864e5) });
+      const abierta = estado === "en_transito";
+      novedades.push({ id: n, pais: c.pais, plataforma, transportadora, numero_guia: guia, ciudad, fecha_novedad: hora(creada + 864e5), motivo: elegir(["Dirección incompleta", "Cliente no contesta", "Zona de difícil acceso"]), tipo: null, resultado: abierta ? "abierta" : "solucionada", fecha_primer_contacto: null, fecha_cierre: abierta ? null : hora(creada + 2 * 864e5) });
     }
   };
 

@@ -8,28 +8,38 @@ import { armarFlujo, type EtapaId } from "@/lib/flujo";
 import { avance, armarKpis, estadoKpi, fmtKpi, type Kpi } from "@/lib/kpis";
 import { medir } from "@/lib/medir";
 import { PAGINA_PAIS, PAISES, type Est } from "@/lib/paises";
-import { barrasDiarias, desglose, pedidosPorPlataforma, etiquetaDia, novedadesUrgentes, paisTieneCifra } from "@/lib/sala-datos";
+import { barrasDiarias, desglose, pedidosPorPlataforma, etiquetaDia, novedadesUrgentes } from "@/lib/sala-datos";
 import { useLineaODemo } from "@/lib/demo";
 import { PLATAFORMAS, resumenPlataforma, type Plataforma } from "@/lib/plataformas";
 import { Movimientos } from "@/components/sala/Movimientos";
 import { Bienvenida } from "@/components/sala/Bienvenida";
+import { ResumenMes } from "@/components/sala/ResumenMes";
+import { plataformaPorId } from "@/lib/plataformas";
+import { plataformasDe } from "@/lib/plataformas-pais";
+import { soloPlataforma } from "@/lib/resumen-mes";
+import { cifrasDe, flotaDe } from "@/lib/transportadoras";
+import "./portada.css";
 
 const Globo = dynamic(() => import("@/components/sala/Globo"), {
   ssr: false,
   loading: () => <p className="h-espera">Cargando el globo…</p>,
 });
-const Camiones = dynamic(() => import("@/components/sala/Camiones"), { ssr: false });
+const Flota = dynamic(() => import("@/components/sala/Flota"), {
+  ssr: false,
+  loading: () => <p className="h-espera">Preparando los camiones…</p>,
+});
 
 const TODOS = PAISES.map((p) => p.nombre);
 const ANILLOS = ["despacho", "entrega", "devolucion", "novedad"] as const;
 const HEXAGONOS = ["resueltas", "dias", "recaudo", "flete"] as const;
-const ETAPAS: { id: EtapaId; nombre: string }[] = [
-  { id: "montaje", nombre: "Montaje" },
-  { id: "despachado", nombre: "Despacho" },
-  { id: "transito", nombre: "En transportadora" },
-  { id: "novedad", nombre: "Novedad" },
-  { id: "cierre", nombre: "Entregado o devuelto" },
-  { id: "recaudo", nombre: "Recaudo" },
+const ETAPAS: { id: EtapaId; nombre: string; color: string }[] = [
+  { id: "recibido", nombre: "Pedidos recibidos", color: "#60a5fa" },
+  { id: "confirmado", nombre: "Confirmados", color: "#818cf8" },
+  { id: "despachado", nombre: "Guía creada", color: "#c084fc" },
+  { id: "transito", nombre: "En transportadora", color: "#22d3ee" },
+  { id: "novedad", nombre: "Con novedad", color: "#fbbf24" },
+  { id: "cierre", nombre: "Entregado o devuelto", color: "#34d399" },
+  { id: "recaudo", nombre: "Por recaudar", color: "#f472b6" },
 ];
 
 const COLOR: Record<Est, string> = {
@@ -42,12 +52,12 @@ const COLOR: Record<Est, string> = {
 export function Sala() {
   const linea = useLineaODemo();
   const [pais, setPais] = useState<string | null>(null);
-  const [token, setToken] = useState(0);
   const [kpi, setKpi] = useState<string | null>(null);
   const [etapa, setEtapa] = useState<EtapaId | null>(null);
   const [movil, setMovil] = useState(false);
-  const [distancia, setDistancia] = useState(0);
   const [reloj, setReloj] = useState("");
+  const [camion, setCamion] = useState<string | null>(null);
+  const [plataforma, setPlataforma] = useState("todas");
 
 
   useEffect(() => {
@@ -64,24 +74,38 @@ export function Sala() {
     return () => window.clearInterval(id);
   }, []);
 
-  const elegir = (siguiente: string) => {
+  const elegir = (siguiente: string | null) => {
     setPais(siguiente);
-    setToken((n) => n + 1);
+    setCamion(null);
+    if (!plataformasDe(siguiente).includes(plataforma)) setPlataforma("todas");
     setKpi(null);
     setEtapa(null);
   };
 
-  const kpis = useMemo(() => (pais ? armarKpis(pais, "Todas", linea.bolsa) : []), [pais, linea.bolsa]);
-  const medida = useMemo(() => (pais && linea.bolsa ? medir(linea.bolsa, pais, "Todas") : null), [pais, linea.bolsa]);
-  const encendidos = useMemo(
-    () => PAISES.filter((p) => paisTieneCifra(armarKpis(p.nombre, "Todas", linea.bolsa), false)).map((p) => p.nombre),
-    [linea.bolsa],
-  );
-  const flujo = useMemo(() => armarFlujo(linea.bolsa, pais ?? "Todos", "Todas"), [linea.bolsa, pais]);
+  const plataformas = plataformasDe(pais);
+  const nombrePlat = plataforma === "todas" ? null : plataformaPorId(plataforma)?.nombre ?? plataforma;
+  // Lo que se ve del proceso y de los indicadores, con la plataforma elegida.
+  const bolsa = useMemo(() => soloPlataforma(linea.bolsa, plataforma), [linea.bolsa, plataforma]);
+  const kpis = useMemo(() => {
+    if (!pais) return [];
+    const lista = armarKpis(pais, "Todas", bolsa);
+    // El respaldo histórico no está separado por plataforma: con filtro solo valen las cifras en vivo.
+    return plataforma === "todas" ? lista : lista.map((k) => (k.enVivo ? k : { ...k, valor: null }));
+  }, [pais, bolsa, plataforma]);
+  const medida = useMemo(() => (pais && bolsa ? medir(bolsa, pais, "Todas") : null), [pais, bolsa]);
+  const flujo = useMemo(() => armarFlujo(bolsa, pais ?? "Todos", "Todas"), [bolsa, pais]);
   const barras = useMemo(() => barrasDiarias(linea.bolsa, pais ?? "Todos"), [linea.bolsa, pais]);
   const lineas = useMemo(() => pedidosPorPlataforma(linea.bolsa, pais ?? "Todos"), [linea.bolsa, pais]);
   const urgentes = useMemo(() => novedadesUrgentes(linea.bolsa, pais ?? "Todos"), [linea.bolsa, pais]);
-  const detalle = useMemo(() => (pais && kpi ? desglose(linea.bolsa, pais, kpi) : null), [linea.bolsa, pais, kpi]);
+  const detalle = useMemo(() => (pais && kpi ? desglose(bolsa, pais, kpi) : null), [bolsa, pais, kpi]);
+  const flota = useMemo(() => flotaDe(pais), [pais]);
+  const cifrasCamion = useMemo(() => (camion ? cifrasDe(linea.bolsa, camion, pais) : null), [linea.bolsa, camion, pais]);
+  // Guías que van en camino a cada país: es el número junto a su nombre en el globo.
+  const enCamino = useMemo(() => {
+    const m: Record<string, number> = {};
+    for (const g of linea.bolsa?.guias ?? []) if (g.estado === "en_transito" || g.estado === "en_oficina" || g.estado === "con_novedad") m[g.pais] = (m[g.pais] ?? 0) + 1;
+    return m;
+  }, [linea.bolsa]);
   const etapaAbierta = flujo.find((e) => e.id === etapa) ?? null;
   const info = PAISES.find((p) => p.nombre === pais);
 
@@ -98,89 +122,104 @@ export function Sala() {
         <p className={`h-vivo ${linea.estado}`}>{vivo}. {linea.nota}</p>
         <p className="h-reloj">{reloj}</p>
         <a className="h-ir" href="/calculadora">Calculadora de rentabilidad</a>
+        <a className="h-ir" href="/mi-operacion">Mi operación</a>
       </header>
 
       <Bienvenida />
 
-      <section className="vidrio h-tableros">
-        <h2>Tableros por país</h2>
-        <p>Toque un país para pegar una dirección o una novedad y ver su cobertura.</p>
-        <div className="h-tableros-fila">
-          {PAISES.filter((p) => PAGINA_PAIS[p.nombre]).map((p) => (
-            <a key={p.nombre} className="h-tablero-pais" href={PAGINA_PAIS[p.nombre]}>
-              <Bandera pais={p.nombre} alto="34px" />
-              <b>{p.nombre}</b>
-              <span>Abrir</span>
-            </a>
-          ))}
-          {PAISES.filter((p) => !PAGINA_PAIS[p.nombre]).map((p) => (
-            <div key={p.nombre} className="h-tablero-pais h-tablero-pronto">
-              <Bandera pais={p.nombre} alto="34px" />
-              <b>{p.nombre}</b>
-              <span>En preparación</span>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <Plataformas bolsa={linea.bolsa} />
-      <Movimientos bolsa={linea.bolsa} demo={linea.demo} pais={pais} />
-
-      <div className="sala-grid">
-        <aside className="vidrio h-lado">
-          <h2>Pedidos por plataforma</h2>
-          {lineas ? <LineasPlataforma serie={lineas} /> : <p>Pendiente de datos.</p>}
-          <h2>Guías por día</h2>
-          {barras ? (
-            <div className="h-barras" aria-label="Guías creadas por día">
-              {barras.map((b) => (
-                <div key={b.fecha} className="h-barra">
-                  <span style={{ height: `${Math.max(8, (b.guias / maxBarra) * 100)}%` }} />
-                  <small>{etiquetaDia(b.fecha)}</small>
-                  <b>{b.guias}</b>
-                </div>
-              ))}
-            </div>
-          ) : <p>Pendiente de datos.</p>}
-          <h2>Novedades urgentes</h2>
-          {urgentes == null ? <p>Pendiente de datos.</p> : urgentes.length === 0 ? <p>No hay novedades abiertas.</p> : (
-            <ul className="h-lista">
-              {urgentes.map((f) => <li key={f.nombre}><b>{f.nombre}</b><span>{f.texto}</span></li>)}
-            </ul>
-          )}
-          <div className="h-marketing">
-            <h2>VALE Marketing</h2>
-            <p>Asesor comercial, aparte de los asistentes de país. No entra al ranking.</p>
-            <p className="h-pend">Pendiente de datos</p>
-            <p>La meta de referencia es 20 % o más de conversión. No hay una medición cargada.</p>
-          </div>
-        </aside>
-
-        <section className="sala-globo vidrio" data-distancia={distancia.toFixed(2)}>
+      <div className="po-escena">
+        <section className="sala-globo vidrio">
           <Globo
             pais={pais}
-            token={token}
             encendidos={TODOS}
             arcos={TODOS.filter((n) => n !== "Colombia")}
             movil={movil}
-            onPais={elegir}
-            onDistancia={setDistancia}
+            cifras={enCamino}
+            onPais={(p) => elegir(p === pais ? null : p)}
           />
-          <p className="h-ayuda">Gire con el dedo o el ratón. Pellizco o rueda para acercar. Toque un país.</p>
-          <div className="h-paises">
-            {PAISES.map((p) => (
-              <button key={p.nombre} className={pais === p.nombre ? "h-pais h-pais-on" : "h-pais"} data-pais={p.nombre} onClick={() => elegir(p.nombre)}>
-                <Bandera pais={p.nombre} /> {p.nombre}
+          <p className="po-ayuda">Toque un país: cambian los camiones y las cifras.</p>
+        </section>
+
+        <section className="vidrio po-flota">
+          <header>
+            <h2>{info ? <><Bandera pais={info.nombre} /> {info.nombre}</> : "Todos los países"}</h2>
+            {pais && PAGINA_PAIS[pais] && <a className="po-abrir" href={PAGINA_PAIS[pais]}>Abrir el tablero de {pais}</a>}
+            {pais && <button type="button" className="po-todos" onClick={() => elegir(null)}>Ver todos los países</button>}
+          </header>
+          <Flota clave={pais ?? "todos"} flota={flota} elegido={camion} movil={movil} onElegir={setCamion} />
+          {camion && (
+            <div className="po-ficha" role="status">
+              <b>{camion}</b>
+              {!cifrasCamion ? <p>Sin conexión con la base.</p> : cifrasCamion.guias === 0 ? <p>Todavía no hay guías de {camion}{pais ? ` en ${pais}` : ""}.</p> : (
+                <dl>
+                  <div><dt>Guías</dt><dd>{miles(cifrasCamion.guias)}</dd></div>
+                  <div><dt>En camino</dt><dd>{miles(cifrasCamion.camino)}</dd></div>
+                  <div><dt>Con novedad</dt><dd>{miles(cifrasCamion.novedad)}</dd></div>
+                  <div><dt>Entregadas</dt><dd>{miles(cifrasCamion.entregadas)}</dd></div>
+                  <div><dt>Devueltas</dt><dd>{miles(cifrasCamion.devueltas)}</dd></div>
+                </dl>
+              )}
+            </div>
+          )}
+          <div className="po-marcas" role="group" aria-label={`Transportadoras de ${pais ?? "varios países"}`}>
+            {flota.map((t) => (
+              <button key={t.nombre} type="button" aria-pressed={camion === t.nombre} style={{ ["--c" as string]: t.marca }} onClick={() => setCamion(camion === t.nombre ? null : t.nombre)}>
+                {t.nombre}
               </button>
             ))}
           </div>
         </section>
+      </div>
 
-        <aside className="vidrio h-lado">
-          <h2>{info ? <><Bandera pais={info.nombre} /> VALE {info.nombre}</> : "Asesor del país"}</h2>
-          {!pais && <p>Toque un país del globo para abrir su panel.</p>}
-          {pais && PAGINA_PAIS[pais] && <a className="boton h-pagina-pais" href={PAGINA_PAIS[pais]}>Abrir el tablero de {pais}</a>}
-          {pais && !encendidos.includes(pais) && <p className="h-pend">Pendiente de datos para {pais}.</p>}
+      <section className="vidrio h-proceso">
+        <div className="po-cab">
+          <h2>Proceso · {pais ?? "Todos los países"}{nombrePlat && ` · ${nombrePlat}`}</h2>
+          {plataformas.length > 1 && (
+            <div className="h-mov-filtros" role="group" aria-label="Plataforma">
+              {["todas", ...plataformas].map((id) => (
+                <button key={id} type="button" aria-pressed={plataforma === id} className={plataforma === id ? "on" : ""} style={{ ["--c" as string]: plataformaPorId(id)?.color ?? "#e2e8f0" }} onClick={() => setPlataforma(id)}>
+                  {id === "todas" ? "Todas" : plataformaPorId(id)?.nombre ?? id}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        <div className="po-etapas">
+          {ETAPAS.map((def) => {
+            const e = flujo.find((x) => x.id === def.id);
+            const activo = etapa === def.id;
+            return (
+              <button key={def.id} type="button" aria-pressed={activo} style={{ ["--c" as string]: def.color }} onClick={() => setEtapa(activo ? null : def.id)}>
+                <span>{def.nombre}</span>
+                {e?.ahora == null ? <small>Sin datos todavía</small> : <b>{miles(e.ahora)}</b>}
+              </button>
+            );
+          })}
+        </div>
+        {etapaAbierta && (
+          <div className="h-detalle">
+            <p>{etapaAbierta.nota}</p>
+            {etapaAbierta.piezas.length === 0 ? <p>Pendiente de datos: no hay pedidos en esta etapa.</p> : (
+              <div className="h-tabla">
+                <div className="h-fila h-fila-cabeza"><span>Número</span><span>Ciudad</span><span>Transportadora</span><span>Días</span><span>Valor</span></div>
+                {etapaAbierta.piezas.slice(0, 40).map((p) => (
+                  <div key={p.clave} className="h-fila">
+                    <span>{p.numero}</span>
+                    <span>{p.ciudad || "sin ciudad"}</span>
+                    <span>{p.transportadora || "sin transportadora"}</span>
+                    <span>{p.dias == null ? "sin días" : f1(p.dias)}</span>
+                    <span>{p.valor == null ? "sin valor" : textoDinero(p.valor, p.moneda)}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </section>
+
+      {pais && (
+        <section className="vidrio h-proceso po-kpis">
+          <div className="po-cab"><h2>Cómo va {pais}{nombrePlat && ` con ${nombrePlat}`}</h2></div>
           {pais && (
             <div className="h-kpis">
               {ANILLOS.map((id) => {
@@ -207,49 +246,68 @@ export function Sala() {
               )}
             </div>
           )}
-        </aside>
-      </div>
+        </section>
+      )}
 
-      <section className="vidrio h-proceso">
-        <h2>Proceso</h2>
-        <p className="h-nota">El camión que recorre la línea es la animación. El número de cada etapa es el conteo real.</p>
-        {!movil && (
-          <div className="h-camiones">
-            <Camiones indice={Math.max(0, ETAPAS.findIndex((e) => e.id === etapa))} />
-          </div>
-        )}
-        <div className="h-etapas">
-          {ETAPAS.map((def) => {
-            const e = flujo.find((x) => x.id === def.id);
-            const activo = etapa === def.id;
-            return (
-              <button key={def.id} className={activo ? "h-etapa h-etapa-on" : "h-etapa"} onClick={() => setEtapa(activo ? null : def.id)}>
-                {movil && <i className="h-camion-css" />}
-                <b>{e?.ahora == null ? "Pendiente de datos" : miles(e.ahora)}</b>
-                <span>{def.nombre}</span>
-              </button>
-            );
-          })}
+      <ResumenMes bolsa={linea.bolsa} pais={pais} />
+      <Movimientos bolsa={linea.bolsa} demo={linea.demo} pais={pais} elegida={plataforma} onPlataforma={setPlataforma} />
+
+      <section className="vidrio h-tableros">
+        <h2>Tableros por país</h2>
+        <p>Toque un país para pegar una dirección o una novedad y ver su cobertura.</p>
+        <div className="h-tableros-fila">
+          {PAISES.filter((p) => PAGINA_PAIS[p.nombre]).map((p) => (
+            <a key={p.nombre} className="h-tablero-pais" href={PAGINA_PAIS[p.nombre]}>
+              <Bandera pais={p.nombre} alto="34px" />
+              <b>{p.nombre}</b>
+              <span>Abrir</span>
+            </a>
+          ))}
+          {PAISES.filter((p) => !PAGINA_PAIS[p.nombre]).map((p) => (
+            <div key={p.nombre} className="h-tablero-pais h-tablero-pronto">
+              <Bandera pais={p.nombre} alto="34px" />
+              <b>{p.nombre}</b>
+              <span>En preparación</span>
+            </div>
+          ))}
         </div>
-        {etapaAbierta && (
-          <div className="h-detalle">
-            <p>{etapaAbierta.nota}</p>
-            {etapaAbierta.piezas.length === 0 ? <p>Pendiente de datos: no hay pedidos en esta etapa.</p> : (
-              <div className="h-tabla">
-                <div className="h-fila h-fila-cabeza"><span>Número</span><span>Ciudad</span><span>Transportadora</span><span>Días</span><span>Valor</span></div>
-                {etapaAbierta.piezas.slice(0, 40).map((p) => (
-                  <div key={p.clave} className="h-fila">
-                    <span>{p.numero}</span>
-                    <span>{p.ciudad || "sin ciudad"}</span>
-                    <span>{p.transportadora || "sin transportadora"}</span>
-                    <span>{p.dias == null ? "sin días" : f1(p.dias)}</span>
-                    <span>{p.valor == null ? "sin valor" : textoDinero(p.valor, p.moneda)}</span>
-                  </div>
-                ))}
-              </div>
-            )}
+      </section>
+
+      <Plataformas bolsa={linea.bolsa} />
+
+      <section className="vidrio h-proceso po-resto">
+        <div>
+          <h2>Pedidos por plataforma</h2>
+          {lineas ? <LineasPlataforma serie={lineas} /> : <p>Pendiente de datos.</p>}
+        </div>
+        <div>
+          <h2>Guías por día</h2>
+          {barras ? (
+            <div className="h-barras" aria-label="Guías creadas por día">
+              {barras.map((b) => (
+                <div key={b.fecha} className="h-barra">
+                  <span style={{ height: `${Math.max(8, (b.guias / maxBarra) * 100)}%` }} />
+                  <small>{etiquetaDia(b.fecha)}</small>
+                  <b>{b.guias}</b>
+                </div>
+              ))}
+            </div>
+          ) : <p>Pendiente de datos.</p>}
+        </div>
+        <div>
+          <h2>Novedades urgentes</h2>
+          {urgentes == null ? <p>Pendiente de datos.</p> : urgentes.length === 0 ? <p>No hay novedades abiertas.</p> : (
+            <ul className="h-lista">
+              {urgentes.map((f) => <li key={f.nombre}><b>{f.nombre}</b><span>{f.texto}</span></li>)}
+            </ul>
+          )}
+        </div>
+          <div className="h-marketing">
+            <h2>VALE Marketing</h2>
+            <p>Asesor comercial, aparte de los asistentes de país. No entra al ranking.</p>
+            <p className="h-pend">Pendiente de datos</p>
+            <p>La meta de referencia es 20 % o más de conversión. No hay una medición cargada.</p>
           </div>
-        )}
       </section>
     </main>
   );
@@ -331,7 +389,7 @@ function LineasPlataforma({ serie }: { serie: { fecha: string; mastershop: numbe
   );
 }
 
-function Plataformas({ bolsa }: { bolsa: ReturnType<typeof useLineaODemo>["bolsa"] }) {
+export function Plataformas({ bolsa }: { bolsa: ReturnType<typeof useLineaODemo>["bolsa"] }) {
   const [abierta, setAbierta] = useState<string | null>(null);
   const resumenes = useMemo(() => PLATAFORMAS.map((p) => ({ p, r: resumenPlataforma(bolsa, p) })), [bolsa]);
   const sel = resumenes.find((x) => x.p.id === abierta) ?? null;

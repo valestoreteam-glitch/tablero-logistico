@@ -54,7 +54,7 @@ export function Pantalla() {
   return (
     <main className="pantalla" onDoubleClick={pantallaCompleta}>
       <div className="p-globo">
-        <Globo pais={null} token={0} encendidos={TODOS} arcos={TODOS.filter((n) => n !== "Colombia")} movil={movil} onPais={() => {}} onDistancia={() => {}} />
+        <Globo protector pais={null} encendidos={TODOS} arcos={TODOS.filter((n) => n !== "Colombia")} movil={movil} onPais={() => {}} />
       </div>
       <header className="p-cabeza">
         <div>

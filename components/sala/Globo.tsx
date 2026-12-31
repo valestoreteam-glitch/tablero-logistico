@@ -1,8 +1,8 @@
 "use client";
 
-import { Html, OrbitControls } from "@react-three/drei";
+import { OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import puntos from "@/data/puntos-globo.json";
 
@@ -45,6 +45,16 @@ export function vector(lat: number, lon: number, radio = RADIO) {
   );
 }
 
+let _punto: THREE.CanvasTexture | null = null;
+/** Punto redondo, para que la tierra se lea como mapa y no como polvo. */
+function punto() {
+  if (_punto) return _punto;
+  const c = document.createElement("canvas"); c.width = c.height = 32;
+  const g = c.getContext("2d")!;
+  g.fillStyle = "#fff"; g.beginPath(); g.arc(16, 16, 15, 0, Math.PI * 2); g.fill();
+  return (_punto = new THREE.CanvasTexture(c));
+}
+
 function Tierra({ paso }: { paso: number }) {
   const geometria = useMemo(() => {
     const lista = puntos as [number, number][];
@@ -59,7 +69,7 @@ function Tierra({ paso }: { paso: number }) {
   }, [paso]);
   return (
     <points geometry={geometria}>
-      <pointsMaterial color="#7dd3fc" size={paso > 1 ? 0.02 : 0.014} sizeAttenuation transparent opacity={0.9} />
+      <pointsMaterial color="#5fd4ff" map={punto()} alphaTest={0.4} size={paso > 1 ? 0.042 : 0.032} sizeAttenuation />
     </points>
   );
 }
@@ -111,7 +121,7 @@ function Avion() {
   );
 }
 
-function Arco({ desde, hasta }: { desde: string; hasta: string }) {
+function Arco({ desde, hasta, tenue }: { desde: string; hasta: string; tenue: boolean }) {
   const curva = useMemo(() => {
     const a = vector(...COORD[desde]);
     const b = vector(...COORD[hasta]);
@@ -131,111 +141,195 @@ function Arco({ desde, hasta }: { desde: string; hasta: string }) {
     <group>
       <mesh>
         <tubeGeometry args={[curva, 32, 0.004, 5, false]} />
-        <meshBasicMaterial color="#bae6fd" transparent opacity={0.75} />
+        <meshBasicMaterial color="#bae6fd" transparent opacity={tenue ? 0.16 : 0.75} />
       </mesh>
-      <group ref={pulso}>
+      <group ref={pulso} visible={!tenue}>
         <Avion />
       </group>
     </group>
   );
 }
 
-function Marcador({ nombre, encendido, onPais }: { nombre: string; encendido: boolean; onPais: (pais: string) => void }) {
+/** Dónde va el nombre de cada país respecto a su punto. Van abiertos en abanico para que no se tapen. */
+const ROTULO: Record<string, { x: number; y: number }> = {
+  Guatemala: { x: -34, y: -34 },
+  Honduras: { x: -6, y: -66 },
+  Nicaragua: { x: -62, y: 6 },
+  "Costa Rica": { x: -46, y: 36 },
+  "República Dominicana": { x: 26, y: -30 },
+  Venezuela: { x: 34, y: -14 },
+  Colombia: { x: 40, y: 12 },
+  Ecuador: { x: -36, y: 10 },
+  Perú: { x: -36, y: 12 },
+  Chile: { x: -36, y: 0 },
+};
+
+function Marcador({ nombre, encendido, elegido, onPais }: {
+  nombre: string; encendido: boolean; elegido: boolean; onPais: (pais: string) => void;
+}) {
   const malla = useRef<THREE.Mesh>(null);
+  const aro = useRef<THREE.Mesh>(null);
   const posicion = useMemo(() => vector(...COORD[nombre], RADIO + 0.02), [nombre]);
+  const giro = useMemo(() => new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), posicion.clone().normalize()), [posicion]);
   useFrame(({ clock }) => {
-    if (!malla.current || !encendido) return;
-    const s = 1 + Math.sin(clock.elapsedTime * 3 + posicion.x) * 0.12;
-    malla.current.scale.setScalar(s);
+    if (malla.current && encendido) malla.current.scale.setScalar((elegido ? 1.7 : 1) + Math.sin(clock.elapsedTime * 3 + posicion.x) * 0.12);
+    if (aro.current) {
+      const t = (clock.elapsedTime * 0.7) % 1;
+      aro.current.scale.setScalar(1 + t * 2.4);
+      (aro.current.material as THREE.MeshBasicMaterial).opacity = 0.9 * (1 - t);
+    }
   });
   const acento = ACENTO[nombre] ?? "#e0f2fe";
   return (
     <group>
       <mesh ref={malla} position={posicion} onClick={(ev) => { ev.stopPropagation(); onPais(nombre); }}>
-        <sphereGeometry args={[encendido ? 0.02 : 0.012, 16, 16]} />
+        <sphereGeometry args={[encendido ? 0.022 : 0.012, 16, 16]} />
         <meshBasicMaterial color={encendido ? acento : "#334155"} />
       </mesh>
-      <Html position={posicion} zIndexRange={[5, 0]} style={{ pointerEvents: "none" }}>
-        <span className={`g-nombre ${encendido ? "" : "g-nombre-off"}`} style={{ ["--a" as string]: acento }}>{nombre === "República Dominicana" ? "Rep. Dominicana" : nombre}</span>
-      </Html>
+      {elegido && (
+        <mesh ref={aro} position={posicion} quaternion={giro}>
+          <ringGeometry args={[0.04, 0.05, 40]} />
+          <meshBasicMaterial color={acento} transparent side={THREE.DoubleSide} depthWrite={false} />
+        </mesh>
+      )}
     </group>
   );
 }
 
-function Vuelo({ pais, token }: { pais: string | null; token: number }) {
-  const { camera } = useThree();
-  const controles = useThree((s) => s.controls) as { target: THREE.Vector3; update: () => void } | null;
-  const queda = useRef(0);
-  useEffect(() => {
-    queda.current = pais ? 1.15 : 0;
-  }, [pais, token]);
-  useFrame((_, dt) => {
-    if (!pais || queda.current <= 0) return;
-    queda.current = Math.max(0, queda.current - dt);
-    const destino = vector(...COORD[pais], 3.4);
-    camera.position.lerp(destino, 0.12);
-    if (controles) {
-      controles.target.set(0, 0, 0);
-      controles.update();
+const PUNTOS = Object.keys(COORD).map((nombre) => ({ nombre, v: vector(...COORD[nombre], RADIO + 0.02) }));
+
+/** Pone cada nombre sobre su punto. Si el punto queda detrás del globo, el nombre se esconde. */
+function Anclas({ nombres }: { nombres: React.RefObject<Record<string, HTMLDivElement | null>> }) {
+  const v = useMemo(() => new THREE.Vector3(), []);
+  useFrame(({ camera, size }) => {
+    for (const p of PUNTOS) {
+      const el = nombres.current?.[p.nombre];
+      if (!el) continue;
+      camera.updateMatrixWorld();
+      v.copy(p.v).project(camera);
+      el.style.transform = `translate(${((v.x + 1) / 2) * size.width}px, ${((1 - v.y) / 2) * size.height}px)`;
+      el.style.visibility = p.v.dot(camera.position) > RADIO * RADIO ? "visible" : "hidden";
     }
   });
   return null;
 }
 
+/** Punto de vista fijo: caben los diez países, de República Dominicana a Chile. */
+const VISTA: [number, number] = [-8, -76];
+
+/** Mantiene el globo quieto en Suramérica, Centroamérica y el Caribe. Si lo giraron, lo devuelve despacio. */
+function Encuadre({ suelto }: { suelto: boolean }) {
+  const camera = useThree((s) => s.camera);
+  const size = useThree((s) => s.size);
+  const puesta = useRef(false);
+  const casa = useMemo(() => {
+    const aspecto = size.width / Math.max(1, size.height);
+    return vector(...VISTA, aspecto >= 0.95 ? 4.5 : Math.min(6.4, 4.5 * (0.95 / aspecto)));
+  }, [size.width, size.height]);
+  useFrame((_, dt) => {
+    if (suelto) return;
+    if (!puesta.current || camera.position.distanceTo(casa) < 0.004) {
+      camera.position.copy(casa);
+      puesta.current = true;
+    } else {
+      const largo = camera.position.length() + (casa.length() - camera.position.length()) * Math.min(1, dt * 5);
+      camera.position.lerp(casa, Math.min(1, dt * 5));
+      if (camera.position.lengthSq() < 0.01) camera.position.copy(casa);
+      camera.position.setLength(largo);
+    }
+    camera.up.set(0, 1, 0);
+    camera.lookAt(0, 0, 0);
+  });
+  return null;
+}
+
+/** Segundos sin tocar el globo antes de que vuelva solo a su sitio. */
+const ESPERA = 4;
+
 export default function Globo({
   pais,
-  token,
   encendidos,
   arcos,
   movil,
   onPais,
-  onDistancia,
+  cifras,
+  protector = false,
 }: {
   pais: string | null;
-  token: number;
   encendidos: string[];
   arcos: string[];
   movil: boolean;
   onPais: (pais: string) => void;
-  onDistancia: (d: number) => void;
+  /** Número que acompaña el nombre de cada país. Solo cifras reales de la base. */
+  cifras?: Record<string, number>;
+  /** Protector de pantalla: gira solo y no se toca. */
+  protector?: boolean;
 }) {
-  const inicio = vector(8, -74, movil ? 3.5 : 3.15);
+  const [suelto, setSuelto] = useState(false);
+  const espera = useRef(0);
+  const nombres = useRef<Record<string, HTMLDivElement | null>>({});
+  const escala = movil ? 0.72 : 1;
+  const contar = () => {
+    window.clearTimeout(espera.current);
+    espera.current = window.setTimeout(() => setSuelto(false), ESPERA * 1000);
+  };
+  useEffect(() => () => window.clearTimeout(espera.current), []);
+  const alternar = () => {
+    if (suelto) { window.clearTimeout(espera.current); setSuelto(false); }
+    else { setSuelto(true); contar(); }
+  };
+  const inicio = vector(...(protector ? ([8, -74] as [number, number]) : VISTA), protector ? (movil ? 3.5 : 3.15) : 4.5);
   return (
-    <Canvas
-      camera={{ position: [inicio.x, inicio.y, inicio.z], fov: movil ? 42 : 38 }}
-      dpr={movil ? 1 : [1, 1.5]}
-      gl={{ antialias: !movil, powerPreference: "high-performance", alpha: true }}
-      style={{ width: "100%", height: "100%", touchAction: "none" }}
-    >
-      <color attach="background" args={["#031018"]} />
-      <mesh>
-        <sphereGeometry args={[RADIO * 0.98, 48, 48]} />
-        <meshBasicMaterial color="#082033" transparent opacity={0.55} />
-      </mesh>
-      <mesh>
-        <sphereGeometry args={[RADIO * 1.002, 28, 28]} />
-        <meshBasicMaterial color="#38bdf8" wireframe transparent opacity={0.12} />
-      </mesh>
-      <Tierra paso={movil ? 3 : 1} />
-      <Aros />
-      {arcos.map((destino) => <Arco key={destino} desde="Colombia" hasta={destino} />)}
-      {Object.keys(COORD).map((nombre) => (
-        <Marcador key={nombre} nombre={nombre} encendido={encendidos.includes(nombre)} onPais={onPais} />
-      ))}
-      <Vuelo pais={pais} token={token} />
-      <OrbitControls
-        makeDefault
-        enablePan={false}
-        enableDamping
-        minDistance={1.9}
-        maxDistance={6}
-        autoRotate={!pais}
-        autoRotateSpeed={0.35}
-        onChange={(ev) => {
-          const ctrl = ev?.target as { getDistance?: () => number } | undefined;
-          if (ctrl?.getDistance) onDistancia(ctrl.getDistance());
-        }}
-      />
-    </Canvas>
+    <>
+      <Canvas
+        camera={{ position: [inicio.x, inicio.y, inicio.z], fov: movil ? 42 : 38 }}
+        dpr={movil ? 1 : [1, 1.5]}
+        gl={{ antialias: !movil, powerPreference: "high-performance", alpha: true }}
+        style={{ width: "100%", height: "100%", touchAction: suelto ? "none" : "pan-y" }}
+      >
+        <color attach="background" args={["#031018"]} />
+        <mesh>
+          <sphereGeometry args={[RADIO * 0.98, 48, 48]} />
+          <meshBasicMaterial color="#0a2a52" />
+        </mesh>
+        <mesh>
+          <sphereGeometry args={[RADIO * 1.002, 28, 28]} />
+          <meshBasicMaterial color="#38bdf8" wireframe transparent opacity={0.06} />
+        </mesh>
+        <Tierra paso={movil && protector ? 3 : 1} />
+        {protector && <Aros />}
+        {arcos.map((destino) => <Arco key={destino} desde="Colombia" hasta={destino} tenue={!!pais && pais !== "Colombia" && pais !== destino} />)}
+        {Object.keys(COORD).map((nombre) => (
+          <Marcador key={nombre} nombre={nombre} encendido={encendidos.includes(nombre)} elegido={pais === nombre} onPais={onPais} />
+        ))}
+        {protector ? (
+          <OrbitControls makeDefault enablePan={false} enableDamping minDistance={1.9} maxDistance={6} autoRotate autoRotateSpeed={0.35} />
+        ) : (
+          <>
+            <Encuadre suelto={suelto} />
+            {/* La rueda nunca mueve el globo: sirve para bajar por la página. */}
+            {suelto && <OrbitControls enablePan={false} enableZoom={false} enableDamping={false} onStart={() => window.clearTimeout(espera.current)} onEnd={contar} />}
+          </>
+        )}
+        <Anclas nombres={nombres} />
+      </Canvas>
+      {PUNTOS.map(({ nombre }) => {
+        const x = ROTULO[nombre].x * (movil && nombre === "Guatemala" ? 0.35 : escala), y = ROTULO[nombre].y * escala;
+        return (
+          <div key={nombre} ref={(el) => { nombres.current[nombre] = el; }} className="g-rotulo" style={{ ["--a" as string]: ACENTO[nombre] }}>
+            <svg width="1" height="1" aria-hidden="true"><line x1={0} y1={0} x2={x} y2={y} /></svg>
+            <button type="button" className={`g-boton ${pais === nombre ? "g-boton-on" : ""} ${x < 0 ? "g-izq" : ""}`} style={{ left: x, top: y }} aria-pressed={pais === nombre} onClick={() => onPais(nombre)}>
+              {nombre === "República Dominicana" ? "Rep. Dominicana" : nombre}
+              {cifras?.[nombre] ? <b>{cifras[nombre]}</b> : null}
+            </button>
+          </div>
+        );
+      })}
+      {!protector && (
+        <button type="button" className={`g-girar ${suelto ? "g-girar-on" : ""}`} onClick={alternar} aria-pressed={suelto}>
+          {suelto ? "Volver a Suramérica" : "Girar el globo"}
+        </button>
+      )}
+    </>
   );
 }
