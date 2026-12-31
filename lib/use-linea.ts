@@ -1,14 +1,11 @@
 "use client";
 
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
 import semaforoRespaldo from "@/data/semaforo.json";
+import { consultaViva } from "@/lib/consulta-viva";
 import { tituloNombre } from "@/lib/formato";
 import { bolsaVacia, numCampo, type Bolsa, type DespachoVivo, type EntregaVivo, type GuiaVivo, type NovedadVivo, type PedidoVivo, type RecaudoVivo } from "@/lib/medir";
 import { colorDeTasa, textoAccion, textoRuteo } from "@/lib/paises";
-
-const URL_BASE = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://mfkektmovjcbdohyjbfk.supabase.co";
-const LLAVE = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "sb_publishable_QFfQYuFFd4SFWnGPueYkLA_q3iSdrex";
 
 export type CiudadSemaforo = {
   ciudad: string;
@@ -31,45 +28,10 @@ export type Linea = {
   conteos: { pedidos: number; guias: number; novedades: number; entregas: number; recaudos: number };
 };
 
-let cliente: SupabaseClient | null = null;
+type Fila = Record<string, unknown>;
+type Datos = Record<"paises" | "pedidos" | "guias" | "novedades" | "entregas_devoluciones" | "recaudo" | "despacho_diario" | "semaforo_ciudades", Fila[]>;
 
-export function supabase(): SupabaseClient {
-  if (!cliente) {
-    cliente = createClient(URL_BASE, LLAVE, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
-  }
-  return cliente;
-}
-
-/** Columnas operativas. Nunca se pide `crudo` ni un asterisco: esa columna trae datos personales y anon no puede leerla. */
-const COLUMNAS: Record<string, string> = {
-  paises: "pais,moneda,plataforma,estado_datos",
-  pedidos: "id,pais,plataforma,proveedor,pedido_externo,fecha_pedido,departamento,ciudad,valor,moneda,estado,motivo,origen_dato",
-  guias: "id,pais,plataforma,transportadora,numero_guia,pedido_externo,departamento,ciudad,fecha_creacion,fecha_estado_final,estado,flete,valor_recaudo,moneda,origen_dato",
-  novedades: "id,pais,plataforma,transportadora,numero_guia,ciudad,fecha_novedad,motivo,tipo,resultado,fecha_primer_contacto,fecha_cierre,origen_dato",
-  entregas_devoluciones: "id,pais,plataforma,transportadora,numero_guia,ciudad,fecha_final,resultado,dias_entrega,flete_ida,moneda,origen_dato",
-  recaudo: "id,pais,plataforma,transportadora,numero_guia,valor_recaudo,moneda,fecha_entrega,fecha_pago,estado,origen_dato",
-  despacho_diario: "pais,fecha,pedidos_recibidos,pedidos_confirmados,cancelados_antes_envio,guias_creadas,entregados,devoluciones,novedades_abiertas,novedades_solucionadas,novedades_retenidas,flete_ida_devoluciones,recaudo_dia,fuente",
-  semaforo_ciudades: "ciudad,pais,tasa_devolucion,color,transportadora_ruteo,accion_ruteo,dev_envia,dev_servientrega,dev_coordinadora,dev_99_minutos,dev_domina,dev_interrapidisimo",
-};
-
-const TABLAS_AVISO = ["pedidos", "guias", "novedades", "entregas_devoluciones", "recaudo", "despacho_diario"] as const;
-
-async function leer(tabla: string): Promise<Record<string, unknown>[]> {
-  const columnas = COLUMNAS[tabla];
-  if (!columnas) throw new Error("tabla sin columnas");
-  const pagina = 1000;
-  const todo: Record<string, unknown>[] = [];
-  for (let desde = 0; desde < 20000; desde += pagina) {
-    const { data, error } = await supabase().from(tabla).select(columnas).range(desde, desde + pagina - 1);
-    if (error) throw error;
-    const filas = (data ?? []) as unknown as Record<string, unknown>[];
-    todo.push(...filas);
-    if (filas.length < pagina) break;
-  }
-  return todo;
-}
+const CANAL = "El tablero revisa la base cada 20 segundos";
 
 function txt(v: unknown): string | null {
   if (v == null || v === "") return null;
@@ -205,100 +167,44 @@ export function useLinea(): Linea {
   const [linea, setLinea] = useState<Linea>({
     estado: "conectando",
     nota: "Revisando la base vale-logistica",
-    canal: "Sin suscripción todavía",
+    canal: CANAL,
     bolsa: null,
     ciudades: CIUDADES_RESPALDO,
     conteos: { pedidos: 0, guias: 0, novedades: 0, entregas: 0, recaudos: 0 },
   });
 
-  useEffect(() => {
-    let vivo = true;
-    let turno = 0;
-    const sb = supabase();
-
-    async function cargar() {
-      const mio = ++turno;
-      try {
-        const probe = await sb.from("paises").select("pais", { count: "exact", head: true });
-        if (probe.error) throw probe.error;
-        if (!probe.count) {
-          if (!vivo || mio !== turno) return;
-          setLinea((prev) => ({
-            ...prev,
-            estado: "sin_conexion",
-            nota: "La base respondió vacía. Faltan las políticas de solo lectura: se muestra el respaldo del material.",
-            bolsa: null,
-            ciudades: CIUDADES_RESPALDO,
-            conteos: { pedidos: 0, guias: 0, novedades: 0, entregas: 0, recaudos: 0 },
-          }));
-          return;
-        }
-        const [pedidos, guias, novedades, entregas, recaudos, despacho, ciudades] = await Promise.all([
-          leer("pedidos"),
-          leer("guias"),
-          leer("novedades"),
-          leer("entregas_devoluciones"),
-          leer("recaudo"),
-          leer("despacho_diario"),
-          leer("semaforo_ciudades"),
-        ]);
-        if (!vivo || mio !== turno) return;
-        const bolsa = mapBolsa({ pedidos, guias, novedades, entregas, recaudos, despacho });
-        const operacion = pedidos.length + guias.length + novedades.length + entregas.length;
-        setLinea({
-          estado: "en_vivo",
-          nota: operacion
-            ? `Leyendo la base. ${pedidos.length} pedidos, ${guias.length} guías, ${novedades.length} novedades y ${entregas.length} cierres.`
-            : "Conectado. Las tablas de pedidos, guías, novedades y cierres siguen vacías: los indicadores usan el respaldo hasta que entren filas.",
-          canal: "Suscripción activa",
-          bolsa: operacion || despacho.length || recaudos.length ? bolsa : bolsaVacia(),
-          ciudades: ciudades.length >= 100 ? mapCiudades(ciudades) : CIUDADES_RESPALDO,
-          conteos: { pedidos: pedidos.length, guias: guias.length, novedades: novedades.length, entregas: entregas.length, recaudos: recaudos.length },
-        });
-      } catch {
-        if (!vivo || mio !== turno) return;
-        setLinea((prev) => ({
-          ...prev,
-          estado: "sin_conexion",
-          nota: "No se pudo leer la base. Se muestra el respaldo del material.",
-          bolsa: null,
-          ciudades: CIUDADES_RESPALDO,
-        }));
-      }
+  useEffect(() => consultaViva<Datos>("/api/datos", (d) => {
+    if (!d.paises.length) {
+      setLinea((prev) => ({
+        ...prev,
+        estado: "sin_conexion",
+        nota: "La base respondió vacía. Falta la llave de lectura del servidor: se muestra el respaldo del material.",
+        bolsa: null,
+        ciudades: CIUDADES_RESPALDO,
+        conteos: { pedidos: 0, guias: 0, novedades: 0, entregas: 0, recaudos: 0 },
+      }));
+      return;
     }
-
-    void cargar();
-    const reloj = window.setInterval(() => void cargar(), 20000);
-    let espera = 0;
-    const senal = () => {
-      window.clearTimeout(espera);
-      espera = window.setTimeout(() => void cargar(), 600);
-    };
-    let canal = sb.channel("tablero-logistico");
-    for (const tabla of TABLAS_AVISO) {
-      canal = canal.on("postgres_changes", { event: "*", schema: "public", table: tabla }, senal);
-    }
-    canal.subscribe((estado) => {
-        if (!vivo) return;
-        if (estado === "SUBSCRIBED") {
-          setLinea((prev) => ({
-            ...prev,
-            canal: prev.estado === "en_vivo"
-              ? "Avisos en tiempo real activos"
-              : "El canal respondió, pero sin políticas de lectura no llegan filas.",
-          }));
-        } else if (estado === "CHANNEL_ERROR" || estado === "TIMED_OUT" || estado === "CLOSED") {
-          setLinea((prev) => ({ ...prev, canal: "Sin avisos en tiempo real: el tablero vuelve a leer la base cada 20 segundos" }));
-        }
-      });
-
-    return () => {
-      vivo = false;
-      window.clearInterval(reloj);
-      window.clearTimeout(espera);
-      void sb.removeChannel(canal);
-    };
-  }, []);
+    const { pedidos, guias, novedades, entregas_devoluciones: entregas, recaudo: recaudos, despacho_diario: despacho, semaforo_ciudades: ciudades } = d;
+    const bolsa = mapBolsa({ pedidos, guias, novedades, entregas, recaudos, despacho });
+    const operacion = pedidos.length + guias.length + novedades.length + entregas.length;
+    setLinea({
+      estado: "en_vivo",
+      nota: operacion
+        ? `Leyendo la base. ${pedidos.length} pedidos, ${guias.length} guías, ${novedades.length} novedades y ${entregas.length} cierres.`
+        : "Conectado. Las tablas de pedidos, guías, novedades y cierres siguen vacías: los indicadores usan el respaldo hasta que entren filas.",
+      canal: CANAL,
+      bolsa: operacion || despacho.length || recaudos.length ? bolsa : bolsaVacia(),
+      ciudades: ciudades.length >= 100 ? mapCiudades(ciudades) : CIUDADES_RESPALDO,
+      conteos: { pedidos: pedidos.length, guias: guias.length, novedades: novedades.length, entregas: entregas.length, recaudos: recaudos.length },
+    });
+  }, () => setLinea((prev) => ({
+    ...prev,
+    estado: "sin_conexion",
+    nota: "No se pudo leer la base. Se muestra el respaldo del material.",
+    bolsa: null,
+    ciudades: CIUDADES_RESPALDO,
+  }))), []);
 
   return linea;
 }

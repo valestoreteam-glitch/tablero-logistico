@@ -13,6 +13,7 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next();
   }
   if (!valido) {
+    if (pathname.startsWith("/api/")) return NextResponse.json({ error: "sin_clave" }, { status: 401 });
     const destino = new URL("/acceso", req.url);
     if (!clave) destino.searchParams.set("falta", "1");
     return NextResponse.redirect(destino);
