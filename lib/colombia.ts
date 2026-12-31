@@ -11,6 +11,7 @@ export const COLUMNAS_CO = datos.columnas;
 
 // Otras formas de escribir la misma ciudad.
 const ALIAS: Record<string, string[]> = {
+  "san andres": ["san andres islas", "san andres isla"],
   bogota: ["bogota dc", "bogota d c", "santafe de bogota", "suba", "kennedy", "bosa", "engativa", "usaquen", "fontibon"], cartagena: ["cartagena de indias"], cali: ["santiago de cali"], pasto: ["san juan de pasto"],
   cucuta: ["san jose de cucuta"], buga: ["guadalajara de buga"], mompox: ["mompos"], "santafe de antioquia": ["santa fe de antioquia"], retiro: ["el retiro"], espinal: ["el espinal"], socorro: ["el socorro"],
   tolu: ["santiago de tolu"], codazzi: ["agustin codazzi"], "don matias": ["donmatias"], "el colegio mesitas": ["el colegio", "mesitas del colegio"], ubate: ["villa de san diego de ubate"], lorica: ["santa cruz de lorica"],
@@ -36,8 +37,6 @@ export const bodegasDe = (c: CiudadCO): BodegaCO[] => {
   const nombres = [c.nombre, ...(c.alias ?? [])].map(clave);
   return BODEGAS_CO.filter((b) => (!c.deps.length || c.deps.includes(b.departamento)) && b.poblados.some((p) => nombres.includes(clave(p.nombre))));
 };
-/** Trae alguna transportadora de Effi que recauda en ese municipio. */
-export const recaudanEffi = (c: CiudadCO) => c.effi.filter((x) => x.texto.startsWith("Con contra entrega")).map((x) => x.nombre);
 
 const leerBase = crearLector<CiudadCO>({
   pais: "Colombia", division: "departamento", lugares: CIUDADES_CO, telefono: /(?:\+?\s*57[\s-]*)?\b3\d{2}[\s-]*\d{3}[\s-]*\d{2}[\s-]*\d{2}\b/g,

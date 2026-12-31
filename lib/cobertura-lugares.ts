@@ -49,6 +49,15 @@ export type TextosCob = {
   listaTxt?: string;
 };
 
+/** Los mismos lugares, solo con esas transportadoras. */
+const conEsas = (d: DatosCob, nombres: string[], l: LugarCob): LugarCob => ({ ...l, filas: nombres.map((n) => l.filas[d.transportadoras.indexOf(n)] ?? []) });
+/** La base de un país vista desde una plataforma: solo las transportadoras con las que trabaja. */
+export function deUnLado(d: DatosCob, nombres: string[], textos: TextosCob) {
+  const todos: DatosCob = { ...d, transportadoras: nombres, lugares: d.lugares.map((l) => conEsas(d, nombres, l)) };
+  const responder = crearRespuesta(todos, textos);
+  return { transportadoras: nombres, datos: { ...todos, lugares: todos.lugares.filter((l) => l.filas.some((f) => f.length)) }, responder: (l: LugarCob, texto: string) => responder(conEsas(d, nombres, l), texto) };
+}
+
 export function crearRespuesta(d: DatosCob, { nota, fijas = {}, listaTxt = "Lugares" }: TextosCob) {
   const linea = (f: Fila) => [CORTO[f[1]], f[1] !== 2 && d.tiempos[f[2]], f[1] !== 2 && d.dias[f[3]]].filter(Boolean).join(", ");
   return (l: LugarCob, texto: string): Respuesta => {
