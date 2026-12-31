@@ -170,6 +170,7 @@ td:first-child,th:first-child{text-align:left;white-space:nowrap}
 .flsub{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1)}.flsub h3{margin:0;font-size:16px}.flsub summary{cursor:pointer;font-weight:600;min-height:32px}
 #flUsarB{margin:10px 0 6px}#fmSube{width:84px}#fleteCard .kv{padding:5px 0}
 .flg{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;font-size:13.5px;margin:10px 0}.flg input{width:100%;min-width:0;text-align:right}.flg b{text-align:right;font-size:12.5px}
+.cog{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cog label{display:grid;gap:4px;font-size:13px;min-width:0}.cog select{width:100%;min-width:0}.codet{font-size:13.5px;line-height:1.5}
 .ptabs{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 14px}
 .ptab{flex:1 1 130px;min-height:48px;align-content:center;justify-items:center;padding:10px 14px;border-radius:14px;border:1px solid var(--line,#38325c);background:rgba(255,255,255,.03);color:inherit;font:inherit;text-align:left;cursor:pointer;display:grid;gap:2px}
 .ptab b{font-size:16px}.ptab span{font-size:13px;opacity:.9}.ptab span.pos{color:var(--good)}.ptab span.neg{color:var(--bad)}
@@ -362,7 +363,7 @@ textarea{font:inherit;font-family:var(--mono);font-size:12.5px;color:var(--ink);
 
   <section class="card" id="platCard" style="display:none">
     <h2 id="platTit"></h2>
-    <p class="note" style="margin-top:0">Toque la suya y toda la calculadora trabaja con esos costos.</p>
+    <p class="note" id="platSub" style="margin-top:0">Toque la suya y toda la calculadora trabaja con esos costos.</p>
     <div class="ptabs" id="platTabs"></div>
     <div class="scroll"><table class="ptabla" id="platTab"></table></div>
     <p class="note" id="platNote"></p>
@@ -468,6 +469,14 @@ textarea{font:inherit;font-family:var(--mono);font-size:12.5px;color:var(--ink);
           <div class="veg"><span>Flete por zona, hasta 5 kg</span><div class="btns"><button type="button" class="b" data-cr="flete:2630">Dentro del GAM ₡ 2.630</button><button type="button" class="b" data-cr="flete:3600">Fuera del GAM ₡ 3.600</button></div></div>
           <div class="veg"><span>¿Despacha desde la bodega de Effi?</span><div class="btns"><button type="button" class="b" data-cr="bodega:0">No</button><button type="button" class="b" data-cr="bodega:1100">Sí, ₡ 1.100 por envío</button></div></div>
           <span class="hint"><b>GAM:</b> Gran Área Metropolitana. Si vende en las dos zonas, escriba un promedio.<br><b>Bodega:</b> se cobra también en los devueltos. El botón reemplaza lo que tenga en "Otros costos por pedido" y en "Cargo extra por devolución".<br><b>Entrega:</b> 24 a 48 horas en el GAM y 48 a 72 horas en zona rural, con 2 intentos.<br>Fuente: tarifa de Effi del 13 sep 2026.</span>
+        </div>
+        <div class="veq" id="coBox" style="display:none">
+          <b>Ajuste rápido de Colombia (Effi)</b>
+          <div class="cog"><label>Transportadora<select id="coT"></select></label><label>Zona<select id="coZ"></select></label><label>Peso<select id="coK"></select></label><label>Guías al mes<select id="coD"><option value="0">1 a 99</option><option value="10">100 a 299</option><option value="15">300 a 1.499</option><option value="20">1.500 a 4.499</option><option value="25">4.500 o más</option></select></label></div>
+          <div id="coDet" class="codet"></div>
+          <div class="btns"><button type="button" class="b neon" id="coUsar">Usar estos costos</button></div>
+          <div class="veg"><span>¿Despacha desde la bodega de Effi?</span><div class="btns"><button type="button" class="b" data-cob="0">No</button><button type="button" class="b" data-cob="2200">Sí, $ 2.200 por envío</button></div></div>
+          <span class="hint">El seguro y el recaudo salen del precio de su pedido: si cambia el precio o las ofertas, toque otra vez «Usar estos costos».<br><b>Descuento:</b> se pide a Effi el mes siguiente de cumplir las guías; no llega solo.<br><b>Bodega:</b> hasta 5 unidades por pedido, y se cobra también en los devueltos. El botón reemplaza lo que tenga en "Otros costos por pedido" y en "Cargo extra por devolución".<br>Fuente: propuesta comercial de Effi del 1 sep 2026.</span>
         </div>
         <div class="veq" id="gtBox" style="display:none">
           <b>Ajustes rápidos de Guatemala (Effi con Cargo Expreso)</b>
@@ -796,7 +805,8 @@ function gauge(m){
 var PAISES={NI:{cod:"NIO",nom:"Nicaragua",mon:"Córdobas",sim:"C$",tasa:36.6243,banco:"Tasa BCN",bn:"Banco Central de Nicaragua"},GT:{cod:"GTQ",nom:"Guatemala",mon:"Quetzales",sim:"Q",tasa:7.6247,banco:"Tasa Banguat",bn:"Banco de Guatemala"},HN:{cod:"HNL",nom:"Honduras",mon:"Lempiras",sim:"L",tasa:27.0247,banco:"Tasa BCH",bn:"Banco Central de Honduras"},VE:{cod:"VES",nom:"Venezuela",mon:"Bolívares",sim:"Bs",tasa:949.2226,banco:"Tasa BCV",bn:"Banco Central de Venezuela"},CR:{cod:"CRC",nom:"Costa Rica",mon:"Colones",sim:"₡",tasa:442.88,banco:"Tasa BCCR (Monex)",bn:"Banco Central de Costa Rica"},
   /* Ecuador usa el dólar: su moneda y el dólar son la misma. */
   EC:{cod:"USD",nom:"Ecuador",mon:"Dólares",sim:"US$",tasa:1,banco:"Dólar",bn:"moneda oficial"},PE:{cod:"PEN",nom:"Perú",mon:"Soles",sim:"S/",tasa:3.4914,banco:"Tasa del día",bn:"mercado"},RD:{cod:"DOP",nom:"República Dominicana",mon:"Pesos dominicanos",sim:"RD$",tasa:60.7925,banco:"Tasa del día",bn:"mercado"},CL:{cod:"CLP",nom:"Chile",mon:"Pesos chilenos",sim:"CLP$",tasa:1013.5614,banco:"Tasa del día",bn:"mercado"}};
-var PRESET0={NI:{flete:4.5,fleteDev:4.5,fx:0,cancel:5,dev:30,comPct:4,plat:1,retiro:3.39,retFijo:0,retMes:0},VE:{dcost:2600,flete:6.9,fleteDev:6.9,fx:0,cancel:5,dev:38,comPct:0,plat:0,retiro:5,retFijo:0,retMes:0},CO:{flete:20000/TRM0,fleteDev:20000/TRM0,fx:0,cancel:5,dev:20,comPct:4,plat:0,retiro:0.4,retFijo:4500/TRM0,retMes:4}};
+var PRESET0={NI:{flete:4.5,fleteDev:4.5,fx:0,cancel:5,dev:30,comPct:4,plat:1,retiro:3.39,retFijo:0,retMes:0},VE:{dcost:2600,flete:6.9,fleteDev:6.9,fx:0,cancel:5,dev:38,comPct:0,plat:0,retiro:5,retFijo:0,retMes:0},CO:{get flete(){return 20000/trmF();},get fleteDev(){return 20000/trmF();},fx:0,cancel:5,dev:20,comPct:4,plat:0,retiro:0.4,get retFijo(){return 4500/trmF();},retMes:4}};
+function trmF(){return val("trm")||TRM0;}
 /* Costos de REFERENCIA, en moneda local: tarifa pública de Effi, envío nacional, sin descuento por volumen ni bodega.
    No son los costos del usuario: si guarda los suyos, mandan los suyos. dev: devueltos sobre entregados + devueltos, historial de enero a mayo de 2026. */
 var REF={
@@ -809,14 +819,15 @@ var REF={
 };
 REF.HN={v:"29 dic 2026",usd:1,flete:4.5,dev:30,comPct:4,retiro:3.39,retFijo:0,retMes:1,t:"Drop cobra un flete único de US$ 4,50 por envío, igual dentro de la ciudad que al interior. Un pedido devuelto paga ese mismo flete, sin comisión",
     f:". Incluye 2 intentos de entrega, un tercero sin costo si el cliente lo pide, y seguro por el valor contra entrega. Retiro 3,39% en cripto (3% más 13% sobre esa comisión); en Otros costos lo puede cambiar por transferencia al banco. Recaudo 4%. Devolución 30%: es el estimado general del país para arrancar. La real depende de cada tienda: cuando tenga sus primeros pedidos entregados y devueltos, ponga la suya. La cancelación de 5% es un supuesto. Fuente de los costos: Drop Honduras, 29 dic 2026."};
+REF["CO:effi"]={v:"1 sep 2026",flete:21550,dev:24.1,comPct:3.5,retiro:0,retFijo:4400,t:"Effi con Coordinadora, envío nacional de 1 a 2 kg: flete de $ 20.400 más $ 1.150 del seguro que deja gratis el regreso. El devuelto paga esos mismos $ 21.550, sin recaudo. Recaudo 3,5% (mínimo $ 4.450) y $ 4.400 por retiro. Para otra transportadora, zona, peso o descuento, use el ajuste rápido de Colombia en Otros costos",f:". Si su pedido vale más de $ 100.000 cobran además 1% de seguro. Si cambia el precio, toque «Usar estos costos» en el ajuste rápido para recalcular seguro y recaudo. Devolución 24,1%, del historial con Effi; cada tienda tiene la suya. Se suponen 4 retiros al mes y 5% de cancelación. No incluye bodega. Fuente: propuesta comercial de Effi del 1 sep 2026."};
 REF["GT:effi"]={v:"18 sep 2026",flete:35.5,dev:30,comPct:4,retiro:0,retFijo:8,t:"Effi con Cargo Expreso: flete de Q 35,50 fuera de la capital y Q 29,50 dentro (hay un botón en Otros costos), hasta 599 guías al mes. El devuelto paga el flete de ida, sin recaudo ni regreso. Recaudo 4% y Q 8 por retiro a un país donde opera Effi, como Colombia",f:". Devolución 30%, estimado general del país para arrancar; cada tienda tiene la suya. Seguro gratis hasta Q 700; por encima cobran 2% del valor declarado y no está sumado. No incluye bodega. Se suponen 4 retiros al mes y 5% de cancelación. Fuente: tarifa de Effi del 18 sep 2026, que no aclara si incluye IVA."};
 /* Plataformas de cada país. Los costos de la primera (def) van en REF[país]; los de las demás, en REF["país:plataforma"].
    Si una plataforma no está en REF, sus costos faltan: FALTA dice cuáles y cuáles ya se saben. */
-var PNOM={effi:"Effi",drop:"Drop",dropi:"Dropi",propio:"Los que ya tenía"};
-var PLAT={GT:{def:"drop",l:["drop","effi","dropi"]},CR:{def:"effi",l:["effi","drop"]},EC:{def:"effi",l:["effi","dropi"]}};
-var FALTA={"GT:dropi":{que:"el flete, lo que cobra un devuelto, el recaudo y el retiro",dev:30,comPct:0,retiro:0},"CR:drop":{que:"el flete y lo que cobra un devuelto. Ya están puestos el recaudo (4%) y el retiro en cripto (3,39%)",dev:38,comPct:4,retiro:3.39},"EC:dropi":{que:"el flete, el recaudo y si un pedido devuelto paga el flete de ida (Dropi indica que el regreso no se cobra). El retiro ya está: escójalo en Otros costos",dev:30,comPct:0,retiro:0}};
+var PNOM={mastershop:"Mastershop",dropanas:"Dropanas",effi:"Effi",drop:"Drop",dropi:"Dropi",propio:"Los que ya tenía"};
+var PLAT={GT:{def:"drop",l:["drop","effi","dropi"]},CR:{def:"effi",l:["effi","drop"]},EC:{def:"effi",l:["effi","dropi"]},CO:{def:"mastershop",l:["mastershop","effi","dropi"]},VE:{def:"dropanas",l:["dropanas"]},HN:{def:"drop",l:["drop"]},NI:{def:"drop",l:["drop"]},RD:{def:"effi",l:["effi"]},CL:{def:"dropi",l:["dropi"]}};
+var FALTA={"CO:dropi":{que:"el flete, el recaudo, lo que cobra un devuelto y el retiro",dev:20,comPct:0,retiro:0},"GT:dropi":{que:"el flete, lo que cobra un devuelto, el recaudo y el retiro",dev:30,comPct:0,retiro:0},"CR:drop":{que:"el flete y lo que cobra un devuelto. Ya están puestos el recaudo (4%) y el retiro en cripto (3,39%)",dev:38,comPct:4,retiro:3.39},"EC:dropi":{que:"el flete, el recaudo y si un pedido devuelto paga el flete de ida (Dropi indica que el regreso no se cobra). El retiro ya está: escójalo en Otros costos",dev:30,comPct:0,retiro:0}};
 function claveP(p,k){return !PLAT[p]||!k||k==="propio"||k===PLAT[p].def?p:p+":"+k;}
-function platDe(it){return PLAT[it.pais]?(PLAT[it.pais].l.indexOf(it.plataforma)>=0?it.plataforma:"propio"):"";}
+function platDe(it){return PLAT[it.pais]?PLAT[it.pais].l.length===1?PLAT[it.pais].def:(PLAT[it.pais].l.indexOf(it.plataforma)>=0?it.plataforma:"propio"):"";}
 function faltaP(it){var k=platDe(it);return !!k&&k!=="propio"&&!presetDe(claveP(it.pais,k))&&!(it.flete>0&&it.fleteDev>0);}
 function queFalta(it){var c=claveP(it.pais,platDe(it)),f=FALTA[c];return !f?"escribir sus costos":it.flete>0?"lo que cobra un pedido devuelto. Si no cobran nada, déjelo en 0 y toque «Guardar estos costos»":f.que;}
 function claveAct(){var p=$("presetPais").value;return p===$("pais").value?claveP(p,platDe({pais:p,plataforma:activo().plataforma})):p;}
@@ -830,17 +841,18 @@ function elegirPlat(k){
   a.costosPlat=a.costosPlat||{};
   if(faltaP({pais:p,plataforma:ant,flete:val("flete"),fleteDev:val("fleteDev")})&&!(val("flete")>0||val("retMes")>0))delete a.costosPlat[ant];else a.costosPlat[ant]=costosAhora();
   var x=costosDe(a,p,k),f=FALTA[claveP(p,k)]||{},v=enCap(x||{cancel:5,dev:f.dev||0,comPct:f.comPct||0,retiro:f.retiro||0});
+  if(x&&p==="CO"&&k==="effi"&&!a.costosPlat.effi&&!(state.presets&&state.presets["CO:effi"])){$("coT").value="coordinadora";coZonas();$("coK").value="1";$("coD").value="0";var cv=coVals(leer());if(cv.v>0){v.flete=enCap({flete:cv.ida/trmF()}).flete;v.fleteDev=enCap({flete:cv.dev/trmF()}).flete;v.comPct=cv.pct;}} /* con el precio puesto, seguro y minimo de recaudo exactos */
   if(v.otros===undefined&&val("otros")>0&&val("otros")===val("xDev"))v.otros=0; /* era la bodega de la otra plataforma */
   Object.keys(v).forEach(function(c){$(c).value=v[c];});
   a.plataforma=k; platVis(p); presetUI(); guardar();
   $("msg").textContent=x&&!faltaP(activo())?(k==="propio"?"Sus costos de antes":"Costos de "+PNOM[k])+" puestos en este producto.":"Faltan los costos de "+PNOM[k]+" en "+nomP(p)+".";
 }
-function platVis(p){var k=platDe({pais:p,plataforma:activo().plataforma});$("crBox").style.display=p==="CR"&&k!=="drop"?"":"none";$("gtBox").style.display=p==="GT"&&k==="effi"?"":"none";$("ecBox").style.display=p==="EC"&&k==="dropi"?"":"none";}
+function platVis(p){var k=platDe({pais:p,plataforma:activo().plataforma});$("crBox").style.display=p==="CR"&&k!=="drop"?"":"none";$("gtBox").style.display=p==="GT"&&k==="effi"?"":"none";$("ecBox").style.display=p==="EC"&&k==="dropi"?"":"none";$("coBox").style.display=p==="CO"&&k==="effi"?"":"none";}
 /* Tarjeta de la plataforma abierta: solo sus costos y su resultado. Las plataformas no se comparan entre sí (pedido del usuario, 30 dic). */
 function platRender(i,ok){
   var D=PLAT[i.pais],C=$("platCard"); C.style.display=D?"":"none"; if(!D)return;
   var act=platDe(i),L=(act==="propio"||(i.costosPlat||{}).propio?["propio"]:[]).concat(D.l),q=faltaP(i)?null:{x:i,r:ok?calc(i):null};
-  $("platTit").textContent="¿Con qué plataforma trabaja en "+nomP(i.pais)+"?";
+  var una1=D.l.length===1; $("platTit").textContent=una1?nomP(i.pais)+" con "+PNOM[D.def]:"¿Con qué plataforma trabaja en "+nomP(i.pais)+"?"; $("platSub").style.display=$("platTabs").style.display=una1?"none":"";
   $("platTabs").innerHTML=L.map(function(k){return "<button type='button' class='ptab"+(k===act?" on":"")+"' aria-pressed='"+(k===act)+"' data-pl='"+k+"'><b>"+PNOM[k]+"</b></button>";}).join("");
   function fila(n,v,c){return "<tr"+(c?" class='"+c+"'":"")+"><td>"+n+"</td><td>"+v+"</td></tr>";}
   function pc(v){return (+(+v||0).toFixed(2)).toLocaleString("es-CO")+"%";}
@@ -850,7 +862,7 @@ function platRender(i,ok){
     h="<tr><th>"+(act==="propio"?"Sus costos":"Costos con "+PNOM[act])+"</th><th></th></tr>"+fila("Flete",money(x.flete))+fila("Pedido devuelto",money(x.fleteDev+(x.xDev||0)))+fila("Recaudo",pc((x.comPct||0)+(x.plat||0)))+fila("Sacar la plata",a.join(" + ")||"0%")+fila("Devolución",pc(x.dev))+
       (q.r?fila("Le queda por entregado",money(q.r.unit),"tot")+fila("Margen neto",pct(q.r.margen))+fila("Ganancia del mes",money(q.r.util),"tot"):"");
   }
-  $("platTab").innerHTML=h;
+  $("platTab").innerHTML=h; coRender(i);
   $("platNote").innerHTML=!q?"<b>Faltan costos de "+PNOM[act]+":</b> "+queFalta(i)+".":act==="propio"?"Este producto sigue con los costos que usted ya tenía. Toque su plataforma para usar los de ella; los suyos quedan guardados en «"+PNOM.propio+"».":"";
 }
 /* Flete por venta cobrada = (fletes de entregados + fletes de devueltos) / pedidos entregados. */
@@ -891,11 +903,11 @@ function fleteRender(i,r){
   $("flReal").innerHTML=h; var u=a&&!a.mal; $("flUsarB").style.display=$("flUsarN").style.display=u?"":"none";
 }
 var DEVREF={PE:28};
-function refDe(p){var x=REF[p],t=x&&x.usd?1:(PAISES[p.slice(0,2)]||{}).tasa;return x&&t?{flete:x.flete/t,fleteDev:(x.fleteDev===undefined?x.flete:x.fleteDev)/t,fx:0,xDev:(x.xDev||0)/t,cancel:5,dev:x.dev,comPct:x.comPct,plat:0,retiro:x.retiro,retFijo:x.retFijo/t,retMes:x.retMes===undefined?4:x.retMes}:null;}
+function refDe(p){var x=REF[p],t=x&&x.usd?1:p.slice(0,2)==="CO"?trmF():(PAISES[p.slice(0,2)]||{}).tasa;return x&&t?{flete:x.flete/t,fleteDev:(x.fleteDev===undefined?x.flete:x.fleteDev)/t,fx:0,xDev:(x.xDev||0)/t,cancel:5,dev:x.dev,comPct:x.comPct,plat:0,retiro:x.retiro,retFijo:x.retFijo/t,retMes:x.retMes===undefined?4:x.retMes}:null;}
 function esRef(p){return !!REF[p]&&!(state.presets&&state.presets[p]);}
 function refTxt(p){return REF[p].f?REF[p].t+REF[p].f:REF[p].t+". En los devueltos se paga el flete de ida. Se suponen 4 retiros al mes y 5% de cancelación. No incluye bodega ni seguro. Fuente: tarifa pública de Effi, versión del "+REF[p].v+".";}
 function presetDe(p){return (state.presets&&state.presets[p])||PRESET0[p]||refDe(p);}
-function presetTxt(p){var x=presetDe(p);if(!x)return "";if(esRef(p))return "Costos de referencia, no los suyos: "+refTxt(p).replace(/<br>/g," ").replace(/<[^>]*>/g,"");if(p==="VE"&&!(state.presets&&state.presets.VE))return "Carga: flete de Dropanas al interior US$6,90 (en ciudad son US$5,90: hay un botón en Otros costos), devuelto US$6,90, devolución 38% (referencia de una tienda que opera allá; ponga la suya), cancelación 5%, sin cobro de recaudo ni plataforma y retiro 5%, con cada dólar costeado a $ 2.600, convertido a la moneda en que escribe.";if(p==="CO"&&!(state.presets&&state.presets.CO))return "Carga: flete $20.000, el devuelto paga ese mismo flete de ida (Mastershop no cobra nada más por devolver), devolución 20%, cancelación 5%, recaudo 4% (lo cobra la transportadora; Mastershop cobra 0%), retiro 0,4% (4x1000) y $4.500 de cobro del banco por cada retiro, con 4 retiros al mes (cámbielo según cuántos haga), convertido a la moneda en que escribe. Si su cuenta es de Bancolombia, la plata de Mastershop le llega entre 20 minutos y 1 hora después de pedir el retiro.";return "Carga: flete US$"+x.flete.toLocaleString("es-CO",{maximumFractionDigits:2})+", flete del devuelto US$"+x.fleteDev.toLocaleString("es-CO",{maximumFractionDigits:2})+", devolución "+x.dev+"%, cancelación "+x.cancel+"%, recaudo "+x.comPct+"%, plataforma "+x.plat+"% y retiro "+x.retiro+"% (convertido a la moneda en que escribe)."+(state.presets&&state.presets[p]?" Son los costos que usted guardó.":"");}
+function presetTxt(p){var x=presetDe(p);if(!x)return "";if(esRef(p))return "Costos de referencia, no los suyos: "+refTxt(p).replace(/<br>/g," ").replace(/<[^>]*>/g,"");if(p==="VE"&&!(state.presets&&state.presets.VE))return "Carga: flete de Dropanas al interior US$6,90 (en ciudad son US$5,90: hay un botón en Otros costos), devuelto US$6,90, devolución 38% (referencia de una tienda que opera allá; ponga la suya), cancelación 5%, sin cobro de recaudo ni plataforma y retiro 5%, con cada dólar costeado a $ 2.600, convertido a la moneda en que escribe.";if(p==="CO"&&!(state.presets&&state.presets.CO))return "Carga los costos con Mastershop: flete $20.000, el devuelto paga ese mismo flete de ida (Mastershop no cobra nada más por devolver), devolución 20%, cancelación 5%, recaudo 4% (lo cobra la transportadora; Mastershop cobra 0%), retiro 0,4% (4x1000) y $4.500 de cobro del banco por cada retiro, con 4 retiros al mes (cámbielo según cuántos haga), convertido a la moneda en que escribe. Si su cuenta es de Bancolombia, la plata de Mastershop le llega entre 20 minutos y 1 hora después de pedir el retiro.";return "Carga: flete US$"+x.flete.toLocaleString("es-CO",{maximumFractionDigits:2})+", flete del devuelto US$"+x.fleteDev.toLocaleString("es-CO",{maximumFractionDigits:2})+", devolución "+x.dev+"%, cancelación "+x.cancel+"%, recaudo "+x.comPct+"%, plataforma "+x.plat+"% y retiro "+x.retiro+"% (convertido a la moneda en que escribe)."+(state.presets&&state.presets[p]?" Son los costos que usted guardó.":"");}
 function nomP(p){return p==="CO"?"Colombia":(PAISES[p]||{}).nom||p;}
 function presetUI(){presetUI0();var p=$("presetPais").value,pr=p===$("pais").value&&platDe({pais:p,plataforma:activo().plataforma})==="propio";$("presetSave").style.display=pr?"none":"";if(pr){$("presetNi").style.display="none";$("niHint").textContent="Toque su plataforma en las pestañas de "+nomP(p)+" para cargar o guardar sus costos.";}}
 function presetUI0(){var p=claveAct(),nm=nomK(p);$("presetNi").textContent="Cargar costos de "+nm;$("presetNi").style.display=presetDe(p)?"":"none";$("presetSave").textContent="Guardar estos costos como los de "+nm;
@@ -1194,7 +1206,7 @@ $("rail").addEventListener("click",function(ev){
 function crearProducto(){
   var p=$("pais").value, z=PAISES[p], n;
   $("trm").value=TRM0; $("tasaNio").value=z?z.tasa:""; /* la pauta y los costos fijos se convierten con las tasas del país nuevo, no con las del producto que estaba abierto */
-  if(!z){n=base("p"+Date.now(),"Producto nuevo",0,tres(),0);n.pais="CO";n.cap="COP";n.reinv=20;var xc=presetDe("CO");if(xc){var tc=val("trm")||TRM0;n.flete=Math.round(xc.flete*tc);n.fleteDev=Math.round(xc.fleteDev*tc);n.xDev=Math.round((xc.xDev||0)*tc);n.fx=Math.round((xc.fx||0)*tc);n.cancel=xc.cancel;n.dev=xc.dev;n.comPct=xc.comPct;n.plat=xc.plat;n.retiro=xc.retiro;n.retFijo=Math.round((xc.retFijo||0)*tc);n.retMes=xc.retMes||0;}}
+  if(!z){n=base("p"+Date.now(),"Producto nuevo",0,tres(),0);n.pais="CO";n.plataforma=PLAT.CO.def;n.cap="COP";n.reinv=20;var xc=presetDe("CO");if(xc){var tc=val("trm")||TRM0;n.flete=Math.round(xc.flete*tc);n.fleteDev=Math.round(xc.fleteDev*tc);n.xDev=Math.round((xc.xDev||0)*tc);n.fx=Math.round((xc.fx||0)*tc);n.cancel=xc.cancel;n.dev=xc.dev;n.comPct=xc.comPct;n.plat=xc.plat;n.retiro=xc.retiro;n.retFijo=Math.round((xc.retFijo||0)*tc);n.retMes=xc.retMes||0;}}
   else{
     n=base("p"+Date.now(),"Producto nuevo · "+z.nom,0,tres(),0);
     n.pais=p;if(PLAT[p])n.plataforma=PLAT[p].def;n.cap=z.cod;n.tasaNio=z.tasa;n.trm=TRM0;
@@ -1269,6 +1281,35 @@ $("flUsar").addEventListener("click",function(){var a=flMes(1);if(!a||a.mal)retu
 $("platTabs").addEventListener("click",function(ev){var b=ev.target.closest("button");if(b)elegirPlat(b.getAttribute("data-pl"));});
 /* Drop: cripto (% sobre lo retirado) o transferencia (cobro fijo del banco, en dólares). */
 [["hnBox",3.39,37.5],["nicBox",3.39,20]].forEach(function(d){$(d[0]).addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;var c=b.getAttribute("data-ret")==="cripto";$("retiro").value=c?d[1]:0;$("retFijo").value=c?0:Math.round(d[2]*tasaBill($("cap").value)*100)/100;$("retMes").value=1;guardar();$("msg").textContent="Retiro cambiado en este producto.";});});
+/* Tarifas de Effi Colombia (propuesta comercial del 1 sep 2026), en pesos. z: flete por kilo, de 1 a 5 kg.
+   seg: % de seguro, desde que valor y minimo; ex: cargos fijos por guia; rd: el devuelto paga tambien el recaudo. */
+var COE={
+ coordinadora:{n:"Coordinadora",z:{"Nacional, zonal y otros":[20400,20400,28300,28300,28300],"Regional":[12100,12100,20900,20900,20900],"Local":[9600,9600,17300,17300,17300]},seg:[1,100000,0],ex:1150,exT:"seguro de devolución gratis",rec:function(v){return Math.max(4450,v*.035);},nota:"Con ese seguro el regreso no se cobra."},
+ inter:{n:"Interrapidísimo",z:{"Nacional municipal":[20000,29200,38400,47600,56800],"Nacional metropolitano":[17600,26800,36000,45200,54400],"Regional":[11600,19300,27000,34700,42400],"Local":[7900,11700,15500,19300,23100]},seg:[2,0,0],decl:[45000,45000,60000,60000,60000],rec:function(v){return v<=50000?2500:v*.05;},rd:1,nota:"No recibe líquidos. Desde 2 kg se usa el kilo adicional más caro de la zona."},
+ envia:{n:"Envía",z:{"Nacional":[16800,19300,21700,24100,26500],"Regional":[11600,14000,16400,18800,21300],"Urbano":[9100,11300,13500,15700,17900]},seg:[1,10000,0],ex:3000,exT:"manejo extra con recaudo",rec:function(v,z){var u=z==="Urbano";return v<50000?Math.max(u?2500:3000,v*.035):v<101000?Math.max(u?3000:3500,v*.035):v<201000?Math.max(u?3500:4000,v*.035):v<501000?Math.max(u?6000:7000,v*.033):v<801000?Math.max(u?14000:16000,v*.032):Math.max(u?20000:24000,v*.03);},nota:"Máximo 45 cm por lado. El manejo extra se cuenta también en el devuelto, para no quedarse corto."},
+ servientrega:{n:"Servientrega",z:{"Nacional y capital":[19400,23800,28200,32600,37000],"Territorial":[22600,27500,32400,37300,42200],"Zonal":[17000,20800,24600,28400,32200],"Urbano":[10500,13500,16500,19500,22500]},seg:[1,0,500],rec:function(v){return Math.max(4500,v*.035);},rd:1,nota:"Si va en caja, cobran mínimo 3 kg."},
+ domina:{n:"Domina",z:{"Nacional":[16700,16700,16700,24500,24500],"Regional":[13100,13100,13100,18900,18900],"Urbano":[9300,9300,9300,15000,15000],"Zonal":[32900,32900,32900,44300,44300]},seg:[1,100000,0],rec:function(v){return Math.max(3500,v*(v<=165000?.035:.025));},nota:"Llega a 194 municipios."},
+ tcc:{n:"TCC",z:{"Regional y nacional":[16500,18700,24200,24900,25400],"Zonal":[23100,28500,33900,34800,36600],"Urbano":[15900,18100,23600,24400,24800]},seg:[1,0,1000],rec:function(v){return Math.max(3500,v*.035);},rd:1,nota:""}};
+function coCalc(t,z,kg,desc,v){
+  var T=COE[t],f=Math.ceil(T.z[z][kg-1]*(1-desc/100)/100-1e-9)*100,dv=Math.max(v,T.decl?T.decl[kg-1]:0),sg=dv>T.seg[1]?Math.max(T.seg[2],dv*T.seg[0]/100):0,rc=T.rec(v,z);
+  sg=Math.round(sg);rc=Math.round(rc);var ida=f+sg+(T.ex||0);
+  return {f:f,sg:sg,ex:T.ex||0,rc:rc,ida:ida,dev:ida+(T.rd?rc:0),pct:v>0?Math.round(rc/v*1e4)/100:3.5};
+}
+function coZonas(){var T=COE[$("coT").value];$("coZ").innerHTML=Object.keys(T.z).map(function(z){return "<option>"+z+"</option>";}).join("");}
+function coVals(i){var r=calc(i),v=r.filas.length?r.ticket/tasaBill($("cap").value)*trmF():0;return Object.assign(coCalc($("coT").value,$("coZ").value,+$("coK").value,+$("coD").value,v),{v:v});}
+function coRender(i){
+  if(i.pais!=="CO"||platDe(i)!=="effi")return; var c=coVals(i),T=COE[$("coT").value],m=function(x){return "$ "+Math.round(x).toLocaleString("es-CO");};
+  $("coUsar").disabled=!(c.v>0);
+  $("coDet").innerHTML=!(c.v>0)?"Escriba el precio de su producto para calcular el seguro y el recaudo.":"Pedido de "+m(c.v)+": flete "+m(c.f)+(c.sg?" + seguro "+m(c.sg):"")+(c.ex?" + "+T.exT+" "+m(c.ex):"")+" = <b>"+m(c.ida)+"</b>. Recaudo <b>"+m(c.rc)+"</b> ("+c.pct.toLocaleString("es-CO")+"%). Si se devuelve paga <b>"+m(c.dev)+"</b>"+(T.rd?", con el recaudo incluido":"")+". "+T.nota;
+}
+$("coT").innerHTML=Object.keys(COE).map(function(k){return "<option value='"+k+"'>"+COE[k].n+"</option>";}).join("");
+$("coK").innerHTML=[1,2,3,4,5].map(function(k){return "<option value='"+k+"'>"+(k===1?"Hasta 1 kg":k+" kg")+"</option>";}).join("");
+coZonas();
+["coT","coZ","coK","coD"].forEach(function(id){$(id).addEventListener("change",function(ev){ev.stopPropagation();if(id==="coT")coZonas();coRender(leer());});$(id).addEventListener("input",function(ev){ev.stopPropagation();});});
+$("coBox").addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;var k=tasaBill($("cap").value)/trmF(),q=Math.pow(10,(MON[$("cap").value]||MON.COP).dec),m=function(x){return Math.round(x*k*q)/q;},w=b.getAttribute("data-cob");
+  if(w!==null)$("otros").value=$("xDev").value=m(+w);
+  else{var c=coVals(leer());$("flete").value=m(c.ida);$("fleteDev").value=m(c.dev);$("comPct").value=c.pct;}
+  guardar();$("msg").textContent=w!==null?"Costo cambiado en este producto.":"Costos de "+COE[$("coT").value].n+" con Effi puestos en este producto.";});
 [["rdBox","data-rd","RD"],["crBox","data-cr","CR"],["gtBox","data-gt","GT"],["ecBox","data-ec","EC"]].forEach(function(d){$(d[0]).addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;var a=b.getAttribute(d[1]).split(":"),k=tasaBill($("cap").value)/PAISES[d[2]].tasa,m=function(x){return Math.round(x*k*100)/100;};if(a[0]==="flete"){$("flete").value=$("fleteDev").value=m(+a[1]);}else if(a[0]==="bodega"){$("otros").value=$("xDev").value=m(+a[1]);}else{$("retiro").value=+a[1];$("retFijo").value=m(+a[2]);$("retMes").value=4;}guardar();$("msg").textContent="Costo cambiado en este producto.";});});
 $("clBox").addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;$("retiro").value=b.getAttribute("data-ret");$("retFijo").value=0;guardar();$("msg").textContent="Retiro cambiado en este producto.";});
 $("veBox").addEventListener("click",function(ev){

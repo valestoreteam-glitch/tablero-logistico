@@ -8,7 +8,7 @@ type Preset = Record<string, number>;
 export type Estado = { items: Producto[]; activo: string | null; presets?: Record<string, Preset>; [campo: string]: unknown };
 
 const esObjeto = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
-const PLATAFORMAS = ["effi", "drop", "dropi", "propio"];
+const PLATAFORMAS = ["mastershop", "effi", "drop", "dropi", "dropanas", "propio"];
 const PROHIBIDAS = new Set(["__proto__", "constructor", "prototype"]);
 
 function numeros(x: Record<string, unknown>): Preset {
@@ -54,7 +54,7 @@ export function leerRespaldo(texto: string): Estado {
   const malos = items.filter((p) => !p).length;
   if (malos) throw new Error(`${malos} de ${items.length} productos del respaldo no se pueden leer. No se cambió nada.`);
   const presets: Record<string, Preset> = {};
-  if (esObjeto(datos.presets)) for (const [k, v] of Object.entries(datos.presets)) if (/^[A-Z]{2}(:(effi|drop|dropi))?$/.test(k) && esObjeto(v)) presets[k] = numeros(v);
+  if (esObjeto(datos.presets)) for (const [k, v] of Object.entries(datos.presets)) if (/^[A-Z]{2}(:(mastershop|effi|drop|dropi|dropanas))?$/.test(k) && esObjeto(v)) presets[k] = numeros(v);
   return {
     ...numeros(datos),
     moneda: typeof datos.moneda === "string" && /^[A-Z]{3}$/.test(datos.moneda) ? datos.moneda : "COP",
