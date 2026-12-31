@@ -22,10 +22,10 @@ function Formulario() {
     });
     setEspera(false);
     if (res.ok) {
-      window.location.href = "/";
+      window.location.href = ((await res.json()) as { destino?: string }).destino ?? "/";
       return;
     }
-    setError(res.status === 503 ? "Falta configurar el acceso en el servidor." : "Clave incorrecta.");
+    setError(res.status === 503 ? "Falta configurar el acceso en el servidor." : res.status === 401 ? "Clave incorrecta." : "No se pudo revisar la clave. Intente de nuevo.");
   }
 
   return (
@@ -33,9 +33,9 @@ function Formulario() {
       <form className="panel" onSubmit={entrar}>
         <div className="ojo">VALESTORETEAM</div>
         <h1>Acceso al tablero</h1>
-        <p>Escriba la clave del equipo para ver la sala de control.</p>
+        <p>Escriba su clave personal o la clave del equipo.</p>
         {falta && <p>Falta configurar el acceso en el servidor.</p>}
-        <input className="buscador" type="password" autoComplete="current-password" value={clave} onChange={(ev) => setClave(ev.target.value)} aria-label="Clave del equipo" disabled={falta} />
+        <input className="buscador" type="password" autoComplete="current-password" value={clave} onChange={(ev) => setClave(ev.target.value)} aria-label="Clave" disabled={falta} />
         <button className="boton" type="submit" disabled={espera || falta}>{espera ? "Revisando…" : "Entrar"}</button>
         {error && <p>{error}</p>}
       </form>

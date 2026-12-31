@@ -31,8 +31,9 @@ export function limpiar(dato: unknown): Registros {
   return r;
 }
 
-export function leer(): Registros {
-  try { return limpiar(JSON.parse(localStorage.getItem(CLAVE) ?? "{}")); } catch { return {}; }
+/** `clave`: con cuenta, cada persona guarda aparte aunque compartan el navegador. */
+export function leer(clave = CLAVE): Registros {
+  try { return limpiar(JSON.parse(localStorage.getItem(clave) ?? "{}")); } catch { return {}; }
 }
 
 export function errorDe(r: Registro): string | null {
