@@ -1,0 +1,28 @@
+.fl-sep { margin-top: 12px; }
+.fl-cifras, .fl-tablas { display: grid; gap: 12px; }
+.fl-cifras { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); margin-top: 8px; }
+.fl-tablas { grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
+.fl-cifras p { margin: 4px 0; }
+.fl-cifras .fl-num { font-size: clamp(30px, 4vw, 42px); font-weight: 800; margin: 8px 0 2px; font-variant-numeric: tabular-nums; }
+.fl-principal { border-color: var(--cian); }
+.fl-principal .fl-num { color: var(--cian); }
+.fl-tabla { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 15px; }
+.fl-tabla th, .fl-tabla td { padding: 7px 6px; border-bottom: 1px solid rgba(148, 163, 184, .16); text-align: right; font-variant-numeric: tabular-nums; }
+.fl-tabla th:first-child { text-align: left; font-weight: 600; }
+.fl-tabla small { display: block; font-size: 12px; font-weight: 400; color: var(--suave); }
+.fl-tabla .fl-sin, .fl-sin { color: var(--tenue); }
+.fl-tabla .fl-sube, .fl-tabla .fl-baja { font-weight: 700; }
+.fl-sube { color: var(--rojo); }
+.fl-baja { color: var(--verde); }
+.fl-aviso { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; border-color: var(--amarillo); }
+.fl-aviso p { margin: 0; flex: 1 1 320px; font-size: 17px; }
+.fl-demo { padding: 10px 14px; border-radius: 12px; background: var(--amarillo); color: #1c1400; font-weight: 700; }
+@media (max-width: 480px) { .fl-tabla { font-size: 14px; } .fl-tabla th, .fl-tabla td { padding: 7px 3px; } }
+.fl-chips .chip { display: inline-flex; align-items: center; gap: 8px; }
+.fl-mano summary { cursor: pointer; font-size: 19px; font-weight: 700; min-height: 32px; }
+.fl-campos { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); align-items: end; margin: 12px 0; }
+.fl-campos label { display: grid; gap: 6px; font-size: 15px; }
+.fl-campos input, .fl-campos select { width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(148, 163, 184, .45); background: #0b1428; color: inherit; font: inherit; font-size: 16px; }
+.fl-escritos { list-style: none; margin: 14px 0 0; padding: 0; }
+.fl-escritos li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid rgba(148, 163, 184, .16); }
+.fl-escritos span { flex: 1 1 240px; }

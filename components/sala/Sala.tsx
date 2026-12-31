@@ -121,8 +121,11 @@ export function Sala() {
         </div>
         <p className={`h-vivo ${linea.estado}`}>{vivo}. {linea.nota}</p>
         <p className="h-reloj">{reloj}</p>
-        <a className="h-ir" href="/calculadora">Calculadora de rentabilidad</a>
-        <a className="h-ir" href="/mi-operacion">Mi operación</a>
+        <nav className="h-irs" aria-label="Secciones">
+          <a className="h-ir" href="/calculadora">Calculadora de rentabilidad</a>
+          <a className="h-ir" href="/fletes">Fletes mes a mes</a>
+          <a className="h-ir" href="/mi-operacion">Mi operación</a>
+        </nav>
       </header>
 
       <Bienvenida />

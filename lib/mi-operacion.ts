@@ -7,7 +7,7 @@ import type { FilaMes } from "@/lib/resumen-mes";
 
 export const CLAVE = "vale-mi-operacion-v1";
 /** null = no lo ha escrito. No es lo mismo que cero. */
-export type Registro = { despachadas: number | null; entregadas: number | null; devueltas: number | null };
+export type Registro = { despachadas: number | null; entregadas: number | null; devueltas: number | null; /** Día en que se subió el reporte del que salieron. Sin él, se escribieron a mano. */ reporte?: string };
 /** Clave: «2027-01|Guatemala|effi». */
 export type Registros = Record<string, Registro>;
 export const CAMPOS = ["despachadas", "entregadas", "devueltas"] as const;
@@ -25,6 +25,7 @@ export function limpiar(dato: unknown): Registros {
     if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(mes) || !Object.hasOwn(PLATAFORMAS_PAIS, pais ?? "") || !Object.hasOwn(PLATAFORMA, plat ?? "") || !v || typeof v !== "object") continue;
     const f = v as Record<string, unknown>;
     const reg: Registro = { despachadas: numero(f.despachadas), entregadas: numero(f.entregadas), devueltas: numero(f.devueltas) };
+    if (typeof f.reporte === "string" && /^\d{4}-\d{2}-\d{2}$/.test(f.reporte)) reg.reporte = f.reporte;
     if (CAMPOS.some((c) => reg[c] != null)) r[claveDe(mes, pais, plat)] = reg;
   }
   return r;

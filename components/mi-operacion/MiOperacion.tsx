@@ -13,6 +13,7 @@ import ni from "@/public/banderas/ni.svg";
 import pe from "@/public/banderas/pe.svg";
 import ve from "@/public/banderas/ve.svg";
 import { Comparacion, SelectorMes } from "@/components/sala/Comparacion";
+import { SubirReporte, type Cambio } from "./SubirReporte";
 import { CAMPOS, CLAVE, claveDe, errorDe, filasDe, leer, limpiar, VACIO, type Registros } from "@/lib/mi-operacion";
 import { PLATAFORMA, PLATAFORMAS_PAIS, plataformasDe } from "@/lib/plataformas-pais";
 import { cerradas, mesActual, moverMes, nombreMes, pctDevolucion } from "@/lib/resumen-mes";
@@ -23,6 +24,8 @@ const BANDERA: Record<string, StaticImageData> = { Colombia: co, Guatemala: gt, 
 const PAISES = Object.keys(PLATAFORMAS_PAIS);
 const ROTULO = { despachadas: "Guías despachadas", entregadas: "Entregadas", devueltas: "Devueltas" };
 const CLAVE_PAIS = "vale-mi-operacion-pais";
+
+const fecha = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString("es-CO", { day: "numeric", month: "long" });
 
 // eslint-disable-next-line @next/next/no-img-element
 const Bandera = ({ pais }: { pais: string }) => <img src={BANDERA[pais].src} alt="" width={28} height={21} />;
@@ -55,10 +58,21 @@ export function MiOperacion() {
     if (!reg) return;
     const limpio = texto.replace(/\D/g, "").slice(0, 7);
     const k = claveDe(mes, pais, plat);
-    const fila = { ...(reg[k] ?? VACIO), [campo]: limpio === "" ? null : Number(limpio) };
+    const fila = { ...(reg[k] ?? VACIO), reporte: undefined, [campo]: limpio === "" ? null : Number(limpio) };
     const nuevo = { ...reg };
     if (CAMPOS.some((c) => fila[c] != null)) nuevo[k] = fila; else delete nuevo[k];
     guardar(nuevo);
+  };
+
+  const aplicar = (plat: string, cambios: Cambio[]) => {
+    if (!reg || !cambios.length) return;
+    const nuevo = { ...reg };
+    for (const c of cambios) nuevo[claveDe(c.mes, c.pais, plat)] = { ...c.total, reporte: new Date().toLocaleDateString("en-CA") };
+    guardar(nuevo);
+    // Se muestra lo que se acaba de cargar.
+    const ultimo = cambios.find((c) => c.mes === mes && c.pais === pais) ?? cambios[cambios.length - 1];
+    if (ultimo.pais !== pais) elegir(ultimo.pais);
+    setMes(ultimo.mes);
   };
 
   const filas = useMemo(() => (reg && mes ? filasDe(reg, pais, mes) : []), [reg, pais, mes]);
@@ -94,9 +108,10 @@ export function MiOperacion() {
 
   return (
     <main className="mo">
+      <a className="mo-volver" href="/"><span aria-hidden="true">←</span> Volver al panel central</a>
       <header>
         <h1>Mi operación</h1>
-        <p>Escriba las guías que despachó en el mes y cómo terminaron. Empiece el mes en que empiece a pautar: los meses sin datos quedan vacíos y no cuentan como cero.</p>
+        <p>Suba el reporte de guías que descarga de su plataforma y los números se llenan solos. Empiece el mes en que empiece a pautar: los meses sin datos quedan vacíos y no cuentan como cero.</p>
       </header>
 
       <nav className="mo-paises" aria-label="País">
@@ -112,19 +127,24 @@ export function MiOperacion() {
         <SelectorMes mes={mes} texto={nombreMes(mes)} onCambio={(n) => setMes(moverMes(mes, n))} tope={mes >= mesActual()} />
       </section>
 
-      <section className="mo-fichas" aria-label="Escriba sus guías">
+      <section className="mo-fichas" aria-label="Sus guías por plataforma">
         {plataformas.map((id) => {
           const r = reg[claveDe(mes, pais, id)] ?? VACIO;
           const e = errorDe(r);
           return (
             <fieldset key={id} style={{ ["--c" as string]: PLATAFORMA[id].color }}>
               <legend>{PLATAFORMA[id].nombre}</legend>
-              {CAMPOS.map((c) => (
-                <label key={c} htmlFor={`${id}-${c}`}>
-                  {ROTULO[c]}
-                  <input id={`${id}-${c}`} inputMode="numeric" autoComplete="off" value={r[c] ?? ""} onChange={(ev) => escribir(id, c, ev.target.value)} aria-invalid={!!e} />
-                </label>
-              ))}
+              <SubirReporte key={pais} plataforma={id} pais={pais} registros={reg} onAplicar={(c) => aplicar(id, c)} />
+              <details open={!r.reporte && r.despachadas != null}>
+                <summary>{r.reporte ? "Corregir los números a mano" : "No tengo el reporte: escribirlo a mano"}</summary>
+                {CAMPOS.map((c) => (
+                  <label key={c} htmlFor={`${id}-${c}`}>
+                    {ROTULO[c]}
+                    <input id={`${id}-${c}`} inputMode="numeric" autoComplete="off" value={r[c] ?? ""} onChange={(ev) => escribir(id, c, ev.target.value)} aria-invalid={!!e} />
+                  </label>
+                ))}
+              </details>
+              {r.reporte && <p className="mo-origen">{nombreMes(mes)}: {r.despachadas?.toLocaleString("es-CO")} guías, del reporte subido el {fecha(r.reporte)}.</p>}
               {e && <p role="alert">{e}</p>}
             </fieldset>
           );
@@ -133,7 +153,7 @@ export function MiOperacion() {
 
       <section className="mo-resumen">
         <h2>{plataformas.length > 1 ? "Sus plataformas, lado a lado" : "Su resumen"} · {nombreMes(mes)}</h2>
-        <Comparacion filas={filas} pais={pais} mes={mes} vacio="Escriba arriba sus guías despachadas y aquí aparece el resumen." />
+        <Comparacion filas={filas} pais={pais} mes={mes} vacio="Suba arriba el reporte de su plataforma y aquí aparece el resumen." />
       </section>
 
       {meses.length > 0 && (
@@ -152,7 +172,7 @@ export function MiOperacion() {
       )}
 
       <footer>
-        <p>Sus datos se guardan solos y únicamente en este navegador: nadie más los ve. Si borra el historial o cambia de equipo se pierden, así que descargue un respaldo cada mes.</p>
+        <p>Los reportes se leen en su propio equipo y no se envían a ninguna parte: de ellos solo se guardan los totales, únicamente en este navegador. Nadie más los ve. Si borra el historial o cambia de equipo se pierden, así que descargue un respaldo cada mes.</p>
         <div>
           <button type="button" onClick={descargar} disabled={!Object.keys(reg).length}>Descargar respaldo</button>
           <button type="button" onClick={() => archivo.current?.click()}>Traer respaldo</button>
