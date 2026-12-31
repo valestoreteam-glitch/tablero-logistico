@@ -27,7 +27,7 @@ export const PAISES: Pais[] = [
     nombre: "Colombia",
     bandera: "🇨🇴",
     moneda: "COP",
-    plataforma: "Effi y Mastershop",
+    plataforma: "Mastershop, Effi y Dropi",
     transp: ["Envía", "Interrapidísimo", "Coordinadora", "Domina", "Servientrega", "TCC", "99 Minutos", "Swayp", "Packing to go"],
     estado: "Con historial de guías y semáforo de ciudades",
     falta: "Recaudo, cancelaciones antes del envío y novedades resueltas se llenan con la operación en vivo. El despacho de respaldo es solo del 1 al 5 de marzo de 2026.",
