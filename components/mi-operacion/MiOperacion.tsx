@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { StaticImageData } from "next/image";
 import cl from "@/public/banderas/cl.svg";
@@ -108,7 +109,7 @@ export function MiOperacion() {
 
   return (
     <main className="mo">
-      <a className="mo-volver" href="/"><span aria-hidden="true">←</span> Volver al panel central</a>
+      <Link className="mo-volver" href="/" prefetch={false}><span aria-hidden="true">←</span> Volver al panel central</Link>
       <header>
         <h1>Mi operación</h1>
         <p>Suba el reporte de guías que descarga de su plataforma y los números se llenan solos. Empiece el mes en que empiece a pautar: los meses sin datos quedan vacíos y no cuentan como cero.</p>

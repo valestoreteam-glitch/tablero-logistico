@@ -140,7 +140,7 @@ const donde = (enc: string[], nombres: string[]) => { for (const n of nombres) {
 /** Busca la fila de encabezados y las columnas. null = no las reconoce y hay que preguntar. */
 export function reconocer(t: Tabla, plataforma: string): { fila: number; col: Columnas } | null {
   for (let f = 0; f < Math.min(20, t.filas.length); f++) {
-    const enc = t.filas[f].map(limpio);
+    const enc = t.filas[f].map((x) => limpio(String(x).replace(/\(.*?\)/g, "")));
     const fecha = donde(enc, FECHA);
     if (fecha < 0) continue;
     for (const n of ESTADO) {
