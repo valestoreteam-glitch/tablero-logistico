@@ -1,6 +1,6 @@
 // Guatemala: municipios y poblados por transportadora, y lectura de la dirección del cliente.
 import datos from "@/data/guatemala.json";
-import { cargar, crearRespuesta, porPoblado, type LugarCob } from "@/lib/cobertura-lugares";
+import { cargar, deUnLado, porPoblado, type LugarCob } from "@/lib/cobertura-lugares";
 import { crearLector, limpio, type LecturaLugar } from "@/lib/leer-direccion";
 
 export const DATOS_GT = cargar(datos);
@@ -28,4 +28,6 @@ export function leerDireccionGT(texto: string): LecturaLugar<LugarCob> {
   return { ...l, lugar: v[0], otros: v.slice(1, 6), dudoso: true, aviso: p.lugares.length ? `La dirección no trae el municipio, pero nombra ${p.nombre}. Confirme el municipio con el cliente.` : l.aviso || "La dirección solo dice Guatemala. Confirme el municipio o la zona con el cliente." };
 }
 
-export const responderGT = crearRespuesta(DATOS_GT, { nota: "Primero la que entrega a domicilio. El flete es de Q35 con cualquiera de las dos, sin importar la distancia. Las agencias son de Cargo Expreso, de la lista de Effi." });
+const CAEX = "Cargo Expreso (CAEX)";
+export const EFFI_GT = deUnLado(DATOS_GT, [CAEX], { nota: "Con Effi sale por Cargo Expreso. Las agencias son de su lista." });
+export const DROP_GT = deUnLado(DATOS_GT, ["Forza", CAEX], { nota: "Primero la que entrega a domicilio. El flete es de Q35 con cualquiera de las dos, sin importar la distancia. Las agencias son de Cargo Expreso." });

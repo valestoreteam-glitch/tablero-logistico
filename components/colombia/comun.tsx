@@ -37,18 +37,6 @@ export function leerBaseCO(texto: string): LecturaLugar<CiudadCO> {
   return l.lugar?.soloEffi ? { ...l, lugar: null, otros: [], dudoso: false } : l;
 }
 
-/** Lo que todavía no se tiene de esta plataforma y de dónde se saca. */
-export function Falta({ con, datos }: { con: string; datos: [string, string][] }) {
-  return (
-    <div className="panel" style={{ marginTop: 12, borderColor: COL.amarillo }}>
-      <h2>Lo que falta de {con}</h2>
-      <div className="rejilla" style={{ marginTop: 10 }}>
-        {datos.map(([n, v]) => <div key={n} className="caja" style={{ cursor: "default" }}><div style={{ fontWeight: 800 }}>{n}</div><div className="nota" style={{ marginTop: 6 }}><b>Cómo se consigue:</b> {v}</div></div>)}
-      </div>
-    </div>
-  );
-}
-
 const CAMPO = { padding: "10px 12px", borderRadius: 12, border: "1px solid rgba(34,211,238,.45)", background: "#06122a", color: "inherit", font: "inherit", fontSize: 16, width: "min(100%, 320px)" } as const;
 
 /** Todas las ciudades de una plataforma, en baldosas de color. */

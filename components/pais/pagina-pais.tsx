@@ -5,6 +5,8 @@ import { Bandera } from "@/components/Bandera";
 import { PanelEffi } from "@/components/effi/PanelEffi";
 import { CoberturaPais } from "@/components/pais/cobertura-pais";
 import { CostosPais } from "@/components/pais/costos-pais";
+import { Falta } from "@/components/pais/falta";
+import type { Plataforma } from "@/components/pais/lados";
 import { DireccionPais, type Respuesta } from "@/components/pais/direccion-pais";
 import { EffiPais } from "@/components/pais/effi-pais";
 import { PropuestaLogistica } from "@/components/propuesta/PropuestaLogistica";
@@ -20,14 +22,16 @@ export type ConfigPais = {
   nombre: string;
   /** Botones para cambiar de plataforma, debajo del encabezado. */
   pestanas?: ReactNode;
+  /** Lado que se está viendo: solo sale lo de esa plataforma. */
+  con?: Plataforma;
+  /** Lo que todavía no se tiene de esa plataforma y cómo se consigue. */
+  falta?: [string, string][];
   plataforma: string;
   moneda: string;
   /** Costos iguales para todo el país: nombre y valor. */
   costos?: [string, string][];
   /** Con qué plataforma son esos costos, si no aplican a todas. */
   costosCon?: string;
-  /** Costos con otra plataforma del mismo país, en su propio cuadro. */
-  otrosCostos?: { con: string; costos: [string, string][] };
   /** Las que escriben novedades; casi siempre las mismas de la cobertura. */
   transportadoras: string[];
   datos: DatosCob;
@@ -50,6 +54,7 @@ export type ConfigPais = {
 
 /** Página de un país con cobertura por lugar. Cada país va en la suya, independiente de los demás. */
 export function PaginaPais({ c }: { c: ConfigPais }) {
+  const conEffi = !c.con || c.con === "effi";
   return (
     <main className="tablero">
       <header className="marca">
@@ -66,13 +71,13 @@ export function PaginaPais({ c }: { c: ConfigPais }) {
       <div style={{ marginTop: 12 }}>
         <DireccionPais id={`direccion-${c.id}`} lugarTxt={c.lugar[0]} division={c.division} ejemplo={c.ejemploDireccion} leer={c.leer} responder={c.responder} sector={c.sector} numeroTxt={c.numeroTxt} sinTxt={c.sinTxt} />
       </div>
-      <PropuestaLogistica pais={c.id} />
-      {c.effi && <PanelEffi pais={c.effi} />}
+      <PropuestaLogistica key={c.con} pais={c.id} solo={c.con} />
+      {conEffi && c.effi && <PanelEffi pais={c.effi} />}
       <NovedadPais id={`novedad-${c.id}`} ejemplo={c.ejemploNovedad} transportadoras={c.transportadoras} diccionarios={c.diccionarios ?? []} comunes={NOVEDADES_COMUNES} palabras={c.palabras} />
       {c.costos && <CostosPais titulo={`Costos en ${c.nombre}${c.costosCon ? ` con ${c.costosCon}` : ""}`} costos={c.costos} />}
-      {c.otrosCostos && <CostosPais titulo={`Costos en ${c.nombre} con ${c.otrosCostos.con}`} costos={c.otrosCostos.costos} />}
-      <EffiPais pais={c.nombre} />
+      {conEffi && <EffiPais pais={c.nombre} />}
       <CoberturaPais datos={c.datos} pais={c.nombre} uno={c.lugar[0]} varios={c.lugar[1]} division={c.division} />
+      {c.falta && <Falta con={c.plataforma} datos={c.falta} />}
     </main>
   );
 }

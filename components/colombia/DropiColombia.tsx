@@ -1,7 +1,9 @@
 "use client";
 
-import { ANTICIPO, BARRIO, Ciudades, EJEMPLO_CO, Falta, leerBaseCO, oficinasDe, pagoDe } from "@/components/colombia/comun";
+import { ANTICIPO, BARRIO, Ciudades, EJEMPLO_CO, leerBaseCO, oficinasDe, pagoDe } from "@/components/colombia/comun";
+import { CostosPais } from "@/components/pais/costos-pais";
 import { DireccionPais, type Respuesta } from "@/components/pais/direccion-pais";
+import { Falta } from "@/components/pais/falta";
 import { NovedadPais } from "@/components/pais/novedad-pais";
 import { CIUDADES_CO, COLUMNAS_CO, type CiudadCO } from "@/lib/colombia";
 import { DICCIONARIOS_CO } from "@/lib/diccionarios-co";
@@ -9,12 +11,12 @@ import { f1 } from "@/lib/formato";
 import { NOVEDADES_COMUNES } from "@/lib/novedades-comunes";
 import { colorDeTasa } from "@/lib/paises";
 
+const COSTOS: [string, string][] = [["Recaudo", "4 %"], ["Retiro del dinero", "cerca de $4.400 por retiro"], ["Flete y devuelto", "todavía sin dato"]];
 const CARPETA = "está en la carpeta de Drive que Dropi comparte de Colombia, como la que ya usamos de Ecuador";
 const FALTA: [string, string][] = [
-  ["Flete por transportadora y ciudad", "con el cotizador de Dropi Colombia. Solo tenemos una guía suya: Interrapidísimo, $23.585, febrero de 2026"],
-  ["Cuánto cobra por el recaudo", "en la tabla de tarifas de Dropi Colombia"],
-  ["Cuánto cobra un pedido devuelto", "en la tabla de tarifas de Dropi Colombia"],
-  ["Retiro del dinero: costo y tiempo", "con una captura de la pantalla de retiros de Dropi Colombia"],
+  ["Flete por transportadora y ciudad", "del historial de su cuenta de Dropi o con el cotizador. Solo tenemos una guía suya: Interrapidísimo, $23.585, febrero de 2026"],
+  ["Cuánto cobra un pedido devuelto", "del historial de su cuenta de Dropi o de su tabla de tarifas"],
+  ["Cuánto tarda el retiro", "se ve en la pantalla de retiros de Dropi Colombia"],
   ["Semáforo de ciudades al día", `el que tenemos es de marzo de 2024; el nuevo ${CARPETA}`],
   ["Cobertura, días de entrega y condiciones de cada transportadora", CARPETA],
   ["Reclamos e indemnizaciones: plazos y pasos", CARPETA],
@@ -37,6 +39,7 @@ export function DropiColombia() {
     <>
       <DireccionPais id="direccion-colombia-dropi" lugarTxt="ciudad" ejemplo={EJEMPLO_CO} leer={leerBaseCO} responder={responder} sector={BARRIO} sinTxt="Si está bien escrita y no aparece, no está en el semáforo de Dropi: confirme en Dropi antes de despachar." />
       <NovedadPais id="novedad-colombia-dropi" ejemplo="Coordinadora: cliente no se encuentra, no cancela el recaudo" transportadoras={COLUMNAS_CO} diccionarios={DICCIONARIOS_CO} comunes={NOVEDADES_COMUNES} />
+      <CostosPais titulo="Costos con Dropi" costos={COSTOS} />
       <Falta con="Dropi" datos={FALTA} />
       <div className="panel" style={{ marginTop: 12 }}>
         <h2>Beneficio de Unmerco si vende por Dropi</h2>

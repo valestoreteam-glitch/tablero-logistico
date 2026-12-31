@@ -1,9 +1,10 @@
 "use client";
 
-import { ANTICIPO, BARRIO, Ciudades, EJEMPLO_CO, Falta, oficinasDe } from "@/components/colombia/comun";
+import { ANTICIPO, BARRIO, Ciudades, EJEMPLO_CO, oficinasDe } from "@/components/colombia/comun";
 import { PanelEffi } from "@/components/effi/PanelEffi";
 import { DireccionPais, type Respuesta } from "@/components/pais/direccion-pais";
 import { EffiPais } from "@/components/pais/effi-pais";
+import { Falta } from "@/components/pais/falta";
 import { NovedadPais } from "@/components/pais/novedad-pais";
 import { PropuestaLogistica } from "@/components/propuesta/PropuestaLogistica";
 import { COBERTURA_CO, fueraDeBase, leerDireccionCO, type CiudadCO } from "@/lib/colombia";
@@ -46,7 +47,7 @@ export function EffiColombia() {
   return (
     <>
       <DireccionPais id="direccion-colombia-effi" lugarTxt="ciudad" ejemplo={EJEMPLO_CO} leer={leerDireccionCO} responder={responder} fuera={fueraDeBase} sector={BARRIO} />
-      <PropuestaLogistica pais="colombia" />
+      <PropuestaLogistica pais="colombia" solo="effi" />
       <PanelEffi pais="colombia" />
       <NovedadPais id="novedad-colombia-effi" ejemplo="Coordinadora: cliente no se encuentra, no cancela el recaudo" transportadoras={TR_EFFI} diccionarios={DICCIONARIOS} comunes={NOVEDADES_COMUNES} />
       <EffiPais pais="Colombia" />

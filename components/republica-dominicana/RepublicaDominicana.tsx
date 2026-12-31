@@ -5,7 +5,7 @@ import { DICCIONARIOS_RD } from "@/lib/diccionarios-effi";
 import { DATOS_RD, leerDireccionRD, responderRD, SECTOR_RD } from "@/lib/republica-dominicana";
 
 const CONFIG: ConfigPais = {
-  id: "republica-dominicana", nombre: "República Dominicana", plataforma: "Effi", moneda: "pesos dominicanos (RD$)",
+  id: "republica-dominicana", nombre: "República Dominicana", plataforma: "Effi", con: "effi", moneda: "pesos dominicanos (RD$)",
   transportadoras: DATOS_RD.transportadoras, datos: DATOS_RD, leer: leerDireccionRD, responder: responderRD,
   lugar: ["ciudad", "ciudades"], division: "provincia",
   ejemploDireccion: "Calle Duarte 45, Los Mina, Santo Domingo Este",

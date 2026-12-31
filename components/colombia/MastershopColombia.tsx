@@ -1,8 +1,9 @@
 "use client";
 
-import { ANTICIPO, BARRIO, Ciudades, EJEMPLO_CO, Falta, leerBaseCO, oficinasDe, pagoDe, titulo } from "@/components/colombia/comun";
+import { ANTICIPO, BARRIO, Ciudades, EJEMPLO_CO, leerBaseCO, oficinasDe, pagoDe, titulo } from "@/components/colombia/comun";
 import { CostosPais } from "@/components/pais/costos-pais";
 import { DireccionPais, type Respuesta } from "@/components/pais/direccion-pais";
+import { Falta } from "@/components/pais/falta";
 import { NovedadPais } from "@/components/pais/novedad-pais";
 import { BODEGAS_CO, bodegasDe, CIUDADES_CO, type CiudadCO } from "@/lib/colombia";
 import { DICCIONARIOS_CO } from "@/lib/diccionarios-co";
