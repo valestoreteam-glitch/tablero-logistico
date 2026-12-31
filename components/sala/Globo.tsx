@@ -152,7 +152,7 @@ function Arco({ desde, hasta, tenue }: { desde: string; hasta: string; tenue: bo
 
 /** Dónde va el nombre de cada país respecto a su punto. Van abiertos en abanico para que no se tapen. */
 const ROTULO: Record<string, { x: number; y: number }> = {
-  Guatemala: { x: -34, y: -34 },
+  Guatemala: { x: -22, y: -34 },
   Honduras: { x: -6, y: -66 },
   Nicaragua: { x: -62, y: 6 },
   "Costa Rica": { x: -46, y: 36 },
