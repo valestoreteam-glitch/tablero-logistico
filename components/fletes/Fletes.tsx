@@ -1,19 +1,15 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import "./fletes.css";
 import { Bandera } from "@/components/Bandera";
 import { useLineaODemo } from "@/lib/demo";
-import { agrupar, alza, cambio, cierresDe, cierresDemo, hace1Ano, type Grupo, type Mes } from "@/lib/fletes";
+import { AMano } from "@/components/fletes/AMano";
+import { MESES, nombreMes, plata } from "@/components/fletes/formato";
+import { agrupar, alza, cambio, cierresDe, cierresDemo, CLAVE_ESCRITOS, completar, hace1Ano, leerEscritos, type AMano as FilaAMano, type Escritos, type Grupo, type Mes } from "@/lib/fletes";
 import { plataformaPorId } from "@/lib/plataformas";
 
-const MESES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
-const nombreMes = (m: string) => `${MESES[Number(m.slice(5)) - 1].toLowerCase()} de ${m.slice(0, 4)}`;
 const nombrePlat = (p: string) => plataformaPorId(p)?.nombre ?? (p ? p[0].toUpperCase() + p.slice(1) : "Sin plataforma");
-const plata = (n: number, moneda: string) => {
-  const d = ["US$", "Q", "S/"].includes(moneda) ? 2 : 0;
-  return `${n < 0 ? "−" : ""}${moneda === "COP" ? "$" : moneda} ${Math.abs(n).toLocaleString("es-CO", { minimumFractionDigits: d, maximumFractionDigits: d })}`;
-};
 const pct = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n).toLocaleString("es-CO", { maximumFractionDigits: 1 })} %`;
 const guias = (n: number, que = "") => `${n.toLocaleString("es-CO")} ${n === 1 ? "guía" : "guías"}${que && ` ${que}${n === 1 ? "" : "s"}`}`;
 
@@ -35,7 +31,7 @@ function Tabla({ titulo, nota, g, ano, valor, cuantas }: { titulo: string; nota:
             const c = cambio(b && valor(b), a && valor(a));
             return (
               <tr key={mes}>
-                <th scope="row">{nombre}{mes === actual && <small>va corriendo</small>}</th>
+                <th scope="row">{nombre}{mes === actual && <small>va corriendo</small>}{b?.aMano && <small>{ano} escrito por usted</small>}{a?.aMano && <small>{Number(ano) - 1} escrito por usted</small>}</th>
                 <Celda v={a && valor(a)} n={a && cuantas(a)} moneda={g.moneda} />
                 <Celda v={b && valor(b)} n={b && cuantas(b)} moneda={g.moneda} />
                 <td className={c == null ? "fl-sin" : c > 0 ? "fl-sube" : "fl-baja"}>{c == null ? "—" : pct(c)}</td>
@@ -54,11 +50,16 @@ function Contenido({ g }: { g: Grupo }) {
   const ano = elegido && anos.includes(elegido) ? elegido : anos[0];
   const con = [...g.meses].filter(([, m]) => m.entregados.promedio != null);
   const ultimo = con.at(-1), a = alza(g), sube = a ? a.hoy - a.antes : 0;
-  if (!ultimo) return <div className="panel fl-sep"><h2>Sin fletes guardados</h2><p>Hay {guias(g.cierres, "cerrada")} de {nombrePlat(g.plataforma)} en {g.pais}, pero ninguna entrega trae el flete. Cuando la plataforma lo envíe, aparece aquí.</p></div>;
+  if (!ultimo) return (
+    <div className="panel fl-sep">
+      <h2>Sin fletes guardados</h2>
+      <p>{g.cierres > 0 ? `De ${nombrePlat(g.plataforma)} en ${g.pais} hay ${guias(g.cierres, "cerrada")}, pero ninguna entrega trae el flete.` : `Todavía no hay pedidos cerrados de ${nombrePlat(g.plataforma)} en ${g.pais}.`} Escriba sus totales aquí abajo y la página hace las cuentas.</p>
+    </div>
+  );
   const [mes, m] = ultimo;
   return (
     <>
-      <p className="nota fl-sep">Fletes guardados desde {nombreMes(con[0][0])} hasta {nombreMes(mes)}. {guias(g.conFlete)} con flete, de {g.cierres.toLocaleString("es-CO")} cerradas.</p>
+      <p className="nota fl-sep">{con.length === 1 ? `Fletes guardados de ${nombreMes(mes)}.` : `Fletes guardados desde ${nombreMes(con[0][0])} hasta ${nombreMes(mes)}.`} {guias(g.conFlete)} con flete, de {g.cierres.toLocaleString("es-CO")} cerradas.</p>
       <div className="fl-cifras">
         <div className="panel fl-principal">
           <h2>Flete por cada venta que sí cobra</h2>
@@ -104,11 +105,21 @@ function Contenido({ g }: { g: Grupo }) {
 export function Fletes() {
   const linea = useLineaODemo();
   const { cierres, sinFecha } = useMemo(() => (linea.demo ? { cierres: cierresDemo(), sinFecha: 0 } : linea.bolsa ? cierresDe(linea.bolsa) : { cierres: [], sinFecha: 0 }), [linea.demo, linea.bolsa]);
-  const grupos = useMemo(() => agrupar(cierres), [cierres]);
+  const [escritos, setEscritos] = useState<Escritos>({});
+  useEffect(() => setEscritos(leerEscritos()), []);
+  const grupos = useMemo(() => completar(agrupar(cierres), linea.demo ? {} : escritos), [cierres, escritos, linea.demo]);
+  const guardar = (k: string, mes: string, f: FilaAMano | null) => {
+    const todos = leerEscritos(), meses = { ...todos[k] };
+    if (f) meses[mes] = f; else delete meses[mes];
+    if (Object.keys(meses).length) todos[k] = meses; else delete todos[k];
+    try { localStorage.setItem(CLAVE_ESCRITOS, JSON.stringify(todos)); } catch { return false; }
+    setEscritos(todos);
+    return true;
+  };
   const [pais, setPais] = useState<string | null>(null);
   const [clave, setClave] = useState<string | null>(null);
   const paises = [...new Set(grupos.map((g) => g.pais))];
-  const delPais = grupos.filter((g) => g.pais === (pais ?? paises[0]));
+  const delPais = grupos.filter((g) => g.pais === (pais ?? grupos.find((x) => x.conFlete > 0)?.pais ?? paises[0]));
   const g = delPais.find((x) => x.clave === clave) ?? delPais[0];
   const repite = (x: Grupo) => delPais.filter((y) => y.plataforma === x.plataforma).length > 1;
   return (
@@ -124,20 +135,12 @@ export function Fletes() {
         <a className="boton" href="/" style={{ textDecoration: "none", alignSelf: "center" }}>Volver a la sala</a>
       </header>
       {linea.demo && <p className="fl-demo">Datos de ejemplo, inventados. No son de su tienda.</p>}
-      {g ? (
-        <>
-          <div className="fila-controles fl-chips" aria-label="País">{paises.map((p) => <button key={p} className={`chip ${p === g.pais ? "activo" : ""}`} aria-pressed={p === g.pais} onClick={() => { setPais(p); setClave(null); }}><Bandera pais={p} /> {p}</button>)}</div>
-          <div className="fila-controles" aria-label="Plataforma">{delPais.map((x) => <button key={x.clave} className={`chip ${x.clave === g.clave ? "activo" : ""}`} aria-pressed={x.clave === g.clave} onClick={() => setClave(x.clave)}>{nombrePlat(x.plataforma)}{repite(x) && ` (${x.moneda || "sin moneda"})`}</button>)}</div>
-          <Contenido key={g.clave} g={g} />
-          {sinFecha > 0 && <p className="nota">Sin fecha de cierre: {guias(sinFecha, "cerrada")}. Por eso no se pueden poner en un mes.</p>}
-        </>
-      ) : (
-        <div className="panel fl-sep" aria-live="polite">
-          <h2>{linea.estado === "conectando" ? "Leyendo sus pedidos…" : linea.estado === "sin_conexion" ? "No se pudo leer la base" : "Todavía no hay pedidos cerrados"}</h2>
-          {linea.estado === "sin_conexion" && <p>La página lo vuelve a intentar cada 20 segundos.</p>}
-          {linea.estado === "en_vivo" && <p>Cuando haya pedidos entregados o devueltos con su flete, aparecen aquí por mes.</p>}
-        </div>
-      )}
+      <div className="fila-controles fl-chips" aria-label="País">{paises.map((p) => <button key={p} className={`chip ${p === g.pais ? "activo" : ""}`} aria-pressed={p === g.pais} onClick={() => { setPais(p); setClave(null); }}><Bandera pais={p} /> {p}</button>)}</div>
+      <div className="fila-controles" aria-label="Plataforma">{delPais.map((x) => <button key={x.clave} className={`chip ${x.clave === g.clave ? "activo" : ""}`} aria-pressed={x.clave === g.clave} onClick={() => { setPais(g.pais); setClave(x.clave); }}>{nombrePlat(x.plataforma)}{repite(x) && ` (${x.moneda || "sin moneda"})`}</button>)}</div>
+      {linea.estado === "sin_conexion" && <p className="nota fl-sep" role="status">No se pudo leer la base de pedidos. La página lo vuelve a intentar cada 20 segundos.</p>}
+      {linea.estado === "conectando" && g.conFlete === 0 ? <div className="panel fl-sep" aria-live="polite"><h2>Leyendo sus pedidos…</h2></div> : <Contenido key={g.clave} g={g} />}
+      {!linea.demo && linea.estado !== "conectando" && <AMano key={`mano-${g.clave}`} g={g} filas={escritos[g.clave] ?? {}} guardar={(mes, f) => guardar(g.clave, mes, f)} abierto={g.conFlete === 0} />}
+      {sinFecha > 0 && <p className="nota">Sin fecha de cierre: {guias(sinFecha, "cerrada")}. Por eso no se pueden poner en un mes.</p>}
     </main>
   );
 }
