@@ -1,20 +1,34 @@
 // Lo que publica Effi de cada transportadora: cartelera de junio de 2026 (efficommerce.com) y propuestas comerciales en PDF.
-export type TransportadoraEffi = { nombre: string; devueltos: string; aTiempo: string; lineas: string[] };
+export type TransportadoraEffi = {
+  nombre: string;
+  /** Archivo en public/transportadoras. Sin logo sale el nombre. */
+  logo?: string;
+  color: string;
+  /** Sin valor: Effi no publica la cifra. */
+  devueltos?: string;
+  cumplimiento?: string;
+  novedades?: { plazo: string; desde: string };
+  lineas: string[];
+};
+
+export const FECHA_EFFI = "junio de 2026";
 
 export const EFFI_PAIS: Record<string, TransportadoraEffi[]> = {
   Colombia: [
-    { nombre: "Coordinadora", devueltos: "11,31 %", aTiempo: "87,97 %", lineas: ["2 intentos de entrega", "Novedades: 15 días calendario desde el despacho", "Devuelto: cobra la ida y también el regreso, salvo que pague el seguro de devolución gratis (desde $1.150)"] },
-    { nombre: "Servientrega", devueltos: "12,21 %", aTiempo: "86,72 %", lineas: ["2 intentos de entrega", "Devuelto: cobra la ida y el recaudo"] },
-    { nombre: "Envía", devueltos: "12,67 %", aTiempo: "95 %", lineas: ["3 intentos de entrega", "Novedades: 3 días hábiles para responder", "Devuelto: cobra solo la ida"] },
-    { nombre: "TCC", devueltos: "15,1 %", aTiempo: "96,63 %", lineas: ["3 intentos de entrega", "Novedades: 5 días hábiles para responder", "Devuelto: cobra la ida y el recaudo"] },
-    { nombre: "Domina", devueltos: "15,35 %", aTiempo: "77,36 %", lineas: ["3 intentos de entrega", "Novedades: 3 días hábiles para responder", "Devuelto: cobra solo la ida"] },
-    { nombre: "Interrapidísimo", devueltos: "17,82 %", aTiempo: "97,33 %", lineas: ["2 intentos de entrega", "Devuelto: cobra la ida y el recaudo"] },
+    { nombre: "Coordinadora", logo: "coordinadora", color: "#3b82f6", devueltos: "11,31 %", cumplimiento: "87,97 %", novedades: { plazo: "15 días", desde: "Días calendario desde el despacho" }, lineas: ["2 intentos de entrega", "Devuelto: cobra la ida y también el regreso, salvo que pague el seguro de devolución gratis (desde $1.150)"] },
+    { nombre: "Servientrega", logo: "servientrega", color: "#34d399", devueltos: "12,21 %", cumplimiento: "86,72 %", lineas: ["2 intentos de entrega", "Devuelto: cobra la ida y el recaudo"] },
+    { nombre: "Envía", logo: "envia", color: "#f43f5e", devueltos: "12,67 %", cumplimiento: "95 %", novedades: { plazo: "3 días", desde: "Días hábiles para responder" }, lineas: ["3 intentos de entrega", "Devuelto: cobra solo la ida"] },
+    { nombre: "TCC", color: "#facc15", devueltos: "15,1 %", cumplimiento: "96,63 %", novedades: { plazo: "5 días", desde: "Días hábiles para responder" }, lineas: ["3 intentos de entrega", "Devuelto: cobra la ida y el recaudo"] },
+    { nombre: "Domina", logo: "domina", color: "#818cf8", devueltos: "15,35 %", cumplimiento: "77,36 %", novedades: { plazo: "3 días", desde: "Días hábiles para responder" }, lineas: ["3 intentos de entrega", "Devuelto: cobra solo la ida"] },
+    { nombre: "Interrapidísimo", color: "#fb923c", devueltos: "17,82 %", cumplimiento: "97,33 %", lineas: ["2 intentos de entrega", "Devuelto: cobra la ida y el recaudo"] },
   ],
   Ecuador: [
-    { nombre: "Laarcourier", devueltos: "14,4 %", aTiempo: "85,53 %", lineas: ["3 intentos de entrega", "Novedades: 3 días hábiles para responder"] },
-    { nombre: "Servientrega", devueltos: "16,02 %", aTiempo: "90,78 %", lineas: ["3 intentos de entrega", "Novedades: 3 días hábiles para responder"] },
-    { nombre: "Gintracom", devueltos: "27,2 %", aTiempo: "97,85 %", lineas: ["3 intentos de entrega", "Novedades: 3 días hábiles para responder"] },
+    { nombre: "Laarcourier", logo: "laarcourier", color: "#facc15", devueltos: "14,4 %", cumplimiento: "85,53 %", novedades: { plazo: "3 días", desde: "Días hábiles para responder" }, lineas: ["3 intentos de entrega"] },
+    { nombre: "Servientrega", logo: "servientrega", color: "#34d399", devueltos: "16,02 %", cumplimiento: "90,78 %", novedades: { plazo: "3 días", desde: "Días hábiles para responder" }, lineas: ["3 intentos de entrega"] },
+    { nombre: "Gintracom", logo: "gintracom", color: "#f43f5e", devueltos: "27,2 %", cumplimiento: "97,85 %", novedades: { plazo: "3 días", desde: "Días hábiles para responder" }, lineas: ["3 intentos de entrega"] },
   ],
-  "República Dominicana": [{ nombre: "Gintracom", devueltos: "37,06 %", aTiempo: "97,73 %", lineas: ["3 intentos de entrega", "Novedades: 3 días hábiles para responder"] }],
-  Guatemala: [{ nombre: "Cargo Expreso", devueltos: "29,9 %", aTiempo: "73,03 %", lineas: ["3 intentos de entrega", "Novedades: 2 días hábiles para responder"] }],
+  "República Dominicana": [{ nombre: "Gintracom", logo: "gintracom", color: "#f43f5e", devueltos: "37,06 %", cumplimiento: "97,73 %", novedades: { plazo: "3 días", desde: "Días hábiles para responder" }, lineas: ["3 intentos de entrega"] }],
+  Guatemala: [{ nombre: "Cargo Expreso", logo: "cargo-expreso", color: "#38bdf8", devueltos: "29,9 %", cumplimiento: "73,03 %", novedades: { plazo: "2 días", desde: "Días hábiles para responder" }, lineas: ["3 intentos de entrega"] }],
+  // En la página de Effi, Red Logistic sale sin cifras. Los intentos son de su propuesta comercial de septiembre de 2026.
+  "Costa Rica": [{ nombre: "Red Logistic", logo: "red-logistic", color: "#f43f5e", lineas: ["3 intentos de entrega"] }],
 };
